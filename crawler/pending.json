@@ -135,16 +135,35 @@
   "field": null,
   "value": null,
   "reliable_hosts": [
-   "msn.com"
+   "xportsnews.com"
   ],
   "sources": [
-   "https://www.msn.com/ko-kr/news/other/%EA%B9%80%EC%9E%AC%EC%9A%B1-%EA%B0%95%EB%82%A8-%EB%8F%84%EA%B3%A1%EB%8F%99-%EC%B6%9C%EC%8B%A0-%EA%B3%A0%EB%B0%B1%EC%97%90-%EC%9C%A0%EC%9E%AC%EC%84%9D-%EB%90%98%EA%B2%8C-%EB%BF%8C%EB%93%AF%ED%95%B4%ED%95%98%EB%84%A4-%ED%8B%88%EB%A7%8C%EB%82%98%EB%A9%B4-%EC%A2%85%ED%95%A9/ar-AA2i7lao"
+   "https://www.xportsnews.com/article/2222591"
   ],
   "dates": [
    "2026-11-24"
   ],
   "note": null,
   "first_seen": "2026-11-28"
+ },
+ {
+  "id": "kg-dc7deb51f2f7",
+  "name": "하네",
+  "kind": "opening",
+  "new_name": null,
+  "field": null,
+  "value": null,
+  "reliable_hosts": [
+   "xportsnews.com"
+  ],
+  "sources": [
+   "https://www.xportsnews.com/article/2222017"
+  ],
+  "dates": [
+   "2026-11-22"
+  ],
+  "note": null,
+  "first_seen": "2026-11-30"
  },
  {
   "id": "oct19",
@@ -181,7 +200,7 @@
    "https://odrenyc.com/homepage"
   ],
   "dates": [
-   "2026-11-29"
+   "2026-11-30"
   ],
   "note": null,
   "first_seen": "2026-11-22"
