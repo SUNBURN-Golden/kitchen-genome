@@ -44,7 +44,8 @@ fi
 echo "$IG_OUT"
 if [ -f "$KG_DB" ]; then
   PYTHONPATH=daemon timeout 30 python3 -m kg_collect --db "$KG_DB" daily-summary \
-    --seed "$PWD/data/seed.json" --heldout "$(dirname "$KG_DB")/gold/gold_heldout_articles.json" 2>/dev/null \
+    --seed "$PWD/data/seed.json" --heldout "$(dirname "$KG_DB")/gold/gold_heldout_articles.json" \
+    --rules "$PWD/tests/fixtures/gold_heldout_v7.json" --dev "$PWD/tests/fixtures/gold_synthetic.json" 2>/dev/null \
     || echo 'COLLECT_METRICS unavailable'
 fi
 exit 0

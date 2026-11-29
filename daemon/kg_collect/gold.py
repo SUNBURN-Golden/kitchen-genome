@@ -203,7 +203,12 @@ def score_saved_careers(conn, gold):
     return {key: dict(_scores(*values[:-1]), prefilter_misses=values[-1]) for key, values in metrics.items()}
 
 
-def daily_accuracy(conn, rule_path, heldout_path=None):
+def daily_accuracy(conn, rule_path, heldout_path=None, dev_path=None, *, registry_conn=None):
+    """Score Korean extraction rules. rule_path is the primary held-out test set
+    (`korean_rules`, role=test), scored with registry_conn when given (the service
+    DB, same as `gold --registry`). dev_path is the example/dev set reported only
+    as `korean_rules_dev` (role=dev), always scored against the file's own targets.
+    heldout_path remains the optional saved-model article file."""
     import hashlib
     import os
 
@@ -213,13 +218,20 @@ def daily_accuracy(conn, rule_path, heldout_path=None):
         gold = json.loads(data)
         return gold, gold.get('version') or hashlib.sha256(data).hexdigest()[:12]
 
-    report = {'korean_rules': 'n/a', 'saved_model': 'n/a'}
-    if rule_path and os.path.isfile(rule_path):
-        gold, version = load(rule_path)
-        rules = evaluate_gold(gold)
+    def rule_scores(path, *, role, gaz_conn=None):
+        gold, version = load(path)
+        rules = evaluate_gold(gold, gaz_conn)
         scores = {k: rules[k] for k in ('precision', 'recall', 'f1', 'quote_fidelity')}
         scores.update(samples=rules['sentences'], false_merges=rules['entity_resolution']['false_merges'])
-        report['korean_rules'] = {'version': version, 'ko': scores, 'overall': scores}
+        return {'version': version, 'set': os.path.basename(path), 'role': role,
+                'scoring': 'registry' if gaz_conn is not None else 'gold_targets',
+                'ko': scores, 'overall': scores}
+
+    report = {'korean_rules': 'n/a', 'korean_rules_dev': 'n/a', 'saved_model': 'n/a'}
+    if rule_path and os.path.isfile(rule_path):
+        report['korean_rules'] = rule_scores(rule_path, role='test', gaz_conn=registry_conn)
+    if dev_path and os.path.isfile(dev_path):
+        report['korean_rules_dev'] = rule_scores(dev_path, role='dev')
     if heldout_path and os.path.isfile(heldout_path):
         gold, version = load(heldout_path)
         scored = score_saved_articles(conn, gold)

@@ -174,3 +174,13 @@ PYTHONPATH=daemon python3 -m kg_collect --db data_store/kg_service.db gold data_
 PYTHONPATH=daemon python3 -m kg_collect --db data_store/kg_service.db gold data_store/gold/gold_heldout_v6.json --registry
 ```
 
+## 일일 추출기 지표 (2026-11-29)
+
+일일 `COLLECT_METRICS`의 **기본** 추출기 점수(`accuracy.korean_rules`, role=`test`)는 held-out v7이다. `tests/fixtures/gold_heldout_v7.json`, 26문장, 2026-11-28T00Z 이후 수집 문서에서 뽑아 추출기를 돌리기 전에 라벨을 달았다. 서비스 DB 레지스트리 채점 기준 현재 **P 0.615 / R 0.400 / F1 0.485**.
+
+규칙을 만들 때 쓴 합성 골드 28문장(`tests/fixtures/gold_synthetic.json`, P 1.0 / R 0.9 / F1 0.947)은 `accuracy.korean_rules_dev`(role=`dev`)로만 병기한다. 이 점수는 일일 지표의 대표값이 아니다. 위의 Phase 2 스코어보드 표에 적힌 합성 골드 점수는 그때의 실측 기록이며, 같은 파일을 쓴 dev 점수다.
+
+```sh
+PYTHONPATH=daemon python3 -m kg_collect --db data_store/kg_service.db gold tests/fixtures/gold_heldout_v7.json --registry
+PYTHONPATH=daemon python3 -m kg_collect --db data_store/kg_service.db daily-summary --rules tests/fixtures/gold_heldout_v7.json --dev tests/fixtures/gold_synthetic.json
+```

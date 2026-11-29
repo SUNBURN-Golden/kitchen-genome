@@ -1,0 +1,394 @@
+{
+ "_note": "FRESH HELD-OUT v7: 26 registry-target-mentioning sentences (one per document) sampled (seed 20261129) from documents fetched 2026-11-28T00Z or later (414 docs), stratified: sentences matching a broad \"셰프의 ... <venue noun> '\" shape (3 found) + random others; sentences seen while developing rules/1.10 excluded. Labelled by the Kitchen Genome self-improvement check at 2026-11-29 ~10:10 KST BEFORE running any extractor version on them. Conventions as v4-v6: \"X 셰프가 운영하는/X 셰프의 레스토랑 R\" -> employment_claim; side-by-side 'R' X 셰프 -> employment_claim; product/recipe tie-ups and gala dinners with a chef -> collab (chef-only when no venue); \"R에서 경험을 쌓은\" -> career; advisor/corporate titles (조리 고문) and TV appearances -> []. Score with --registry.",
+ "targets": [],
+ "sentences": [
+  {
+   "text": "넷플릭스 예능 '흑백요리사' 출연으로 주목 받은 안성재 셰프의 레스토랑 '모수서울'이 이번에는 발레파킹 사고 보상 문제로 논란에 휩싸였다.",
+   "host": "imaeil.com",
+   "published_at": null,
+   "tier": "press",
+   "fetch_id": "fch_2b607f3b44ef",
+   "fetched_day_utc": "2026-11-28",
+   "expect": [
+    {
+     "label": "employment_claim",
+     "chef": "안성재",
+     "restaurant": "모수서울",
+     "org": null,
+     "epistemic": "claim"
+    }
+   ]
+  },
+  {
+   "text": "[스포츠서울 | 배우근 기자] 안성재 셰프의 미쉐린 2스타 레스토랑 ‘모수 서울’을 둘러싼 잡음이 또 불거졌다.",
+   "host": "sportsseoul.com",
+   "published_at": null,
+   "tier": "press",
+   "fetch_id": "fch_ba63103f7561",
+   "fetched_day_utc": "2026-11-28",
+   "expect": [
+    {
+     "label": "employment_claim",
+     "chef": "안성재",
+     "restaurant": "모수 서울",
+     "org": null,
+     "epistemic": "claim"
+    }
+   ]
+  },
+  {
+   "text": "[헤럴드경제=김성훈 기자] 안성재 셰프의 레스토랑 ‘모수 서울’이 ‘와인 바꿔치기’ 논란에 이어 또 발렛파킹 구설에 휩싸였다.",
+   "host": "biz.heraldcorp.com",
+   "published_at": null,
+   "tier": "press",
+   "fetch_id": "fch_5197ed6a1ffe",
+   "fetched_day_utc": "2026-11-28",
+   "expect": [
+    {
+     "label": "employment_claim",
+     "chef": "안성재",
+     "restaurant": "모수 서울",
+     "org": null,
+     "epistemic": "claim"
+    }
+   ]
+  },
+  {
+   "text": "“사랑보다 요리?” 손종원 셰프...미식의 품격에 대중성을 입히다",
+   "host": "mhns.co.kr",
+   "published_at": null,
+   "tier": "press",
+   "fetch_id": "fch_bf2c4c102f1f",
+   "fetched_day_utc": "2026-11-28",
+   "expect": []
+  },
+  {
+   "text": "미슐랭 3스타의 나파밸리 프렌치런드리, 미슐랭 2스타 영국 레드버리 등에서 경험을 쌓은 호주 출신의 조셉 리저우드 셰프의 레스토랑.",
+   "host": "enewstoday.co.kr",
+   "published_at": null,
+   "tier": "press",
+   "fetch_id": "fch_f6535e8f57de",
+   "fetched_day_utc": "2026-11-28",
+   "expect": [
+    {
+     "label": "career",
+     "chef": "조셉 리저우드",
+     "restaurant": null,
+     "org": "프렌치런드리",
+     "epistemic": "claim"
+    },
+    {
+     "label": "career",
+     "chef": "조셉 리저우드",
+     "restaurant": null,
+     "org": "레드버리",
+     "epistemic": "claim"
+    }
+   ]
+  },
+  {
+   "text": "안성재 셰프 /사진=변성현 한경닷컴 기자 byun84@hankyung.com '흑백요리사' 심사위원으로 잘 알려진 안성재(44) 셰프가 자신이 운영하는 파인다이닝 레스토랑 '모수 서울'의 와인 바꿔치기 논란에 직접 입을 열었다.",
+   "host": "hankyung.com",
+   "published_at": null,
+   "tier": "press",
+   "fetch_id": "fch_085a5152c920",
+   "fetched_day_utc": "2026-11-28",
+   "expect": [
+    {
+     "label": "employment_claim",
+     "chef": "안성재",
+     "restaurant": "모수 서울",
+     "org": null,
+     "epistemic": "claim"
+    }
+   ]
+  },
+  {
+   "text": "프랑스 국립요리학교와 파리 미슐랭 레스토랑에서 경력을 쌓은 홍한결 셰프와 슬로베니아에서 와인 농부로써 직접 포도를 길러가며 모든 과정을 배운 소믈리에인 박순석 소믈리에가 만드는 환상의 앙상블을 만날 수 있다.",
+   "host": "enewstoday.co.kr",
+   "published_at": null,
+   "tier": "press",
+   "fetch_id": "fch_4acd01092be8",
+   "fetched_day_utc": "2026-11-28",
+   "expect": []
+  },
+  {
+   "text": "안성재 셰프 /사진=변성현 한경닷컴 기자 byun84@hankyung.com 안성재 셰프가 운영하는 미쉐린 2스타 파인다이닝 레스토랑 '모수 서울'을 둘러싼 논란이 또 한 차례 불거졌다.",
+   "host": "hankyung.com",
+   "published_at": null,
+   "tier": "press",
+   "fetch_id": "fch_ada981557186",
+   "fetched_day_utc": "2026-11-28",
+   "expect": [
+    {
+     "label": "employment_claim",
+     "chef": "안성재",
+     "restaurant": "모수 서울",
+     "org": null,
+     "epistemic": "claim"
+    }
+   ]
+  },
+  {
+   "text": "쿠팡은 요리 예능 프로그램 '스트릿 레스토랑 파이터'에서 톱4에 오른 김호윤·김훈·이성훈·최상현 셰프와 공동 개발한 상품을 다음 달 8일까지 매주 차례로 출시할 예정이다.",
+   "host": "fnnews.com",
+   "published_at": null,
+   "tier": "press",
+   "fetch_id": "fch_acdb137c4177",
+   "fetched_day_utc": "2026-11-28",
+   "expect": [
+    {
+     "label": "collab",
+     "chef": "김호윤",
+     "restaurant": null,
+     "org": null,
+     "epistemic": "claim"
+    },
+    {
+     "label": "collab",
+     "chef": "김훈",
+     "restaurant": null,
+     "org": null,
+     "epistemic": "claim"
+    },
+    {
+     "label": "collab",
+     "chef": "이성훈",
+     "restaurant": null,
+     "org": null,
+     "epistemic": "claim"
+    },
+    {
+     "label": "collab",
+     "chef": "최상현",
+     "restaurant": null,
+     "org": null,
+     "epistemic": "claim"
+    }
+   ]
+  },
+  {
+   "text": "안성재 셰프 / 사진=변성현 한경닷컴 기자 byun84@hankyung.com 1인 가격이 42만원인 미슐랭 레스토랑에서 고가 와인을 바꿔치기했다는 의혹이 제기됐다.",
+   "host": "hankyung.com",
+   "published_at": null,
+   "tier": "press",
+   "fetch_id": "fch_0f13693d3c65",
+   "fetched_day_utc": "2026-11-28",
+   "expect": []
+  },
+  {
+   "text": "월드쉐어 홍보대사인 '프렌치 파파' 타미 리(왼쪽 첫 번째) 셰프와 함께 태국에서 급식봉사를 펼친 김민성(여의도용왕), 신현도(칼마카세), 이찬양(삐딱한 천재), 송하슬람(반찬셰프), 김훈(유행왕), 박가람(천생연분), 김상훈(4평외톨이) 등 흑백요리사 출연진들.(사진=월드쉐어)",
+   "host": "edaily.co.kr",
+   "published_at": null,
+   "tier": "press",
+   "fetch_id": "fch_c3bed380b207",
+   "fetched_day_utc": "2026-11-28",
+   "expect": []
+  },
+  {
+   "text": "(더쎈뉴스 / The CEN News 권진아 기자) 임성근 셰프의 촬영분을 폐기하기로 결정한 ‘전지적 참견 시점’이 양세형의 일상을 보여주며 수습에 나선다.24일 방송되는 MBC ‘전지적 참견 시점’에서는 복권 방송의 ‘황금 손’으로 출격한 양세형이 MC 박소영 아나운서 앞에서 생방송에 임하며 벌어진 긴장감 넘치는 뒷이야기가 공개된다.두 사람의 인연은 지난해 말로 거슬러 올라간다.",
+   "host": "mhns.co.kr",
+   "published_at": null,
+   "tier": "press",
+   "fetch_id": "fch_7dcea75fee6f",
+   "fetched_day_utc": "2026-11-28",
+   "expect": []
+  },
+  {
+   "text": "대표 레스토랑으로는 △인기 한우 오마카세 ‘이속우화’의 철판요리 전문점 ‘우화함’ △2023 미슐랭 가이드 선정 ‘산다이’ 문승주 셰프의 일식 브랜드 ‘마키 산다이’ △정호영 셰프의 샤브샤브․스키야키 전문점 ‘샤브카덴’ △중식 파인다이닝 JS가든의 중식 전문점 ‘슈슈차이’ △‘수퍼판’ 우정욱 오너 셰프의 프리미엄 분식 브랜드 ‘가지가지’ 등이 있다.",
+   "host": "enewstoday.co.kr",
+   "published_at": null,
+   "tier": "press",
+   "fetch_id": "fch_ae559966b82e",
+   "fetched_day_utc": "2026-11-28",
+   "expect": [
+    {
+     "label": "employment_claim",
+     "chef": "문승주",
+     "restaurant": "산다이",
+     "org": null,
+     "epistemic": "claim"
+    },
+    {
+     "label": "employment_claim",
+     "chef": "정호영",
+     "restaurant": "샤브카덴",
+     "org": null,
+     "epistemic": "claim"
+    },
+    {
+     "label": "employment_claim",
+     "chef": "우정욱",
+     "restaurant": "수퍼판",
+     "org": null,
+     "epistemic": "claim"
+    }
+   ]
+  },
+  {
+   "text": "김민성(여의도용왕)·신현도(칼마카세)·이찬양(삐딱한 천재)·송하슬람(반찬셰프)·김훈(유행왕)·박가람(천생연분)·김상훈(4평외톨이) 셰프다.",
+   "host": "globalnewsagency.kr",
+   "published_at": null,
+   "tier": "press",
+   "fetch_id": "fch_70cb1d40218e",
+   "fetched_day_utc": "2026-11-28",
+   "expect": []
+  },
+  {
+   "text": "돔 페리뇽, 안성재·리차드 에케부스 셰프와 ‘하모니 에디션’ 디너 선봬",
+   "host": "mhns.co.kr",
+   "published_at": null,
+   "tier": "press",
+   "fetch_id": "fch_8a68bc9a8f13",
+   "fetched_day_utc": "2026-11-28",
+   "expect": [
+    {
+     "label": "collab",
+     "chef": "안성재",
+     "restaurant": null,
+     "org": null,
+     "epistemic": "claim"
+    },
+    {
+     "label": "collab",
+     "chef": "리차드 에케부스",
+     "restaurant": null,
+     "org": null,
+     "epistemic": "claim"
+    }
+   ]
+  },
+  {
+   "text": "강승원 셰프의 재혼은 언제 발표되었나요?",
+   "host": "2days.kr",
+   "published_at": null,
+   "tier": "press",
+   "fetch_id": "fch_cdc54c842ffa",
+   "fetched_day_utc": "2026-11-28",
+   "expect": []
+  },
+  {
+   "text": "(더쎈뉴스 / The CEN News 안서연 기자) 미쉐린 시상식과 김희은 셰프의 개인사가 함께 공개되는 방송 내용을 다룬다.오는 24일 방송되는 SBS ‘동상이몽 시즌2 – 너는 내 운명’에서는 ‘별들의 축제’ 2026 미쉐린 가이드 코리아 시상식 현장이 방송 최초로 공개된다.이날 김희은 씨와 윤대현 씨 부부에게는 긴장감이 감도는 상황이 펼쳐졌다.",
+   "host": "mhns.co.kr",
+   "published_at": null,
+   "tier": "press",
+   "fetch_id": "fch_90a14d6cdb55",
+   "fetched_day_utc": "2026-11-28",
+   "expect": []
+  },
+  {
+   "text": "한국의집은 미쉐린 1스타 셰프 출신의 조희숙 조리 고문과 국가무형유산 조선왕조궁중음식 이수자인 김도섭 한식연구팀장을 중심으로 전통 한식 연구를 이어왔다.",
+   "host": "newspim.com",
+   "published_at": null,
+   "tier": "press",
+   "fetch_id": "fch_f0c1a438b8ff",
+   "fetched_day_utc": "2026-11-28",
+   "expect": []
+  },
+  {
+   "text": "모수 서울은 넷플릭스 예능 '흑백요리사'에서 심사위원으로 활약한 안성재 셰프가 운영하는 파인 다이닝이다.",
+   "host": "hankyung.com",
+   "published_at": null,
+   "tier": "press",
+   "fetch_id": "fch_6379a8c66868",
+   "fetched_day_utc": "2026-11-28",
+   "expect": [
+    {
+     "label": "employment_claim",
+     "chef": "안성재",
+     "restaurant": "모수 서울",
+     "org": null,
+     "epistemic": "claim"
+    }
+   ]
+  },
+  {
+   "text": "미쉐린 2스타 레스토랑 ‘테이트 다이닝(TATE Dining Room)’의 오너 셰프 비키 라우(Vicky Lau)를 비롯해 샹그릴라 호텔, 리젠트 호텔 등 홍콩 5성급 호텔의 총괄 셰프들이 참여해 한국 프리미엄 식재료에 대한 현지의 높은 관심을 확인했다.",
+   "host": "ccnnews.co.kr",
+   "published_at": null,
+   "tier": "press",
+   "fetch_id": "fch_7144d4c0e3f2",
+   "fetched_day_utc": "2026-11-28",
+   "expect": [
+    {
+     "label": "employment_claim",
+     "chef": "비키 라우",
+     "restaurant": "테이트 다이닝",
+     "org": null,
+     "epistemic": "claim"
+    }
+   ]
+  },
+  {
+   "text": "(더쎈뉴스 / The CEN News 이승민 기자) ‘흑백요리사2’ 에서 TOP4에 오른 정호영 셰프가 전 메이저리거 김병현의 구원투수로 등판한다.최근 진행된 녹화에서 김병현은 가족들을 위해 16년째 지켜온 자신만의 각오를 공개해 스튜디오를 놀라게 했다.",
+   "host": "mhns.co.kr",
+   "published_at": null,
+   "tier": "press",
+   "fetch_id": "fch_e5ac4deb042f",
+   "fetched_day_utc": "2026-11-28",
+   "expect": []
+  },
+  {
+   "text": "◆차도영 셰프, 구절판·김치전 등 한식 한상 차려",
+   "host": "ebn.co.kr",
+   "published_at": null,
+   "tier": "press",
+   "fetch_id": "fch_445b669acc01",
+   "fetched_day_utc": "2026-11-28",
+   "expect": []
+  },
+  {
+   "text": "‘흑백요리사2’ 셰프 집→‘샤브라면’ 레시피 공개...‘구해줘 홈즈’",
+   "host": "mhns.co.kr",
+   "published_at": null,
+   "tier": "press",
+   "fetch_id": "fch_8a75ac886c48",
+   "fetched_day_utc": "2026-11-28",
+   "expect": []
+  },
+  {
+   "text": "(문화뉴스 박선혜 기자) (주) 제이디코리아 인터내셔널이 6월 5일 오후 4시 30분, 롯데홈쇼핑 라이브 방송을 통해 조리기능장 임성근 셰프의 레시피를 담은 ‘진 삼계탕’(1kg × 10팩) 프로모션을 진행한다고 밝혔다.",
+   "host": "mhns.co.kr",
+   "published_at": null,
+   "tier": "press",
+   "fetch_id": "fch_8e34eb502e7b",
+   "fetched_day_utc": "2026-11-28",
+   "expect": [
+    {
+     "label": "collab",
+     "chef": "임성근",
+     "restaurant": null,
+     "org": null,
+     "epistemic": "claim"
+    }
+   ]
+  },
+  {
+   "text": "서울신라호텔은 미쉐린 2스타 한식당 '라연'의 차도영 셰프를 중심으로 한국 전통 미식 메뉴를 선보였다.",
+   "host": "cnbnews.com",
+   "published_at": null,
+   "tier": "press",
+   "fetch_id": "fch_58e43a333b2e",
+   "fetched_day_utc": "2026-11-28",
+   "expect": [
+    {
+     "label": "employment_claim",
+     "chef": "차도영",
+     "restaurant": "라연",
+     "org": null,
+     "epistemic": "claim"
+    }
+   ]
+  },
+  {
+   "text": "하지만 결과가 발표된 이후 심사위원 중 한 명이었던 안성재 셰프는 조셉에 대해 “한국에 있는 재료의 바운더리를 푸시하는 셰프 중의 한 명이다.",
+   "host": "v.daum.net",
+   "published_at": null,
+   "tier": "press",
+   "fetch_id": "fch_dd91264a3b51",
+   "fetched_day_utc": "2026-11-28",
+   "expect": []
+  }
+ ],
+ "resolve": []
+}

@@ -8,7 +8,16 @@ from kg_daemon.db import ROOT
 from . import gaps
 from .discover import initial_hosts
 
-GOLD_SYNTH = os.path.join(ROOT, 'tests', 'fixtures', 'gold_synthetic.json')
+GOLD_SYNTH = os.path.join(ROOT, 'tests', 'fixtures', 'gold_synthetic.json')  # example/dev set
+GOLD_TEST = os.path.join(ROOT, 'tests', 'fixtures', 'gold_heldout_v7.json')  # primary daily held-out
+
+
+def _gold_role(path: str) -> str:
+    if os.path.abspath(path) == os.path.abspath(GOLD_TEST):
+        return 'test'
+    if os.path.abspath(path) == os.path.abspath(GOLD_SYNTH):
+        return 'dev'
+    return 'other'
 
 
 def scoreboard(conn, bot=None, gold_paths=None) -> dict:
@@ -39,10 +48,10 @@ def scoreboard(conn, bot=None, gold_paths=None) -> dict:
         'official_profile': _official(conn),
         'extractions': {r['epistemic']: r['n'] for r in conn.execute('SELECT epistemic, COUNT(*) n FROM extraction GROUP BY epistemic')},
     }
-    gp = gold_paths if gold_paths is not None else [p for p in (GOLD_SYNTH, os.path.join(ROOT, 'data_store', 'gold', 'gold_real.json'), os.path.join(ROOT, 'data_store', 'gold', 'gold_heldout.json')) if os.path.exists(p)]
+    gp = gold_paths if gold_paths is not None else [p for p in (GOLD_TEST, GOLD_SYNTH, os.path.join(ROOT, 'data_store', 'gold', 'gold_real.json'), os.path.join(ROOT, 'data_store', 'gold', 'gold_heldout.json')) if os.path.exists(p)]
     if gp:
         from .gold import run_file
-        sb['accuracy'] = {os.path.basename(p): {k: v for k, v in run_file(p).items() if k not in ('errors', 'by_label')} for p in gp}
+        sb['accuracy'] = {os.path.basename(p): {k: v for k, v in run_file(p).items() if k not in ('errors', 'by_label')} | {'role': _gold_role(p)} for p in gp}
     return sb
 
 
@@ -134,7 +143,7 @@ def record_publication(conn, seed):
     conn.commit()
 
 
-def daily_summary(conn, *, now=None, rule_path=GOLD_SYNTH, heldout_path=None, seed_path=None):
+def daily_summary(conn, *, now=None, rule_path=GOLD_TEST, heldout_path=None, seed_path=None, dev_path=GOLD_SYNTH):
     import datetime as dt
     from zoneinfo import ZoneInfo
     from .gold import daily_accuracy
@@ -205,4 +214,4 @@ def daily_summary(conn, *, now=None, rule_path=GOLD_SYNTH, heldout_path=None, se
             'successful_html_documents': docs, 'transport': traffic,
             'web_dispatches': {'content': requests[0] if requests else 0, 'robots': requests[1] if requests else 0,
                                'distinct_candidates': candidates},
-            'accuracy': daily_accuracy(conn, rule_path, heldout_path)}
+            'accuracy': daily_accuracy(conn, rule_path, heldout_path, dev_path=dev_path, registry_conn=conn)}
