@@ -218,3 +218,32 @@ def test_time_budget_stops_before_new_call_and_keeps_items_open(env):
     # next pass with time left reviews the leftover
     s2 = rv.review(conn, str(sp), str(log), raw, client=client_for(conn, {'x_open': 'approve'}, calls), budget_sec=0)
     assert s2['approved'] == 1 and s2['remaining'] == 0 and len(calls) == 1
+
+
+def test_orphaned_review_run_is_abandoned_on_next_start(env):
+    conn, sp, log, raw = env
+    conn.execute("INSERT INTO daemon_run(run_id,daemon,status,trigger,cost_cap_units,started_at) VALUES ('run_dead',?,?,?,0,?)",
+                 (rv.DAEMON, 'running', 'daily', db.utcnow()))
+    conn.commit()
+    s = rv.review(conn, str(sp), str(log), raw, client=client_for(conn, {}, []), budget_sec=0)
+    assert conn.execute("SELECT status FROM daemon_run WHERE run_id='run_dead'").fetchone()[0] == 'abandoned'
+    assert s['orphaned_runs_closed'] == 1
+
+
+def test_unreplayable_batch_is_skipped_without_stopping_review(env, monkeypatch):
+    conn, sp, log, raw = env
+    add(conn, 'x_open', 'opening', '서울 한남동의 달빛정원은 2026-10-01 문을 열었다', rest='달빛정원', date='2026-10-01')
+    calls = []
+    client = client_for(conn, {'x_open': 'approve'}, calls)
+    real = client.call
+    seen = []
+    def call(*a, **kw):
+        seen.append(1)
+        if len(seen) == 1:
+            client.stopped = 'previous_attempt_unknown_or_failed'
+            raise rv.DeepSeekError('previous_attempt_unknown_or_failed')
+        return real(*a, **kw)
+    monkeypatch.setattr(client, 'call', call)
+    s = rv.review(conn, str(sp), str(log), raw, client=client, budget_sec=0)
+    assert s['stopped'] is None and s['skipped_unknown_attempt'] == 1 and s['remaining'] == 1
+    assert client.stopped is None
