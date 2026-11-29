@@ -237,6 +237,9 @@ BARE_SUBJECT_VENUE = re.compile(r'(?:^|\s)(?:레스토랑|식당|다이닝)\s+([
 
 # a quoted name directly in front of the opening verb ('X 셰프 ‘R’ 오픈', '‘R’ 7일 오픈') names the venue even without a venue noun
 QUOTED_OPEN = re.compile(r'[‘\'“"]([^’\'”"]{2,30})[’\'”"](?:\s?\([^)]{1,30}\))?\s?(?:[을를이가]\s?)?(?:\d{1,2}일\s?)?(?:그랜드\s?|정식\s?)?(?:오픈|개업|개점|문을\s?(?:연|열))')
+# '<chef> 셰프의 (모던 한식) 레스토랑 ‘R’': the venue is presented as the chef's own — a current-affiliation claim.
+# Up to three descriptor words (no comma) may sit between 셰프의 and the venue-type noun.
+POSSESSIVE_VENUE = re.compile(r'\s?(?:(?:오너|총괄|헤드)\s?)?(?:셰프|쉐프)의\s+(?:[가-힣A-Za-z0-9·]+\s+){0,3}?(?:한식당|양식당|일식당|중식당|레스토랑|식당|다이닝|비스트로|오마카세)\s*[‘\'"“]([^’\'"”]{2,30})[’\'"”]')
 CLAUSE_BREAK = re.compile(r'\s[—–|]\s|…')
 
 
@@ -522,7 +525,7 @@ def extract_text(text: str, *, gaz, host: str, published_at: str | None = None, 
                 venue = clean_venue(m[1] or m[2])
                 if venue and confirmed_closure(orig, venue):
                     assertions.append(dict(label='closure', chef=None, rest=venue, role=None))
-        if not assertions and not any(hits.values()) and not APPOINT.search(sent) and not side and not (popup and POPUP_RAN.search(sent)) and not (chefs and rests and re.search(r'[A-Za-z]{3}', orig)):
+        if not assertions and not any(hits.values()) and not APPOINT.search(sent) and not side and not ((chefs or new_chefs) and POSSESSIVE_VENUE.search(sent)) and not (popup and POPUP_RAN.search(sent)) and not (chefs and rests and re.search(r'[A-Za-z]{3}', orig)):
             continue
         base_unverified = bool(HEARSAY.search(sent)) or tier in ('social_lead', 'search_lead') or (ocr_conf is not None and ocr_conf < 60)
         negated = bool(NEGATION.search(sent))
@@ -616,6 +619,21 @@ def extract_text(text: str, *, gaz, host: str, published_at: str | None = None, 
             else:
                 for rr in coordinated(rests, r, sent):
                     mk('employment_claim', chef=c['surface'], rest=rr['surface'], anchor=c['start'], ambiguity='side_by_side_mention')
+        if not is_collab and not negated and not future:
+            for c in chefs + new_chefs:
+                pm = POSSESSIVE_VENUE.match(sent, c['end'])
+                if not pm or re.match(r'\s?(?:출신|의\s?(?:전\s)?(?:셰프|쉐프)|였|이었)', sent[pm.end():pm.end() + 8]):
+                    continue
+                venue = clean_venue(pm.group(1))
+                if not venue or (reject_reason('restaurant', venue) and not gaz.lookup(venue)):
+                    continue
+                registered = next((r['surface'] for r in rests if pm.start(1) <= r['start'] and r['end'] <= pm.end(1)), None)
+                rest = registered or venue
+                if any(o['span_start'] == off and o['label'] == 'employment_claim' and o['chef_text'] == c['surface']
+                       and norm_key(o['restaurant_text'] or '') == norm_key(rest) for o in out):
+                    continue
+                mk('employment_claim', chef=c['surface'], rest=rest, anchor=c['start'],
+                   ambiguity=None if registered else 'org_name_unverified', extra={'possessive_venue': True})
         # ── career: X came from ORG ──
         if hits['career'] and hits['career'].group(0).startswith('출신') and re.match(r'\s?(?:의\s?)?(?:소믈리에|바텐더|파티시에|직원|관계자|스태프|매니저|작가|기자)', sent[hits['career'].end():hits['career'].end() + 8]):
             hits['career'] = None             # '리츠칼튼 출신 소믈리에': the career belongs to an unnamed staff member, not to a chef in the sentence
