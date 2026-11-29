@@ -190,24 +190,27 @@ def test_allow_extract_call_stops_before_a_call_can_overrun():
 
 def test_sol_extract_blocked_when_backup_is_sol_and_budget_spent(monkeypatch, conn):
     from kg_collect.deepseek import Adapters
+    monkeypatch.setattr(ds.time, 'monotonic', lambda: 100)
     c = sol_client(conn, lambda *a: pytest.fail('should not call'))
-    c.deadline = 100  # shorter than SOL_TIMEOUT_SEC, so the first call is refused
-    adapter = Adapters(c)
-    assert adapter._sol_extract_will_run() is True
-    assert adapter._sol_extract_blocked() is True
+    c.deadline = 339
+    Adapters(c)
+    with pytest.raises(DeepSeekError, match='^deadline$'):
+        c.call(WEB, 'JSON', {}, lambda x: x)
+    assert not c.dispatched_providers
+    assert conn.execute('SELECT COUNT(*) FROM ai_request').fetchone()[0] == 0
 
 
 def test_sol_extract_not_blocked_when_primary_is_usable(monkeypatch, conn):
     from kg_collect.deepseek import Adapters
-    # DeepSeek has balance: extracts stay on the primary, no sol cap.
-    c = Client(Budget(meter(conn)), key='ds-key', transport=lambda *a: pytest.fail('unused'),
+    monkeypatch.setattr(ds.time, 'monotonic', lambda: 100)
+    c = Client(Budget(meter(conn)), key='ds-key', transport=lambda *a: response(),
                balance_transport=lambda key: wallet('5.00', available=True),
                fallback_provider='sol', fallback_key=sol.LOGIN_MARKER,
                fallback_transport=lambda *a: pytest.fail('unused'), fallback_model=sol.SOL_MODEL)
-    c.deadline = 100
-    adapter = Adapters(c)
-    assert adapter._sol_extract_will_run() is False
-    assert adapter._sol_extract_blocked() is False
+    c.deadline = 339
+    Adapters(c)
+    assert c.call(WEB, 'JSON', {}, lambda x: x) == {'ok': True}
+    assert c.dispatched_providers == {'deepseek'}
 
 
 

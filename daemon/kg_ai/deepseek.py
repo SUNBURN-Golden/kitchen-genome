@@ -241,6 +241,7 @@ class Client:
         self._previous_fallback_worthy = False
         self.last_meta = {}
         self.dispatched_providers = set()
+        self.before_dispatch = None
         self.balance = BalanceGate(balance_transport if balance_transport is not None else (http_balance if transport is http_transport else None), clock)
         self._task = None
         self._fatal_stops = {}
@@ -543,6 +544,8 @@ class Client:
         remaining = self.deadline - time.monotonic() if self.deadline is not None else None
         if remaining is not None and remaining <= 0:
             raise DeepSeekError('deadline')
+        if self.before_dispatch is not None:
+            self.before_dispatch(task, provider)
         backup = provider == self.fallback_provider
         api_key = self.fallback_key if backup else self.key
         transport = self.fallback_transport if backup else self.transport

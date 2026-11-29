@@ -130,6 +130,50 @@ def test_stale_correction_counts_the_billed_web_dispatch(world, monkeypatch):
     assert client.stopped is None
 
 
+def test_stale_primary_fallback_uses_existing_sol_wall_allowance(world, monkeypatch):
+    monkeypatch.delenv('KG_SOL_EXTRACT_MAX', raising=False)
+    monkeypatch.setattr(cycle.time, 'monotonic', lambda: 100)
+    text = '달빛정원의 운영에 대한 중요한 소식입니다.'
+    gaz = Gazetteer(world)
+    protected = [doc(text, suffix) for suffix in ('protected-1', 'protected-2')]
+
+    def lost(*_):
+        raise DeepSeekError('transport_unknown')
+
+    for article in protected:
+        prior = Client(Budget(meter(world)), key='fixture-primary', transport=lost, balance_transport=healthy_balance)
+        assert Adapters(prior).extract(article, [], gaz) == []
+    requests = world.execute('SELECT request_key, run_id FROM ai_request').fetchall()
+    assert len(requests) == 2
+
+    sent = []
+
+    def transport_for(provider):
+        def send(payload, _):
+            url = json.loads(json.loads(payload)['messages'][1]['content'])['url']
+            sent.append((provider, url))
+            return response({'findings': [finding(text)]})
+        return send
+
+    client = Client(Budget(meter(world)), key='fixture-primary', transport=transport_for('deepseek'),
+                    balance_transport=healthy_balance, deadline=521, fallback_provider='sol',
+                    fallback_key='fixture-sol', fallback_transport=transport_for('sol'))
+    adapter = Adapters(client)
+    assert adapter.extract(protected[0], [], gaz)
+    assert adapter.extract(protected[1], [], gaz) == []
+    assert adapter.defer_extract and adapter.stats['skipped_deadline'] == 1
+    assert adapter.extract(doc(text, 'later'), [], gaz)
+    assert sent == [('sol', protected[0].url), ('deepseek', 'https://official.test/later')]
+    assert adapter._sol_extract_calls == 1 and client.stopped is None
+    assert adapter.stats['called'] == 2 and adapter.stats['failed'] == 0
+    assert all(client.budget.lookup(key)['run_id'] == owner for key, owner in requests)
+    assert world.execute("SELECT COUNT(*) FROM ai_request WHERE provider='sol'").fetchone()[0] == 1
+
+    adapter.article_results.clear()
+    assert adapter.extract(protected[0], [], gaz)
+    assert not client.dispatched_providers and adapter._sol_extract_calls == 1
+
+
 def test_validate_extraction_keeps_valid_rows_and_reports_each_dropped_index():
     text = '달빛정원의 운영 소식입니다.'
     payload = {'findings': [
