@@ -135,7 +135,11 @@ def test_closed_kst_summary_counts_first_transitions_and_prices_only_known_usage
     assert data['usd_per_newly_resolved_chef'] == pytest.approx(0.0105)
     assert data['usd_per_verified_career_link'] == 'n/a'
     assert data['models'][0]['cache_hits'] == 1 and data['models'][0]['cache_input_tokens'] == 2000
-    assert data['accuracy']['korean_rules']['ko']['precision'] >= 0
+    rules, dev = data['accuracy']['korean_rules'], data['accuracy']['korean_rules_dev']
+    assert rules['role'] == 'test' and rules['set'] == 'gold_heldout_v7.json'
+    assert rules['ko']['samples'] == 26 and rules['ko']['precision'] >= 0
+    assert dev['role'] == 'dev' and dev['set'] == 'gold_synthetic.json'
+    assert dev['ko']['samples'] == 28 and dev['ko']['precision'] == 1.0 and dev['ko']['recall'] == 0.9
     assert data['accuracy']['saved_model'] == 'n/a'
     budget.reserve('lost', 'extract', 'deepseek-chat', 5000, provider='deepseek')
     budget.fail('lost', 'transport_unknown')
@@ -168,6 +172,24 @@ def test_gold_scores_saved_model_output_and_prefilter_misses(conn, tmp_path):
     assert data['version'] == 'fixture-1' and data['overall']['samples'] == 2
     assert data['overall']['precision'] == 1 and data['overall']['recall'] == .5
     assert data['en']['quote_fidelity'] == 1 and data['fr']['recall'] == 0
+
+
+def test_daily_accuracy_reports_heldout_as_primary_and_synthetic_as_dev(conn):
+    from kg_daemon.db import ROOT
+
+    test = str(Path(ROOT) / 'tests' / 'fixtures' / 'gold_heldout_v7.json')
+    dev = str(Path(ROOT) / 'tests' / 'fixtures' / 'gold_synthetic.json')
+    data = gold.daily_accuracy(conn, test, dev_path=dev)
+    rules, dev_scores = data['korean_rules'], data['korean_rules_dev']
+    assert rules['role'] == 'test' and rules['set'] == 'gold_heldout_v7.json'
+    assert rules['scoring'] == 'gold_targets' and rules['ko']['samples'] == 26
+    # Empty registry (this unit DB) matches file-target scoring; pin so fixture/rule drift is visible.
+    assert rules['ko']['precision'] == 0.667 and rules['ko']['recall'] == 0.2
+    assert dev_scores['role'] == 'dev' and dev_scores['set'] == 'gold_synthetic.json'
+    assert dev_scores['ko']['samples'] == 28
+    assert dev_scores['ko']['precision'] == 1.0 and dev_scores['ko']['recall'] == 0.9
+    assert gold.daily_accuracy(conn, None)['korean_rules'] == 'n/a'
+    assert gold.daily_accuracy(conn, None)['korean_rules_dev'] == 'n/a'
 
 
 def test_global_migration_preserves_pr_a_ids_and_guide_observations(tmp_path):

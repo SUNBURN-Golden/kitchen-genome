@@ -168,8 +168,15 @@ The daily `COLLECT_METRICS` line rolls up the previous closed KST day. It
 includes HTML documents, proxy and direct traffic, provider/model usage and
 versioned cost estimates, followed by per-chef and per-career-link cost using
 first transitions. Zero denominators show `n/a`. Unpriced or missing usage
-shows `unknown`. The Korean rule gold set reports precision, recall, F1,
-quote fidelity and false merges. A private
+shows `unknown`. The primary Korean-rule metric (`accuracy.korean_rules`,
+role=`test`) is the held-out v7 set in `tests/fixtures/gold_heldout_v7.json`
+(26 sentences from documents fetched 2026-11-28T00Z or later, labelled before
+any extractor run). It is scored with the production registry when the service
+DB is passed in. The 28-sentence synthetic example set in
+`tests/fixtures/gold_synthetic.json` is reported only as the secondary
+`accuracy.korean_rules_dev` (role=`dev`) score and is not the daily headline
+figure. Both report precision, recall, F1, quote fidelity and false merges.
+A private
 `gold/gold_heldout_articles.json` beside the DB can supply a version and an
 `articles` array with `fetch_id`, `language`, labelled `expect` and the
 sanitized source `text`. The scorer reads saved model output and includes

@@ -51,6 +51,8 @@ def main(argv=None) -> int:
     daily = sub.add_parser('daily-summary')
     daily.add_argument('--heldout')
     daily.add_argument('--seed')
+    daily.add_argument('--rules', help='primary held-out test set for accuracy.korean_rules (role=test)')
+    daily.add_argument('--dev', help='example/dev set reported only as accuracy.korean_rules_dev (role=dev)')
     sub.add_parser('review')
     merge = sub.add_parser('lineage-merge', help='record a reviewed entity redirect')
     merge.add_argument('kind', choices=('chef', 'branch'))
@@ -98,7 +100,12 @@ def main(argv=None) -> int:
         print(json.dumps(scoreboard(conn), ensure_ascii=False, indent=1))
     elif a.cmd == 'daily-summary':
         from .scoreboard import daily_summary
-        print('COLLECT_METRICS ' + json.dumps(daily_summary(conn, heldout_path=a.heldout, seed_path=a.seed),
+        kwargs = dict(heldout_path=a.heldout, seed_path=a.seed)
+        if a.rules:
+            kwargs['rule_path'] = a.rules
+        if a.dev:
+            kwargs['dev_path'] = a.dev
+        print('COLLECT_METRICS ' + json.dumps(daily_summary(conn, **kwargs),
                                               ensure_ascii=False, sort_keys=True))
     elif a.cmd == 'review':
         from .review import review_candidates

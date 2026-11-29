@@ -21,6 +21,8 @@ def test_daily_pipeline_syntax_and_publish_contract():
     assert collect.read_text().index('-m kg_collect') < collect.read_text().index('crawler/instagram_kg.py')
     assert 's.get("failed",0)' in collect.read_text()
     assert 'daily-summary' in text and 'COLLECT_METRICS' in daily
+    assert '--rules' in collect.read_text() and 'gold_heldout_v7.json' in collect.read_text()
+    assert '--dev' in collect.read_text() and 'gold_synthetic.json' in collect.read_text()
     assert '--cost-cap' not in text and '--units' not in text
     assert 'Single-source alumni require bundle approval' not in daily
     assert 'instagram_kg.py' in text and 'instagram.py' not in text
