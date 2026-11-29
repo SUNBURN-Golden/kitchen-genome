@@ -208,3 +208,46 @@ def test_sol_extract_not_blocked_when_primary_is_usable(monkeypatch, conn):
     assert adapter._sol_extract_will_run() is False
     assert adapter._sol_extract_blocked() is False
 
+
+
+def _killed_sol_reservation(conn, status):
+    """A sol call reserved in an earlier run whose process then died (no error recorded)."""
+    prior = sol_client(conn, lambda *a: pytest.fail('not called'))
+    payload = prior._payload('JSON', {'n': 1}, 2048, None, provider='sol')[1]
+    key = prior._request_key('task', payload)
+    assert prior.budget.reserve(key, 'task', sol.SOL_MODEL, 100, provider='sol')
+    conn.execute('UPDATE daemon_run SET status=? WHERE run_id=?', (status, prior.budget.meter.run_id))
+    conn.commit()
+    return key
+
+
+@pytest.mark.parametrize('status', ['abandoned', 'failed', 'succeeded'])
+def test_sol_unknown_from_ended_run_is_retried(conn, status):
+    key = _killed_sol_reservation(conn, status)
+    calls = []
+    c = sol_client(conn, lambda *a: calls.append(1) or response())
+    assert c.call('task', 'JSON', {'n': 1}, lambda o: o) == {'ok': True}
+    assert calls == [1] and c.stopped is None
+    row = conn.execute('SELECT state,run_id FROM ai_request WHERE request_key=?', (key,)).fetchone()
+    assert row['state'] == 'done' and row['run_id'] == c.budget.meter.run_id
+
+
+def test_sol_unknown_from_live_run_is_not_replayed(conn):
+    _killed_sol_reservation(conn, 'running')
+    c = sol_client(conn, lambda *a: pytest.fail('replayed a live run attempt'))
+    with pytest.raises(DeepSeekError, match='previous_attempt_unknown_or_failed'):
+        c.call('task', 'JSON', {'n': 1}, lambda o: o)
+
+
+def test_metered_unknown_from_ended_run_is_still_not_replayed(conn):
+    def lost(*a):
+        raise DeepSeekError('transport_unknown')
+    prior = Client(Budget(meter(conn)), key='ds-key', transport=lost, balance_transport=lambda key: wallet())
+    with pytest.raises(DeepSeekError, match='transport_unknown'):
+        prior.call('task', 'JSON', {'n': 1}, lambda o: o)
+    conn.execute("UPDATE daemon_run SET status='abandoned' WHERE run_id=?", (prior.budget.meter.run_id,))
+    conn.commit()
+    later = Client(Budget(meter(conn)), key='ds-key', transport=lambda *a: pytest.fail('metered replay'),
+                   balance_transport=lambda key: wallet())
+    with pytest.raises(DeepSeekError, match='previous_attempt_unknown_or_failed'):
+        later.call('task', 'JSON', {'n': 1}, lambda o: o)

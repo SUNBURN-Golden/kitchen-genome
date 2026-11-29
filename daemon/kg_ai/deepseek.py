@@ -53,6 +53,12 @@ PRIMARY_REPROBE_SEC = 60
 # A reservation left 'unknown' with one of these errors is safe to retry in a later
 # run; anything else (timeouts, lost responses) stays replay-forbidden.
 UNBILLED_REJECTIONS = ('rate_limited', 'quota_exhausted', 'auth_failed', 'model_unavailable')
+# Subscription CLI backups: a call consumes plan quota, never per-token money. An 'unknown'
+# reservation they left behind in a run that has since ended (killed by the daily timeout,
+# crashed) is safe to retry; the cross-run guard_item attempt cap still bounds replays.
+# Without this, the 2026-11-28 timeout kills left two ai-review batches 'unknown' and every
+# later review run stopped at them with previous_attempt_unknown_or_failed.
+UNMETERED_PROVIDERS = ('sol', 'grok')
 # Chat-template overhead. Added to the UTF-8 payload length and max_tokens.
 # Token count is at most one per payload byte, so this remains an upper bound.
 FRAME_TOKENS = 4096
@@ -436,6 +442,10 @@ class Client:
                     self.stopped = self.stopped or code
                 raise
 
+    def _run_ended(self, run_id):
+        row = self.budget.conn.execute('SELECT status FROM daemon_run WHERE run_id=?', (run_id,)).fetchone()
+        return bool(row) and row[0] != 'running'
+
     def _reject_task(self):
         self._schema_rejections += 1
         self.stopped = 'schema_reject_limit' if self._schema_rejections >= SCHEMA_REJECT_LIMIT else None
@@ -461,6 +471,10 @@ class Client:
                     and old['run_id'] != self.budget.meter.run_id):
                 # An earlier run got a definite, unbilled HTTP rejection; release it and retry.
                 # Within the same run the rejection still stands (no hammering a throttled API).
+                self.budget.release(key)
+                old = None
+            elif (old['state'] == 'unknown' and old['provider'] in UNMETERED_PROVIDERS
+                    and old['run_id'] != self.budget.meter.run_id and self._run_ended(old['run_id'])):
                 self.budget.release(key)
                 old = None
         if old:

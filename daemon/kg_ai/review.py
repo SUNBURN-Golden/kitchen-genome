@@ -315,6 +315,16 @@ def append_log(path, rec):
         os.fsync(fh.fileno())
 
 
+def close_orphaned_runs(conn):
+    """Review runs under the seed lock, so any other 'running' review row is a dead process
+    (the daily timeout's SIGKILL leaves no closer). Mark it 'abandoned' so its unsettled
+    subscription-backup reservations become retryable."""
+    cur = conn.execute("UPDATE daemon_run SET status='abandoned', finished_at=? WHERE daemon=? AND status='running'",
+                       (utcnow(), DAEMON))
+    conn.commit()
+    return cur.rowcount
+
+
 def _start_run(conn):
     rid = new_id('run')
     conn.execute('INSERT INTO daemon_run(run_id,daemon,status,trigger,cost_cap_units,started_at) VALUES (?,?,?,?,?,?)',
@@ -329,6 +339,7 @@ def review(conn, seed_path, log_path, raw_dir, *, client=None, limit=None, budge
     deadline = clock() + budget_sec if budget_sec and budget_sec > 0 else None
     stats = {'approved': 0, 'rejected': 0, 'published': 0, 'prechecked_rejects': 0, 'calls': 0, 'stopped': None, 'candidates_closed': 0, 'skipped_no_targets': 0, 'skipped_entertainment': 0, 'skipped_balance': 0, 'considered': 0, 'eligible': 0}
     stats.update(promoted=0, unlinked_remaining=0)
+    stats['orphaned_runs_closed'] = close_orphaned_runs(conn)
     with open(seed_path, encoding='utf-8') as stream:
         seed = json.load(stream)
     stats['candidates_closed'] += close_linked_candidates(conn, now)
@@ -495,6 +506,14 @@ def review(conn, seed_path, log_path, raw_dir, *, client=None, limit=None, budge
             if client.stopped == 'schema_reject_limit':
                 stats['stopped'] = client.stopped
                 break
+            if code == 'previous_attempt_unknown_or_failed':
+                # One batch's earlier attempt has no settled outcome and may not be replayed on
+                # this provider. Leave it open and keep reviewing; it must not stop the whole run.
+                client.stopped = None
+                stats['skipped_unknown_attempt'] = stats.get('skipped_unknown_attempt', 0) + len(batch)
+                stats['calls'] -= 1
+                examined += len(batch)
+                continue
             if code in RETRYABLE + ('task_previously_rejected', 'truncated_json', 'incomplete_output'):
                 # A batch the model cannot answer validly is split; a single finding it cannot review is closed, not left pending.
                 client.stopped = None
@@ -543,10 +562,10 @@ def main(argv=None):
     raw_dir = a.raw_dir or os.path.join(os.path.dirname(os.path.abspath(a.db)), 'raw')
     with seed_lock(a.seed):
         s = review(conn, a.seed, a.log, raw_dir, limit=a.limit)
-    print('AI_REVIEW approved=%s rejected=%s published=%s prechecked=%s calls=%s remaining=%s stopped=%s cost=%s reason=%s skipped_no_targets=%s skipped_entertainment=%s skipped_balance=%s unreviewed_candidate_findings=%s bundle_approved=%s bundle_rejected=%s bundle_remaining=%s promoted=%s unlinked_remaining=%s promotion_skips=%s' % (
+    print('AI_REVIEW approved=%s rejected=%s published=%s prechecked=%s calls=%s remaining=%s stopped=%s cost=%s reason=%s skipped_no_targets=%s skipped_entertainment=%s skipped_balance=%s unreviewed_candidate_findings=%s bundle_approved=%s bundle_rejected=%s bundle_remaining=%s promoted=%s unlinked_remaining=%s promotion_skips=%s skipped_unknown_attempt=%s' % (
         s['approved'], s['rejected'], s['published'], s['prechecked_rejects'], s['calls'], s.get('remaining'), s['stopped'] or 'none', s.get('cost_used', 0), s.get('reason','none'), s['skipped_no_targets'], s.get('skipped_entertainment', 0), s['skipped_balance'], s.get('unreviewed_candidate_findings',0),
         s.get('bundle_approved', 0), s.get('bundle_rejected', 0), s.get('bundle_remaining', 0), s.get('promoted', 0), s.get('unlinked_remaining', 0),
-        json.dumps(s.get('promotion_skips', {}), sort_keys=True, separators=(',', ':'))))
+        json.dumps(s.get('promotion_skips', {}), sort_keys=True, separators=(',', ':')), s.get('skipped_unknown_attempt', 0)))
     return 0
 
 
