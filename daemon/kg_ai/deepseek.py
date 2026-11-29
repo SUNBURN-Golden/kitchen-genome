@@ -91,8 +91,8 @@ class DeepSeekError(NonRetryable):
 class ProtectedReservation(DeepSeekError):
     """The provider's exact request key is reserved and this item must wait."""
 
-    def __init__(self, error):
-        self.fallback_worthy = failure_code(error) not in NON_FALLBACK_CODES
+    def __init__(self, error, *, allow_fallback=True):
+        self.fallback_worthy = allow_fallback and failure_code(error) not in NON_FALLBACK_CODES
         super().__init__(PREVIOUS_ATTEMPT)
 
 
@@ -498,6 +498,12 @@ class Client:
         self._schema_rejections += 1
         self.stopped = 'schema_reject_limit' if self._schema_rejections >= SCHEMA_REJECT_LIMIT else None
 
+    def _reservation_conflict(self, task, key, *, before_dispatch=False):
+        if task in COLLECT_EXTRACTION_TASKS:
+            winner = self.budget.lookup(key) if before_dispatch else None
+            return ProtectedReservation(winner['error'] if winner else None, allow_fallback=before_dispatch)
+        return DeepSeekError('concurrent_attempt')
+
     def _once(self, task, instruction, data, validate, *, max_tokens, correction, provider='deepseek', list_key=None):
         messages, payload = self._payload(instruction, data, max_tokens, correction, provider=provider)
         if len(payload) > MAX_INPUT_BYTES:
@@ -555,12 +561,7 @@ class Client:
             self.budget.conn.commit()
             raise DeepSeekError('attempts_exhausted')
         if not registered:
-            if task in COLLECT_EXTRACTION_TASKS:
-                winner = self.budget.lookup(key)
-                raise ProtectedReservation(winner['error'] if winner else None)
-            raise DeepSeekError('concurrent_attempt')
-        guard = Guard(self.budget.conn, self.budget.meter.run_id, provider + ':' + task)
-        usage = None
+            raise self._reservation_conflict(task, key, before_dispatch=True)
         try:
             self.dispatched_providers.add(provider)
             if remaining is not None and transport is http_transport:
@@ -592,8 +593,9 @@ class Client:
             usage['prompt_cache_hit_tokens'] = cache
         except Exception as exc:
             code = str(exc) if isinstance(exc, DeepSeekError) else 'invalid_response_or_usage'
+            if not self.budget.fail(key, code):
+                raise self._reservation_conflict(task, key) from None
             self.stopped = code
-            self.budget.fail(key, code)
             raise DeepSeekError(code) from None
         try:
             choice = response['choices'][0]
@@ -605,14 +607,15 @@ class Client:
             # reasoning_content is chain-of-thought, not evidence and not the task object.
             result = validate(parse_json_content((choice.get('message') or {}).get('content'), list_key=list_key))
         except DeepSeekError as exc:
-            self.stopped = failure_code(stored_error(exc))
-            self.budget.settle(key, usage, error=stored_error(exc))
-            raise
+            rejected = exc
         except Exception:
-            self.stopped = 'invalid_task_json'
-            self.budget.settle(key, usage, error=self.stopped)
-            raise DeepSeekError(self.stopped) from None
-        guard.progress(key)
-        Guard(self.budget.conn, self.budget.meter.run_id, 'model:' + task).complete(item)
-        self.budget.settle(key, usage, result=result)
-        return result
+            rejected = DeepSeekError('invalid_task_json')
+        else:
+            if not self.budget.settle(key, usage, result=result, item=item):
+                raise self._reservation_conflict(task, key)
+            return result
+        error = stored_error(rejected)
+        if not self.budget.settle(key, usage, error=error):
+            raise self._reservation_conflict(task, key)
+        self.stopped = failure_code(error)
+        raise rejected from None

@@ -1,6 +1,6 @@
 # Build review of the collect AI stale gate
 
-Reviewed `fix/collect-ai-stale-gate` against `origin/main` at `4aea949` for the 2026-11-30 nightly. The changes are ready on the branch. The live service database was opened read-only. All model calls in the replay used fixtures.
+Reviewed `fix/collect-ai-stale-gate` against `origin/main` at `4aea949` for the 2026-11-30 nightly. The live service database was opened read-only. All model calls in the replay used fixtures.
 
 ## Incident verification
 
@@ -15,13 +15,13 @@ The daily summary's `ai_docs` tuple describes the web extractor. Before #152, an
 
 - **Correctness.** `kg_collect cycle` already acquires the `kg-collect` lock and abandons orphaned collect runs before handlers execute. The startup regression checks lock contention, a resumed Sol owner, and a Grok owner on fresh start. The shared client already provides ended-run replay from #152. The branch makes an unreplayable lookup local to one document in both extractors. Ambiguous DeepSeek and Qwen reservations stay protected. Definite unbilled rejections retain the existing cross-run retry rule. Real balance, schema, and identical-failure stops remain observable alongside `ai_skipped_unknown_attempt`.
 - **Sol slot accounting.** The incoming build refunded a slot only for a protected reservation. A database cache hit on an earlier window could still consume the only slot when a later window needed replay. The adapter now refunds a slot whenever it reserved one and Sol transport was never entered. The resumed multiwindow recheck passes with 421 seconds left and one Sol slot. The bound on attempts and the existing Sol wall calculation continue to apply.
-- **Concurrent reservations.** The incoming build deferred a lost replacement race, but a first reservation that lost a race could still complete the web document as failed. Both conflicts now defer the collect document. Two-connection tests cover a new key and takeover of an ended owner's key. The owner-qualified transaction protects the winning reservation. Only actual usage settles in `ai_request`, `cost_ledger`, `budget_ledger`, and the owning run. Billed canonical failures keep their charges when an already-reserved correction is retried.
+- **Concurrent reservations.** A conflict on a new key or a replacement leaves the collect document queued. Both reservation and response writes check the owner. A superseded run's late success, invalid JSON response, or throttle cannot settle or annotate the replacement request, clear its attempt counter, or write to its ledgers. Two-connection regressions check those interleavings and verify that the replacement's response completes its item and charges both ledgers exactly once. Billed canonical failures keep their charges when an already-reserved correction is retried.
 - **False links and idempotency.** Web results still require exact quote evidence and enter review as pending-only inferences. Lineage still validates source offsets and identity and withholds its completion marker for a deferred window. Web deferral leaves lineage coverage and recheck inspection incomplete. Earlier valid web findings keep stable IDs and review dedupe keys. The tested recheck preserves offsets and its existing pending findings across retries. The replay's new web finding stayed open in review, and counts for claims, employment, and career assertions matched the snapshot in the one-slot run.
 - **Onjium and site guards.** The page renders one curated note badge and two badges for projected chef career entries. The old test's heading split counted a projected badge as a note badge. The corrected assertion checks the owning title, definition values, and note paragraph. The site's `SHOW_VERDICTS=false` and `SHOW_NEWSLETTER=false` guards passed, and the web tree scan found zero `noindex` matches. The diff contains no publication, seed, Instagram, proxy, or zecbot configuration changes.
 
 ## Copied-database replay
 
-The extract-stage replay used a private SQLite backup under `/tmp/kg-collect-build-review.MXuo7i` and copied the selected raw and text snapshots. The production extraction query preserved queue priority. The comparison marked out-of-cohort fetches ineligible only on the copies. The protected-reservation scenarios assigned `6cb3c777ca5b` to a synthetic running owner from another daemon. The balance fixture reported zero and each mock Sol dispatch returned 120 usage tokens. Network access was blocked in the replay.
+The extract-stage replay was rerun against a fresh private SQLite backup under `/tmp/kg-collect-review-fix.FgYOXP` with copies of the selected raw and text snapshots. The production extraction query preserved queue priority. The comparison marked out-of-cohort fetches ineligible on the copies. The protected-reservation scenarios assigned `6cb3c777ca5b` to a synthetic running owner from another daemon. The balance fixture reported zero and each mock Sol dispatch returned 120 usage tokens. Network access was blocked in the replay.
 
 | Scenario | Comparison | Reviewed build |
 | --- | --- | --- |
@@ -36,6 +36,6 @@ The pre-#152 code at `4291a03` also reproduced the zero-dispatch `1/1/0` outcome
 
 The change needs a code rollback only. Keep settled requests, ledger entries, and review items so a reverted collector can reuse them. Reverting restores the prior handling of protected lookups. A rollback smoke test ran `origin/main` on a copy of the build's one-slot database. It reused the newly settled request with one cache hit, zero dispatches, zero new cost or extractions, and the same open review item. `PRAGMA foreign_key_check` returned zero violations on the snapshot, replay copies, and rollback copy.
 
-- `python3 -m pytest tests -q` passed with 1,038 tests and 441 subtests. This includes the one-slot failure, multiwindow recheck, false-link and publication rollback cases, and Onjium rendering.
-- The focused collector, backup, lineage, recheck, and daily wiring suite passed all 196 tests.
+- `TZ=UTC python3 -m pytest -q` passed with 1,041 tests and 441 subtests. This includes the one-slot failure, late responses after takeover, multiwindow recheck, false-link and publication rollback cases, and Onjium rendering.
+- The focused collector, client, backup, lineage, recheck, review, daily wiring, and Onjium suite passed all 275 tests.
 - `git diff --check` and `bash -n scripts/collect_daily.sh` passed.

@@ -442,6 +442,53 @@ def test_collect_losing_reservation_race_defers_the_document(tmp_path, monkeypat
         assert client.stopped is None and not client.dispatched_providers
 
 
+@pytest.mark.parametrize('late_reply', ['success', 'invalid_json', 'rate_limited'])
+def test_collect_late_reply_cannot_change_replacement_reservation(tmp_path, late_reply):
+    path = str(tmp_path / 'state.db')
+    with db.connect(path) as first, db.connect(path) as second:
+        db.migrate(first)
+        old = Budget(meter(first))
+        replacement = Budget(meter(second))
+        data = {'document': 1}
+        usage = {'prompt_tokens': 100, 'completion_tokens': 20, 'total_tokens': 120}
+
+        def send(payload, _):
+            key = client._request_key(WEB, payload)
+            assert key == request_key
+            second.execute("UPDATE daemon_run SET status='abandoned',finished_at=? WHERE run_id=?",
+                           (db.utcnow(), old.meter.run_id))
+            second.commit()
+            assert replacement.reserve(key, WEB, sol.SOL_MODEL, 100, provider='sol', item=item,
+                                       replace_owner=old.meter.run_id)
+            return {
+                'success': response({'old': True}),
+                'invalid_json': envelope(' '),
+                'rate_limited': (429, b''),
+            }[late_reply]
+
+        client = Client(old, key='', fallback_provider='sol', fallback_key='fixture-sol', fallback_transport=send)
+        request_key = client._request_key(WEB, client._payload('JSON', data, 2048, None, provider='sol')[1])
+        item = client._request_key(WEB, client._payload('JSON', data, 2048, None)[1])
+        with pytest.raises(ProtectedReservation):
+            client.call(WEB, 'JSON', data, lambda x: x)
+        winning_row = replacement.lookup(request_key)
+        assert (winning_row['run_id'], winning_row['state'], winning_row['error'], winning_row['units']) == (
+            replacement.meter.run_id, 'unknown', None, 0,
+        )
+        assert second.execute("SELECT attempts FROM guard_item WHERE item_key=?", (item,)).fetchone()[0] == 2
+        assert not second.execute('SELECT 1 FROM guard_lane').fetchone()
+        assert replacement.settle(request_key, usage, result={'new': True}, item=item)
+        assert second.execute("SELECT 1 FROM guard_item WHERE item_key=?", (item,)).fetchone() is None
+        assert json.loads(replacement.lookup(request_key)['result_json']) == {'new': True}
+        assert [tuple(r) for r in second.execute('SELECT run_id,units FROM cost_ledger')] == [
+            (replacement.meter.run_id, .06),
+        ]
+        assert [tuple(r) for r in second.execute('SELECT cycle_id,units FROM budget_ledger')] == [
+            (replacement.meter.run_id, .06),
+        ]
+        assert old.meter.used == 0 and replacement.meter.used == pytest.approx(.06)
+
+
 def test_collect_reports_real_rate_limit_guard_across_web_deferral(conn):
     calls = []
     client = sol_client(conn, lambda *_: calls.append(1) or (429, b''))

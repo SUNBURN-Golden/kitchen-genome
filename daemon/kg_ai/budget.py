@@ -2,6 +2,7 @@
 import datetime as dt
 import json
 from zoneinfo import ZoneInfo
+from kg_collect.guard import Guard
 from kg_daemon.db import utcnow
 
 
@@ -40,31 +41,39 @@ class Budget:
             if not cur.rowcount:
                 return False
             if item:
-                from kg_collect.guard import Guard
                 guard = Guard(self.conn, self.meter.run_id, 'model:' + task)
                 if not guard.attempt(item):
                     self.conn.execute('DELETE FROM ai_request WHERE request_key=?', (key,))
                     return None
         return True
 
-    def settle(self, key, usage, result=None, error=None):
+    def settle(self, key, usage, result=None, error=None, *, item=None):
         c, m = self.conn, self.meter
         units = usage['total_tokens'] / 1000 * m.unit_costs['llm_tokens_k']
         with c:
+            # A CLI response can arrive after another run has taken over its request key.
             row = c.execute("""UPDATE ai_request SET state=?,units=?,prompt_tokens=?,completion_tokens=?,
-                            cache_tokens=?,result_json=?,error=? WHERE request_key=? AND state='unknown'
-                            RETURNING run_id,workload""",
+                            cache_tokens=?,result_json=?,error=?
+                            WHERE request_key=? AND run_id=? AND state='unknown'
+                            RETURNING workload,task,provider""",
                             ('failed' if error else 'done', units, usage['prompt_tokens'], usage['completion_tokens'],
                              usage.get('prompt_cache_hit_tokens', 0), json.dumps(result, ensure_ascii=False)
-                             if result is not None else None, error, key)).fetchone()
-            if row:
-                c.execute('INSERT INTO cost_ledger(run_id,stage,kind,units,at) VALUES (?,?,?,?,?)',
-                          (row['run_id'], m.stage or '?', 'llm_tokens_k', units, utcnow()))
-                c.execute('UPDATE daemon_run SET cost_used_units=cost_used_units+? WHERE run_id=?', (units, row['run_id']))
-                c.execute('INSERT INTO budget_ledger(cycle_id,pool,kind,units,at) VALUES (?,?,?,?,?)',
-                          (row['run_id'], 'refresh' if row['workload'] == 'recheck' else 'discovery', 'llm_tokens_k', units, utcnow()))
+                             if result is not None else None, error, key, m.run_id)).fetchone()
+            if not row:
+                return False
+            if item and error is None:
+                Guard(c, m.run_id, row['provider'] + ':' + row['task']).progress(key)
+                Guard(c, m.run_id, 'model:' + row['task']).complete(item)
+            c.execute('INSERT INTO cost_ledger(run_id,stage,kind,units,at) VALUES (?,?,?,?,?)',
+                      (m.run_id, m.stage or '?', 'llm_tokens_k', units, utcnow()))
+            c.execute('UPDATE daemon_run SET cost_used_units=cost_used_units+? WHERE run_id=?', (units, m.run_id))
+            c.execute('INSERT INTO budget_ledger(cycle_id,pool,kind,units,at) VALUES (?,?,?,?,?)',
+                      (m.run_id, 'refresh' if row['workload'] == 'recheck' else 'discovery', 'llm_tokens_k', units, utcnow()))
         m.used = c.execute('SELECT cost_used_units FROM daemon_run WHERE run_id=?', (m.run_id,)).fetchone()[0]
+        return True
 
     def fail(self, key, code):
-        self.conn.execute('UPDATE ai_request SET error=? WHERE request_key=? AND state=?', (code, key, 'unknown'))
+        cur = self.conn.execute("""UPDATE ai_request SET error=?
+            WHERE request_key=? AND run_id=? AND state='unknown'""", (code, key, self.meter.run_id))
         self.conn.commit()
+        return cur.rowcount == 1
