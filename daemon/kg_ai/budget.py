@@ -23,10 +23,16 @@ class Budget:
             ON CONFLICT(day,request_key) DO UPDATE SET hits=hits+1""", (self.day(), key))
         self.conn.commit()
 
-    def reserve(self, key, task, model, tokens, *, provider=None, item=None):
+    def reserve(self, key, task, model, tokens, *, provider=None, item=None, replace_owner=None):
         if type(tokens) is not int or tokens <= 0:
             raise ValueError('invalid request size')
         with self.conn:
+            if replace_owner is not None:
+                # Replace the observed reservation atomically, including for correction keys.
+                released = self.conn.execute("""DELETE FROM ai_request
+                    WHERE request_key=? AND run_id=? AND state='unknown' AND units=0""", (key, replace_owner))
+                if not released.rowcount:
+                    return False
             cur = self.conn.execute("""INSERT INTO ai_request(request_key,run_id,day,task,model,state,units,
                   reserved_tokens,created_at,workload,provider) VALUES (?,?,?,?,?,'unknown',0,?,?,?,?)
                   ON CONFLICT(request_key) DO NOTHING""",
@@ -61,9 +67,4 @@ class Budget:
 
     def fail(self, key, code):
         self.conn.execute('UPDATE ai_request SET error=? WHERE request_key=? AND state=?', (code, key, 'unknown'))
-        self.conn.commit()
-
-    def release(self, key):
-        """Drop an unsettled reservation whose only outcome was an unbilled HTTP rejection."""
-        self.conn.execute("DELETE FROM ai_request WHERE request_key=? AND state='unknown' AND units=0", (key,))
         self.conn.commit()

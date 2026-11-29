@@ -7,7 +7,7 @@ import unicodedata
 from types import SimpleNamespace
 
 from kg_ai.budget import Budget
-from kg_ai.deepseek import Client, DeepSeekError, TaskReject, MAX_INPUT_BYTES
+from kg_ai.deepseek import Client, DeepSeekError, ProtectedReservation, TaskReject, MAX_INPUT_BYTES
 from kg_daemon.db import ROOT, stable_id
 
 _CRAWLER = os.path.join(ROOT, 'crawler')
@@ -193,10 +193,13 @@ class Adapters:
     def __init__(self, client):
         self.client = client
         self.defer_extract = False
+        self.defer_reason = None
         self.article_results = {}
         # Observable extraction funnel: a production no-op must not hide behind ai=enabled.
         self.stats = {'considered': 0, 'skipped_filter': 0, 'skipped_entertainment': 0, 'skipped_no_targets': 0,
-                      'eligible': 0, 'plan_skipped_targets': 0, 'skipped_balance': 0, 'skipped_not_needed': 0, 'skipped_size': 0, 'skipped_deadline': 0, 'called': 0, 'failed': 0, 'findings': 0, 'findings_dropped': 0}
+                      'eligible': 0, 'plan_skipped_targets': 0, 'skipped_balance': 0, 'skipped_not_needed': 0,
+                      'skipped_size': 0, 'skipped_deadline': 0, 'skipped_unknown_attempt': 0,
+                      'called': 0, 'failed': 0, 'findings': 0, 'findings_dropped': 0}
         self._sol_extract_calls = 0
         self._sol_extract_cap = None
         self._sol_extract_cap_locked = False
@@ -305,7 +308,13 @@ class Adapters:
 
         return _call(self, doc, window, snapshot)
 
+    def defer_unknown_attempt(self, exc):
+        self.defer_extract = True
+        self.defer_reason = str(exc)
+        self.stats['skipped_unknown_attempt'] += 1
+
     def extract(self, doc, recs, gaz, context=None, workload='fresh', attempt_id=None):
+        self.defer_reason = None
         full = unicodedata.normalize('NFC', sanitize_before_store(doc.text)[0] or '')
         if len(full) <= 12000:
             return self._extract_window(doc, recs, gaz, context, workload, attempt_id)
@@ -412,7 +421,7 @@ class Adapters:
             # Cache diagnostics with the rows: Client cache hits bypass validation.
             return {'findings': rows, 'dropped': dropped}
         self.stats['called'] += int(cached is None)
-        rows = []
+        sol_slot = False
         try:
             if cached is None:
                 if self._sol_extract_blocked():
@@ -420,7 +429,8 @@ class Adapters:
                     self.stats['skipped_deadline'] += 1
                     self.stats['called'] -= 1
                     return []
-                if self._sol_extract_will_run():
+                sol_slot = self._sol_extract_will_run()
+                if sol_slot:
                     self._sol_extract_calls += 1
                 extraction = self.client.call('web-extract-2', EXTRACT_INSTRUCTION, article_data(body, text), validate, max_tokens=max_output, list_key='findings')
                 # Results cached before drop reporting contain only the row list.
@@ -433,6 +443,16 @@ class Adapters:
                 rows = extraction['findings']
                 self.client.last_meta = meta
                 self.client.budget.cache_hit(meta['request_id'])
+        except ProtectedReservation as exc:
+            self.defer_unknown_attempt(exc)
+            dispatched = self.client.dispatched_providers
+            if sol_slot and 'sol' not in dispatched:
+                self._sol_extract_calls -= 1
+            if dispatched:
+                self.stats['failed'] += 1
+            else:
+                self.stats['called'] -= 1
+            return []
         except DeepSeekError as exc:
             if str(exc) == 'deadline':
                 self.defer_extract = True

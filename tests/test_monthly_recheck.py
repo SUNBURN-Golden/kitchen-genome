@@ -9,7 +9,7 @@ from pathlib import Path
 from types import SimpleNamespace
 import pytest
 from kg_ai.budget import Budget
-from kg_ai.deepseek import Client
+from kg_ai.deepseek import Client, DeepSeekError
 from kg_collect import cycle
 from kg_collect.deepseek import Adapters
 from kg_collect.rawstore import RawStore
@@ -210,6 +210,71 @@ def test_older_recheck_and_fresh_extraction_run_together(world, tmp_path):
     assert 'Extract explicit chef careers.' in calls[2]['messages'][0]['content']
     assert world.execute("SELECT COUNT(*) FROM fetch_record WHERE extracted_at IS NOT NULL").fetchone()[0] == 2
     assert not world.execute("SELECT 1 FROM ai_review_hold WHERE state='held'").fetchone()
+
+
+def test_stale_later_web_window_keeps_recheck_and_partial_findings_pending(world, tmp_path, monkeypatch):
+    budget, seeds = setup_due(world)
+    recheck.admit(world, seeds, now=NOW)
+    link = world.execute('SELECT * FROM restaurant_recheck_job').fetchone()
+    first = '한도윤 셰프 달빛정원 운영 소식입니다.'
+    last = '한도윤 셰프 달빛정원 영업 소식입니다.'
+    text = first + (' 가' * 6100) + ' ' + last
+    bot = cycle.Bot(world, data_dir=tmp_path, deepseek=True)
+    world.execute("""UPDATE fetch_record SET job_id=?,text_ref=?,fetched_at='2026-11-10T00:00:01Z',
+                    extracted_at='2026-11-10T01:00:00Z' WHERE fetch_id='f'""",
+                  (link['job_id'], bot.raw.put_text('official.test', text)))
+    world.execute("UPDATE crawl_job SET state='done' WHERE job_id=?", (link['job_id'],))
+    world.commit()
+    monkeypatch.delenv('KG_SOL_EXTRACT_MAX', raising=False)
+    dispatches = []
+
+    def run(cost, *, timeout=False):
+        def transport(payload, _):
+            _, article, parameters = json.loads(payload)['messages']
+            start = json.loads(parameters['content'])['source_start']
+            dispatches.append(start)
+            if start and timeout:
+                raise DeepSeekError('transport_unknown')
+            quote = last if start else first
+            assert quote in json.loads(article['content'])['text']
+            return response({'findings': [{'label': 'career', 'quote': quote, 'chef_text': '한도윤'}]})
+
+        bot.ai = Adapters(Client(Budget(cost), key='', fallback_provider='sol', fallback_key='fixture-sol',
+                                 fallback_transport=transport))
+        return cycle.stage_extract(SimpleNamespace(env={'bot': bot}, cost=cost)).output
+
+    with monkeypatch.context() as setup:
+        # Retain the active attempt and timestamp from before the interrupted visit.
+        setup.setattr(recheck, 'reconcile', lambda _: None)
+        assert run(budget.meter, timeout=True)['docs'] == 0
+    assert len(dispatches) == 2 and dispatches[0] == 0 and dispatches[1] >= 11800
+    partial = [tuple(r) for r in world.execute('SELECT extraction_id,quote FROM extraction ORDER BY extraction_id')]
+    assert first in {quote for _, quote in partial}
+
+    def pending_findings():
+        return world.execute("SELECT COUNT(*) FROM review_queue WHERE reason='ai_inference' AND state='open'").fetchone()[0]
+
+    prior_pending = pending_findings()
+    assert prior_pending == len(partial)
+    later = meter(world)
+    assert run(later)['docs'] == 0 and run(later)['docs'] == 0
+    assert len(dispatches) == 2 and later.used == 0
+    assert bot.ai.stats['skipped_unknown_attempt'] == 1 and bot.ai.stats['failed'] == 0
+    assert world.execute("SELECT extracted_at FROM fetch_record WHERE fetch_id='f'").fetchone()[0] is None
+    assert world.execute("SELECT state FROM restaurant_recheck_attempt").fetchone()[0] == 'review'
+    assert world.execute("SELECT 1 FROM restaurant_recheck_job WHERE fetch_id='f' AND extraction_id IS NULL").fetchone() is None
+    assert world.execute("SELECT 1 FROM model_document_sample WHERE fetch_id='f'").fetchone() is None
+    assert [tuple(r) for r in world.execute('SELECT extraction_id,quote FROM extraction ORDER BY extraction_id')] == partial
+    assert pending_findings() == prior_pending
+
+    world.execute("UPDATE daemon_run SET status='abandoned' WHERE run_id=?", (budget.meter.run_id,))
+    world.commit()
+    assert run(later)['docs'] == 1
+    assert dispatches[-1] == dispatches[1] and len(dispatches) == 3
+    for start, end, quote in world.execute("SELECT span_start,span_end,quote FROM extraction WHERE extractor='deepseek:web'"):
+        assert text[start:end] == quote
+    assert pending_findings() == prior_pending + 1
+    assert budget.meter.used == pytest.approx(.06) and later.used == pytest.approx(.06)
 
 
 @pytest.mark.parametrize('text,completed', [
