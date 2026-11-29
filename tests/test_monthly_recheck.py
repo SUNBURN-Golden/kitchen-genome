@@ -269,6 +269,9 @@ def test_stale_later_web_window_keeps_recheck_and_partial_findings_pending(world
 
     world.execute("UPDATE daemon_run SET status='abandoned' WHERE run_id=?", (budget.meter.run_id,))
     world.commit()
+    # The cached first window must leave the only Sol slot for the deferred window.
+    monkeypatch.setattr(cycle.time, 'monotonic', lambda: 100)
+    bot.extract_deadline = 521
     assert run(later)['docs'] == 1
     assert dispatches[-1] == dispatches[1] and len(dispatches) == 3
     for start, end, quote in world.execute("SELECT span_start,span_end,quote FROM extraction WHERE extractor='deepseek:web'"):

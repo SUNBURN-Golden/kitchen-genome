@@ -1,0 +1,41 @@
+# Build review of the collect AI stale gate
+
+Reviewed `fix/collect-ai-stale-gate` against `origin/main` at `4aea949` for the 2026-11-30 nightly. The changes are ready on the branch. The live service database was opened read-only. All model calls in the replay used fixtures.
+
+## Incident verification
+
+| Night (KST) | Web extraction | Lineage extraction |
+| --- | --- | --- |
+| Nov 28, `run_9f07523dae54` | `465/0/4/4/0`. Four stale lookups and zero new web request rows. | 54 settled Sol requests linked to 27 distinct career assertions. |
+| Nov 29, `run_7aec64a81bf9` | `406/0/1/1/0`. One stale lookup and zero new web request rows. | Five actual Sol requests returned `rate_limited` and latched `identical_failures:rate_limited`. Their recorded units were zero. |
+
+The daily summary's `ai_docs` tuple describes the web extractor. Before #152, an old unknown reservation could pause a web task and use its only available Sol slot without dispatching. The live DB has 18 zero-unit Sol web timeouts and 25 Sol lineage timeouts from two abandoned collect owners. It also has one ambiguous web timeout each for DeepSeek and Qwen. The guard logged the stale failure signature without the exact request key, so the historical head request can only be inferred. The [design and incident notes](COLLECT_STALE_GATE_DESIGN.md) record the log locations and matched request keys.
+
+## Findings and resolutions
+
+- **Correctness.** `kg_collect cycle` already acquires the `kg-collect` lock and abandons orphaned collect runs before handlers execute. The startup regression checks lock contention, a resumed Sol owner, and a Grok owner on fresh start. The shared client already provides ended-run replay from #152. The branch makes an unreplayable lookup local to one document in both extractors. Ambiguous DeepSeek and Qwen reservations stay protected. Definite unbilled rejections retain the existing cross-run retry rule. Real balance, schema, and identical-failure stops remain observable alongside `ai_skipped_unknown_attempt`.
+- **Sol slot accounting.** The incoming build refunded a slot only for a protected reservation. A database cache hit on an earlier window could still consume the only slot when a later window needed replay. The adapter now refunds a slot whenever it reserved one and Sol transport was never entered. The resumed multiwindow recheck passes with 421 seconds left and one Sol slot. The bound on attempts and the existing Sol wall calculation continue to apply.
+- **Concurrent reservations.** The incoming build deferred a lost replacement race, but a first reservation that lost a race could still complete the web document as failed. Both conflicts now defer the collect document. Two-connection tests cover a new key and takeover of an ended owner's key. The owner-qualified transaction protects the winning reservation. Only actual usage settles in `ai_request`, `cost_ledger`, `budget_ledger`, and the owning run. Billed canonical failures keep their charges when an already-reserved correction is retried.
+- **False links and idempotency.** Web results still require exact quote evidence and enter review as pending-only inferences. Lineage still validates source offsets and identity and withholds its completion marker for a deferred window. Web deferral leaves lineage coverage and recheck inspection incomplete. Earlier valid web findings keep stable IDs and review dedupe keys. The tested recheck preserves offsets and its existing pending findings across retries. The replay's new web finding stayed open in review, and counts for claims, employment, and career assertions matched the snapshot in the one-slot run.
+- **Onjium and site guards.** The page renders one curated note badge and two badges for projected chef career entries. The old test's heading split counted a projected badge as a note badge. The corrected assertion checks the owning title, definition values, and note paragraph. The site's `SHOW_VERDICTS=false` and `SHOW_NEWSLETTER=false` guards passed, and the web tree scan found zero `noindex` matches. The diff contains no publication, seed, Instagram, proxy, or zecbot configuration changes.
+
+## Copied-database replay
+
+The extract-stage replay used a private SQLite backup under `/tmp/kg-collect-build-review.MXuo7i` and copied the selected raw and text snapshots. The production extraction query preserved queue priority. The comparison marked out-of-cohort fetches ineligible only on the copies. The protected-reservation scenarios assigned `6cb3c777ca5b` to a synthetic running owner from another daemon. The balance fixture reported zero and each mock Sol dispatch returned 120 usage tokens. Network access was blocked in the replay.
+
+| Scenario | Comparison | Reviewed build |
+| --- | --- | --- |
+| Original ended owners, 3,840 seconds | `origin/main` dispatched nine times and recorded four cache hits. Both ledgers recorded 0.54 units. | Same dispatches, cache hits, and ledger totals. |
+| Protected owner, 421 seconds | `origin/main` logged `previous_attempt_unknown_or_failed` and `1/1/0` called/failed/findings, with zero dispatches. | Skipped the protected fetch and dispatched on `fch_706ea0572597`, yielding one pending finding and one 0.06-unit entry in each ledger. The protected fetch stayed queued. |
+| Protected owner, 3,840 seconds | `origin/main` dispatched on eight later fetches and counted the protected lookup as a failed call. | Dispatched on the same eight fetches, recorded one protected skip and zero failed calls. Both ledgers recorded 0.48 units. |
+| Repeat of the eight dispatched fetches | | Eight cache hits, zero dispatches, zero new ledger entries. |
+
+The pre-#152 code at `4291a03` also reproduced the zero-dispatch `1/1/0` outcome on the first matched document with its original abandoned owner and 421 seconds remaining. The copied replay models a responding Sol backup. The five real lineage rate limits are established by the incident data and covered separately by a mocked circuit-breaker regression.
+
+## Rollback and verification
+
+The change needs a code rollback only. Keep settled requests, ledger entries, and review items so a reverted collector can reuse them. Reverting restores the prior handling of protected lookups. A rollback smoke test ran `origin/main` on a copy of the build's one-slot database. It reused the newly settled request with one cache hit, zero dispatches, zero new cost or extractions, and the same open review item. `PRAGMA foreign_key_check` returned zero violations on the snapshot, replay copies, and rollback copy.
+
+- `python3 -m pytest tests -q` passed with 1,038 tests and 441 subtests. This includes the one-slot failure, multiwindow recheck, false-link and publication rollback cases, and Onjium rendering.
+- The focused collector, backup, lineage, recheck, and daily wiring suite passed all 196 tests.
+- `git diff --check` and `bash -n scripts/collect_daily.sh` passed.

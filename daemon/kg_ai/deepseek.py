@@ -555,8 +555,9 @@ class Client:
             self.budget.conn.commit()
             raise DeepSeekError('attempts_exhausted')
         if not registered:
-            if replace_owner is not None and task in COLLECT_EXTRACTION_TASKS:
-                raise ProtectedReservation(old['error'])
+            if task in COLLECT_EXTRACTION_TASKS:
+                winner = self.budget.lookup(key)
+                raise ProtectedReservation(winner['error'] if winner else None)
             raise DeepSeekError('concurrent_attempt')
         guard = Guard(self.budget.conn, self.budget.meter.run_id, provider + ':' + task)
         usage = None

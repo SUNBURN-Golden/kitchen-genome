@@ -411,19 +411,23 @@ def test_collect_stale_correction_fallback_uses_the_exact_reservation_error(conn
     assert calls[-1] == 'deepseek'
 
 
-def test_collect_release_cannot_delete_a_replacement_reservation(tmp_path, monkeypatch):
+@pytest.mark.parametrize('has_prior_reservation', [False, True])
+def test_collect_losing_reservation_race_defers_the_document(tmp_path, monkeypatch, has_prior_reservation):
     path = str(tmp_path / 'state.db')
     with db.connect(path) as first, db.connect(path) as second:
         db.migrate(first)
-        old = Budget(meter(first))
         contender = Budget(meter(first))
         replacement = Budget(meter(second))
         client = Client(contender, key='', fallback_provider='sol', fallback_key='fixture-sol',
                         fallback_transport=lambda *_: pytest.fail('replayed the replacement'))
         data = {'document': 1}
-        key = reserve(client, old, 'sol', data, error='transport_unknown')
-        first.execute("UPDATE daemon_run SET status='abandoned' WHERE run_id=?", (old.meter.run_id,))
-        first.commit()
+        if has_prior_reservation:
+            old = Budget(meter(first))
+            reserve(client, old, 'sol', data, error='transport_unknown')
+            first.execute("UPDATE daemon_run SET status='abandoned' WHERE run_id=?", (old.meter.run_id,))
+            first.commit()
+        payload = client._payload('JSON', data, 2048, None, provider='sol')[1]
+        key = client._request_key(WEB, payload)
         replace = contender.reserve
 
         def interleave(observed_key, task, model, tokens, **kwargs):
@@ -435,7 +439,7 @@ def test_collect_release_cannot_delete_a_replacement_reservation(tmp_path, monke
             client.call(WEB, 'JSON', data, lambda x: x)
         assert contender.lookup(key)['run_id'] == replacement.meter.run_id
         assert contender.lookup(key)['state'] == 'unknown'
-        assert not client.dispatched_providers
+        assert client.stopped is None and not client.dispatched_providers
 
 
 def test_collect_reports_real_rate_limit_guard_across_web_deferral(conn):

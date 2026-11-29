@@ -445,10 +445,7 @@ class Adapters:
                 self.client.budget.cache_hit(meta['request_id'])
         except ProtectedReservation as exc:
             self.defer_unknown_attempt(exc)
-            dispatched = self.client.dispatched_providers
-            if sol_slot and 'sol' not in dispatched:
-                self._sol_extract_calls -= 1
-            if dispatched:
+            if self.client.dispatched_providers:
                 self.stats['failed'] += 1
             else:
                 self.stats['called'] -= 1
@@ -467,6 +464,10 @@ class Adapters:
                 self.defer_extract = True
             self.stats['failed'] += 1
             return []
+        finally:
+            # A persisted cache hit or a rejected reservation leaves the Sol slot available.
+            if sol_slot and 'sol' not in self.client.dispatched_providers:
+                self._sol_extract_calls -= 1
         dropped = extraction['dropped']
         self.stats['findings_dropped'] += len(dropped)
         result = []
