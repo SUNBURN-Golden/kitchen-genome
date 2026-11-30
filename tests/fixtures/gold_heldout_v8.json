@@ -1,0 +1,505 @@
+{
+ "_note": "FRESH HELD-OUT v8: 26 registry-target-mentioning sentences (one per document) sampled (seed 20261130) from documents fetched 2026-11-29T00Z or later (266 docs; v7 docs excluded), stratified: 8 sentences with a shared-title name list shape ('A·B 셰프' / 'A, B 셰프', 28 docs had one) + 18 random others. Rules/1.11 was designed only on docs fetched 2026-11-22..2026-11-28T00Z and invented sentences. Labelled by the Kitchen Genome self-improvement check at 2026-11-30 ~10:00 KST BEFORE running any extractor version on them. Conventions as v4-v7: 'R의 X 셰프' / side-by-side 'R' X 셰프 -> employment_claim; chefs taking part in a brand dinner/event or product tie-up -> collab per chef (chef-only); a brand tie-up naming a restaurant as the partner -> collab (restaurant-only); 'X 출신' -> career; '수제자' -> mentorship_claim (chef=mentee, org=mentor); TV appearances, gifts on shows, lectures, homonyms -> []. Score with --registry.",
+ "targets": [],
+ "sentences": [
+  {
+   "text": "[이뉴스투데이 한정용 기자] 벨기에 맥주 브랜드 스텔라 아르투아가 미쉐린 1스타 레스토랑 ‘이타닉 가든’, ‘소울’과 협업해 신제품 ‘퓨어 골드’를 곁들인 연말 특별 다이닝을 선보인다.스텔라 아르투아는 다음 달 16일 서울 강남구 조선 팰리스에 위치한 이타닉 가든에서 협업 다이닝을 개최한다고 26일 밝혔다.행사에는 이타닉 가든의 손종원 셰프와 소울의 윤대현·김희은 셰프가 참여한다.",
+   "host": "enewstoday.co.kr",
+   "published_at": null,
+   "tier": "press",
+   "fetch_id": "fch_0fe1bdf042b9",
+   "fetched_day_utc": "2026-11-29",
+   "expect": [
+    {
+     "label": "employment_claim",
+     "chef": "손종원",
+     "restaurant": "이타닉 가든",
+     "org": null,
+     "epistemic": "claim"
+    },
+    {
+     "label": "employment_claim",
+     "chef": "윤대현",
+     "restaurant": "소울",
+     "org": null,
+     "epistemic": "claim"
+    },
+    {
+     "label": "employment_claim",
+     "chef": "김희은",
+     "restaurant": "소울",
+     "org": null,
+     "epistemic": "claim"
+    },
+    {
+     "label": "collab",
+     "chef": "손종원",
+     "restaurant": null,
+     "org": null,
+     "epistemic": "claim"
+    },
+    {
+     "label": "collab",
+     "chef": "윤대현",
+     "restaurant": null,
+     "org": null,
+     "epistemic": "claim"
+    },
+    {
+     "label": "collab",
+     "chef": "김희은",
+     "restaurant": null,
+     "org": null,
+     "epistemic": "claim"
+    },
+    {
+     "label": "collab",
+     "chef": null,
+     "restaurant": "이타닉 가든",
+     "org": null,
+     "epistemic": "claim"
+    },
+    {
+     "label": "collab",
+     "chef": null,
+     "restaurant": "소울",
+     "org": null,
+     "epistemic": "claim"
+    }
+   ]
+  },
+  {
+   "text": "CJ제일제당 '퀴진케이' 셰프, 용산에 한식 다이닝 '오닐' 개점 — (서울=연합뉴스) 한주홍 기자 = CJ제일제당[097950]은 한식 셰프 육성 프로그램 '퀴진케이' 출신 진연준·최인규 셰프가 서울 용산구에 한식 다이닝 '오닐'을 정식 개점했다고 2일 밝혔다.",
+   "host": "bing.com",
+   "published_at": null,
+   "tier": "press",
+   "fetch_id": "fch_3d76393a0888",
+   "fetched_day_utc": "2026-11-29",
+   "expect": [
+    {
+     "label": "opening",
+     "chef": "진연준",
+     "restaurant": "오닐",
+     "org": null,
+     "epistemic": "claim"
+    },
+    {
+     "label": "opening",
+     "chef": "최인규",
+     "restaurant": "오닐",
+     "org": null,
+     "epistemic": "claim"
+    },
+    {
+     "label": "career",
+     "chef": "진연준",
+     "restaurant": null,
+     "org": "퀴진케이",
+     "epistemic": "claim"
+    },
+    {
+     "label": "career",
+     "chef": "최인규",
+     "restaurant": null,
+     "org": "퀴진케이",
+     "epistemic": "claim"
+    }
+   ]
+  },
+  {
+   "text": "두 사람은 35년째 대를 이어 온 횡성 더덕부터 합천 송화버섯 등 최상급 품질을 자랑하는 식재료를 조은희·박성배 셰프에게 선물, 새로운 요리로 재탄생된다.",
+   "host": "enter.etoday.co.kr",
+   "published_at": "2026-11-28",
+   "tier": "press",
+   "fetch_id": "fch_106b99236171",
+   "fetched_day_utc": "2026-11-29",
+   "expect": []
+  },
+  {
+   "text": "'수요미식회' 신동엽, 박경재 셰프 팬 자청...S호텔 모리타 셰프 수제자 — 미식회6 초밥 장인 세 번째, 일본의 모리타 셰프 수세자인 박경재 셰프가 소개됐다.",
+   "host": "bing.com",
+   "published_at": null,
+   "tier": "press",
+   "fetch_id": "fch_b455da5d0c78",
+   "fetched_day_utc": "2026-11-29",
+   "expect": [
+    {
+     "label": "mentorship_claim",
+     "chef": "박경재",
+     "restaurant": null,
+     "org": "모리타",
+     "epistemic": "claim"
+    }
+   ]
+  },
+  {
+   "text": "이번 행사에는 이타닉 가든의 손종원 셰프와 소울의 윤대현·김희은 셰프가 참여한다.",
+   "host": "financialpost.co.kr",
+   "published_at": "2026-11-25",
+   "tier": "press",
+   "fetch_id": "fch_d3a75d7d061f",
+   "fetched_day_utc": "2026-11-29",
+   "expect": [
+    {
+     "label": "employment_claim",
+     "chef": "손종원",
+     "restaurant": "이타닉 가든",
+     "org": null,
+     "epistemic": "claim"
+    },
+    {
+     "label": "employment_claim",
+     "chef": "윤대현",
+     "restaurant": "소울",
+     "org": null,
+     "epistemic": "claim"
+    },
+    {
+     "label": "employment_claim",
+     "chef": "김희은",
+     "restaurant": "소울",
+     "org": null,
+     "epistemic": "claim"
+    },
+    {
+     "label": "collab",
+     "chef": "손종원",
+     "restaurant": null,
+     "org": null,
+     "epistemic": "claim"
+    },
+    {
+     "label": "collab",
+     "chef": "윤대현",
+     "restaurant": null,
+     "org": null,
+     "epistemic": "claim"
+    },
+    {
+     "label": "collab",
+     "chef": "김희은",
+     "restaurant": null,
+     "org": null,
+     "epistemic": "claim"
+    }
+   ]
+  },
+  {
+   "text": "CJ제일제당 퀴진케이, 신용우 셰프와 한식 팝업 레스토랑 ‘빌롱’ 오픈 [이뉴스투데이 한정용 기자] CJ제일제당이 해외 미쉐린 3스타 레스토랑에서 경험을 쌓은 ‘퀴진케이(Cuisine.",
+   "host": "enewstoday.co.kr",
+   "published_at": null,
+   "tier": "press",
+   "fetch_id": "fch_1cdfa3cd6ebb",
+   "fetched_day_utc": "2026-11-29",
+   "expect": [
+    {
+     "label": "opening",
+     "chef": "신용우",
+     "restaurant": "빌롱",
+     "org": null,
+     "epistemic": "claim"
+    },
+    {
+     "label": "collab",
+     "chef": "신용우",
+     "restaurant": null,
+     "org": null,
+     "epistemic": "claim"
+    }
+   ]
+  },
+  {
+   "text": "서현민, 권우중 쉐프 등 — 얇은 전병은 혀끝에서 맥없이 풀어지고 곧장 대게의 결과 까치버섯의 흙내음, 두릅의 단단함과 온유함이 존재감을 드러낸다.",
+   "host": "bing.com",
+   "published_at": null,
+   "tier": "press",
+   "fetch_id": "fch_71b7ac3bb4ba",
+   "fetched_day_utc": "2026-11-29",
+   "expect": []
+  },
+  {
+   "text": "K)' 출신 진연준·최인규 셰프가 서울 용산구에 한식 다이닝 '오닐(ONIL)'을 정식으로 개점했다고 2일 ...",
+   "host": "bing.com",
+   "published_at": null,
+   "tier": "press",
+   "fetch_id": "fch_01ad72cb587e",
+   "fetched_day_utc": "2026-11-29",
+   "expect": [
+    {
+     "label": "opening",
+     "chef": "진연준",
+     "restaurant": "오닐",
+     "org": null,
+     "epistemic": "claim"
+    },
+    {
+     "label": "opening",
+     "chef": "최인규",
+     "restaurant": "오닐",
+     "org": null,
+     "epistemic": "claim"
+    }
+   ]
+  },
+  {
+   "text": "https://www.jkn.co.kr/companies/merck-kgaa-on",
+   "host": "news.jkn.co.kr",
+   "published_at": null,
+   "tier": "press",
+   "fetch_id": "fch_67aec1458035",
+   "fetched_day_utc": "2026-11-29",
+   "expect": []
+  },
+  {
+   "text": "신용우 당선자는 \"오랜 기간 의성군체육회 실무부회장을 지낸 경험을 바탕으로 체육 단체와 동호인 육성을 통해 생활체육을 전면 확대하고, 체육회 자립을 위해 최선을 다하겠다.\"고 했다.",
+   "host": "enewstoday.co.kr",
+   "published_at": "2020-03-06",
+   "tier": "press",
+   "fetch_id": "fch_994b89b09bcd",
+   "fetched_day_utc": "2026-11-29",
+   "expect": []
+  },
+  {
+   "text": "서초구, 코로나 폐업 소상공인에 50만 원씩 지원 — [헤럴드경제=한지숙 기자] 서울 서초구(구청장 조은희)는 코로나19로 인한 매출급감과 사회적 거리두기 행정명령 이행으로 경영난을 회복하지 못하고 폐업한 소상공인에게 50만 원을 지원한다고 ...",
+   "host": "bing.com",
+   "published_at": null,
+   "tier": "press",
+   "fetch_id": "fch_07ec8f3d4068",
+   "fetched_day_utc": "2026-11-29",
+   "expect": []
+  },
+  {
+   "text": "[이뉴스투데이 전한신 기자] 다올투자증권이 20일부터 신규 및 휴면 고객 대상으로 신용 우대금리 이벤트를 시행한다.",
+   "host": "enewstoday.co.kr",
+   "published_at": "2023-03-20",
+   "tier": "press",
+   "fetch_id": "fch_bb69cf265dd4",
+   "fetched_day_utc": "2026-11-29",
+   "expect": []
+  },
+  {
+   "text": "Hands-on by 정재훈 기자 Published on 2025-09-25 07:00",
+   "host": "inven.co.kr",
+   "published_at": "2025-09-25",
+   "tier": "press",
+   "fetch_id": "fch_c97fad587a28",
+   "fetched_day_utc": "2026-11-29",
+   "expect": []
+  },
+  {
+   "text": "이번 행사는 미쉐린 3스타 레스토랑 ‘밍글스’의 강민구 셰프와 뉴욕 미쉐린 2스타 한식 다이닝 ‘주옥(JOO Ok)’의 신창호 셰프, 바참의 임병진 바텐더가 함께 참여하는 프라이빗 다이닝 프로젝트다.",
+   "host": "enewstoday.co.kr",
+   "published_at": "2026-05-26",
+   "tier": "press",
+   "fetch_id": "fch_4ced49667875",
+   "fetched_day_utc": "2026-11-29",
+   "expect": [
+    {
+     "label": "employment_claim",
+     "chef": "강민구",
+     "restaurant": "밍글스",
+     "org": null,
+     "epistemic": "claim"
+    },
+    {
+     "label": "employment_claim",
+     "chef": "신창호",
+     "restaurant": "주옥",
+     "org": null,
+     "epistemic": "claim"
+    },
+    {
+     "label": "collab",
+     "chef": "강민구",
+     "restaurant": null,
+     "org": null,
+     "epistemic": "claim"
+    },
+    {
+     "label": "collab",
+     "chef": "신창호",
+     "restaurant": null,
+     "org": null,
+     "epistemic": "claim"
+    }
+   ]
+  },
+  {
+   "text": "이마트와 즉석조리 요리의 공동 개발에 나선 조선호텔은 미쉐린 원스타 레스토랑인 이타닉가든, 라망 시크레 등을 비롯해 뷔페, 중식당 등 모든 F&B에서 최상의 서비스와 셰프 레시피로 국내 최고의 미식을 제안하고 있다.",
+   "host": "enewstoday.co.kr",
+   "published_at": "2024-03-31",
+   "tier": "press",
+   "fetch_id": "fch_1c8f59dbbf28",
+   "fetched_day_utc": "2026-11-29",
+   "expect": []
+  },
+  {
+   "text": "韓 금메달이 여기서 나왔다고?…김민영, 한국 최초 쿠라시 金 쾌거→모수민도 銀메달 획득 [나고야 AG]",
+   "host": "xportsnews.com",
+   "published_at": "2026-09-29",
+   "tier": "press",
+   "fetch_id": "fch_ec49a3b8f664",
+   "fetched_day_utc": "2026-11-29",
+   "expect": []
+  },
+  {
+   "text": "이날 강연에는 손종원 셰프가 연사로 나서 ‘접시 위에 담긴 ‘나’.",
+   "host": "enewstoday.co.kr",
+   "published_at": "2026-03-20",
+   "tier": "press",
+   "fetch_id": "fch_beae4e81d086",
+   "fetched_day_utc": "2026-11-29",
+   "expect": []
+  },
+  {
+   "text": "미쉐린 3스타 거쳐 다시 퀴진케이…신용우 셰프 ‘빌롱’ 오픈 — [스포츠서울 | 조선우 기자] CJ제일제당의 한식 셰프 발굴·육성 프로젝트 ‘퀴진케이(Cuisine.",
+   "host": "bing.com",
+   "published_at": null,
+   "tier": "press",
+   "fetch_id": "fch_abf91a077f6f",
+   "fetched_day_utc": "2026-11-29",
+   "expect": [
+    {
+     "label": "opening",
+     "chef": "신용우",
+     "restaurant": "빌롱",
+     "org": null,
+     "epistemic": "claim"
+    }
+   ]
+  },
+  {
+   "text": "[이뉴스투데이 김국진 기자] 이탈리아 탄산 미네랄 워터 브랜드 산펠레그리노(S.Pellegrino)가 지난달 29일부터 30일까지 서울 조선 팰리스호텔 이타닉 가든에서 진행된 미식 협업 행사를 마무리했다고 7일 밝혔다.이번 행사는 이타닉 가든의 손종원 셰프와 싱가포르 라비린스(Labyrinth)의 한리광 셰프가 참여해 ‘The Soul of Seoul & Singapore Cuisine’ 테마 아래 공동으로 개발한 특별 코스 메뉴로 구성됐다.손종원 셰프와 한리광 셰프는 자국의 미식 전통을 현대적 감각으로 재창조한다는 공통의 철학을",
+   "host": "enewstoday.co.kr",
+   "published_at": null,
+   "tier": "press",
+   "fetch_id": "fch_ed21673d594f",
+   "fetched_day_utc": "2026-11-29",
+   "expect": [
+    {
+     "label": "employment_claim",
+     "chef": "손종원",
+     "restaurant": "이타닉 가든",
+     "org": null,
+     "epistemic": "claim"
+    },
+    {
+     "label": "employment_claim",
+     "chef": "한리광",
+     "restaurant": "라비린스",
+     "org": null,
+     "epistemic": "claim"
+    },
+    {
+     "label": "collab",
+     "chef": "손종원",
+     "restaurant": null,
+     "org": null,
+     "epistemic": "claim"
+    },
+    {
+     "label": "collab",
+     "chef": "한리광",
+     "restaurant": null,
+     "org": null,
+     "epistemic": "claim"
+    },
+    {
+     "label": "collab",
+     "chef": null,
+     "restaurant": "이타닉 가든",
+     "org": null,
+     "epistemic": "claim"
+    }
+   ]
+  },
+  {
+   "text": "가온전선은 미국 자회사 LSCUS를 통해 현지 생산능력을 2배 이상 확대하고 있다.",
+   "host": "etoday.co.kr",
+   "published_at": "2026-09-18",
+   "tier": "press",
+   "fetch_id": "fch_90ae24293b37",
+   "fetched_day_utc": "2026-11-29",
+   "expect": []
+  },
+  {
+   "text": "KGC, 한국의집과 손잡고 인삼·홍삼 식문화 확장 — [아이뉴스24 설래온 기자] KGC가 한국 전통 식재료인 인삼·홍삼의 활용 범위를 넓히기 위해 국가유산진흥원이 운영하는 한국의집과 협력에 나선다.",
+   "host": "bing.com",
+   "published_at": null,
+   "tier": "press",
+   "fetch_id": "fch_01b00ecef229",
+   "fetched_day_utc": "2026-11-29",
+   "expect": [
+    {
+     "label": "collab",
+     "chef": null,
+     "restaurant": "한국의집",
+     "org": null,
+     "epistemic": "claim"
+    }
+   ]
+  },
+  {
+   "text": "제공 개요 제공 기간: 2026년 12월 1일(화)~2027년 2월 28일(일) 제공 시간: 11:00~22:00 판매 가격: 1인 4,200엔(세금 포함) 제공 매장: 호텔 콘티넨탈 후주 레스토랑 콜트 예약 및 문의: 042-333-7113 온라인 예약은 여기로",
+   "host": "note.com",
+   "published_at": "2026-11-26",
+   "tier": "press",
+   "fetch_id": "fch_94b67ce8a0c8",
+   "fetched_day_utc": "2026-11-29",
+   "expect": []
+  },
+  {
+   "text": "레스토랑 와인 바꿔치기 논란에…안성재 유튜브도 '싫어요' 불똥 [엑's 이슈]",
+   "host": "xportsnews.com",
+   "published_at": null,
+   "tier": "press",
+   "fetch_id": "fch_f466a0623d89",
+   "fetched_day_utc": "2026-11-29",
+   "expect": []
+  },
+  {
+   "text": "Mitou, now a restaurant with two Michelin Stars — Since its opening in 2018, what has changed the most is the food served at Mitou.",
+   "host": "bing.com",
+   "published_at": null,
+   "tier": "press",
+   "fetch_id": "fch_c542d821ba85",
+   "fetched_day_utc": "2026-11-29",
+   "expect": [
+    {
+     "label": "opening",
+     "chef": null,
+     "restaurant": "Mitou",
+     "org": null,
+     "epistemic": "claim"
+    }
+   ]
+  },
+  {
+   "text": "(https://guide.michelin.com/kr/ko/article/people/2022-michelin-seoul-young-chef-mitou)",
+   "host": "bing.com",
+   "published_at": null,
+   "tier": "press",
+   "fetch_id": "fch_e49094f646e8",
+   "fetched_day_utc": "2026-11-29",
+   "expect": []
+  },
+  {
+   "text": "미쉐린 1스타 획득 조영동 이스트 셰프, '카츠쇼신' 주목 — 파인다이닝 레스토랑 ‘이스트’의 오너 셰프 조영동이 미쉐린가이드 1스타를 획득했다.",
+   "host": "bing.com",
+   "published_at": null,
+   "tier": "press",
+   "fetch_id": "fch_39f1ee81bc11",
+   "fetched_day_utc": "2026-11-29",
+   "expect": [
+    {
+     "label": "employment_claim",
+     "chef": "조영동",
+     "restaurant": "이스트",
+     "org": null,
+     "epistemic": "claim"
+    }
+   ]
+  }
+ ],
+ "resolve": []
+}

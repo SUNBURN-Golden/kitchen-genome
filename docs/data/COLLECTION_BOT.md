@@ -176,11 +176,32 @@ PYTHONPATH=daemon python3 -m kg_collect --db data_store/kg_service.db gold data_
 
 ## 일일 추출기 지표 (2026-11-29)
 
-일일 `COLLECT_METRICS`의 **기본** 추출기 점수(`accuracy.korean_rules`, role=`test`)는 held-out v7이다. `tests/fixtures/gold_heldout_v7.json`, 26문장, 2026-11-28T00Z 이후 수집 문서에서 뽑아 추출기를 돌리기 전에 라벨을 달았다. 서비스 DB 레지스트리 채점 기준 현재 **P 0.615 / R 0.400 / F1 0.485**.
+일일 `COLLECT_METRICS`의 **기본** 추출기 점수(`accuracy.korean_rules`, role=`test`)는 2026-11-30부터 held-out v8이다(아래 Phase 9). 2026-11-29~30에는 held-out v7이었다. `tests/fixtures/gold_heldout_v7.json`, 26문장, 2026-11-28T00Z 이후 수집 문서에서 뽑아 추출기를 돌리기 전에 라벨을 달았다. 서비스 DB 레지스트리 채점 기준 현재 **P 0.615 / R 0.400 / F1 0.485**.
 
 규칙을 만들 때 쓴 합성 골드 28문장(`tests/fixtures/gold_synthetic.json`, P 1.0 / R 0.9 / F1 0.947)은 `accuracy.korean_rules_dev`(role=`dev`)로만 병기한다. 이 점수는 일일 지표의 대표값이 아니다. 위의 Phase 2 스코어보드 표에 적힌 합성 골드 점수는 그때의 실측 기록이며, 같은 파일을 쓴 dev 점수다.
 
 ```sh
 PYTHONPATH=daemon python3 -m kg_collect --db data_store/kg_service.db gold tests/fixtures/gold_heldout_v7.json --registry
 PYTHONPATH=daemon python3 -m kg_collect --db data_store/kg_service.db daily-summary --rules tests/fixtures/gold_heldout_v7.json --dev tests/fixtures/gold_synthetic.json
+```
+
+## Phase 9 (2026-11-30): rules/1.11 — a shared title over a name list names every collab participant
+
+`A·B 셰프와 공동 개발한 상품`, `A·B·C 셰프와 스페셜 디너`처럼 한 직함을 여러 이름이 공유하면, 이전에는 직함 바로 앞 이름(또는 레지스트리에 있는 이름) 하나만 collab에 붙었다. 미등록 이름이 앞에 있으면 뒤 이름만 남았다. 2026-11-22~11-28T00Z 수집 문서(held-out 아님)에서 레지스트리 셰프가 든 `A·B 셰프` / `A, B 셰프` 목록 문장이 약 290개였다.
+
+collab 단서(guest_event) 앞 40자 안, 같은 절의 공유 직함 목록이면 목록의 모든 이름에 collab을 만든다. 가운뎃점 목록은 미등록 인명(성씨·이름 형태)도 받는다. 쉼표 목록은 마지막 이름 앞의 모든 이름이 레지스트리 셰프일 때만 받는다(`오설록, X 셰프와`처럼 브랜드·연예인이 섞이기 때문). `셰프 컬렉션`·`셰프들`은 제외. 공동 근무(co_worker, `A와 B가 함께 일했다`)는 rules/1.8대로 첫 이름 하나만 남긴다. 합성 문장(`tests/test_extract_rules_111.py`)만으로 만들었다.
+
+새 held-out v8을 일일 기본 지표(role=`test`)로 등록했다. `tests/fixtures/gold_heldout_v8.json`, 2026-11-29T00Z 이후 수집 문서 266개에서 문서당 한 문장, 26문장(공유 직함 목록 형태 8 + 무작위 18, seed 20261130), 정답 36항목. 추출기를 돌리기 전에 라벨을 달았다. v7은 이번 규칙을 고르기 전에 오류 목록을 읽었으므로 은퇴시키고 참고값으로만 적는다.
+
+| 평가셋 (--registry) | rules/1.10 (before) | rules/1.11 (after) |
+|---|---|---|
+| **held-out v8** (새 기본, 정답 36) | P 0.667 / R 0.222 / F1 0.333 | P 0.667 / R 0.222 / F1 0.333 |
+| held-out v7 (참고, 오염됨) | P 0.615 / R 0.400 / F1 0.485 | P 0.688 / R 0.550 / F1 0.611 |
+| held-out v6 / v5 / v4 / real | 0.774 / 0.917 / 0.800 / 0.676 (F1) | 변화 없음 |
+| synthetic (dev) | P 1.0 / R 0.9 / F1 0.947 | 변화 없음 |
+
+v8에서는 변화가 없다. v8의 공유 직함 목록은 collab 단서가 아닌 문장(`R의 A·B 셰프가 참여한다`, `A·B 셰프가 R을 개점했다`)에 있었다. 이 규칙의 효과는 v8로 입증되지 않았다. 고용·오픈 쪽 공유 직함 목록은 v8 오류를 읽은 뒤에 알게 됐으므로, 고친다면 다음 held-out(v9)으로 검증해야 한다.
+
+```sh
+PYTHONPATH=daemon python3 -m kg_collect --db data_store/kg_service.db gold tests/fixtures/gold_heldout_v8.json --registry
 ```

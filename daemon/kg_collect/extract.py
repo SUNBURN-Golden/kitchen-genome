@@ -241,6 +241,39 @@ QUOTED_OPEN = re.compile(r'[‘\'“"]([^’\'”"]{2,30})[’\'”"](?:\s?\([^)
 # Up to three descriptor words (no comma) may sit between 셰프의 and the venue-type noun.
 POSSESSIVE_VENUE = re.compile(r'\s?(?:(?:오너|총괄|헤드)\s?)?(?:셰프|쉐프)의\s+(?:[가-힣A-Za-z0-9·]+\s+){0,3}?(?:한식당|양식당|일식당|중식당|레스토랑|식당|다이닝|비스트로|오마카세)\s*[‘\'"“]([^’\'"”]{2,30})[’\'"”]')
 CLAUSE_BREAK = re.compile(r'\s[—–|]\s|…')
+# rules/1.11 — one title shared by a name list ('A·B 셰프와 공동 개발', 'A·B·C 셰프가 참여한 디너'): every listed person is a participant.
+# Middle-dot lists may hold unregistered names; a comma list needs every name before the last to be a registered chef
+# (brands and celebrities are comma-listed beside chefs: '오설록, X 셰프와').
+SHARED_TITLE_LIST = re.compile(r'((?:[가-힣]{2,4}\s?[·ㆍ,]\s?){1,6}[가-힣]{2,4})\s?(?:(?:오너|총괄|헤드)\s?)?(?:셰프|쉐프)(?!\s?(?:컬렉션|클래스|들))')
+
+
+def shared_title_names(sent: str, chefs: list, cue: int, gaz) -> list[str]:
+    """Names in the shared-title list closest before the collab cue (same clause), in order; [] when it is not a clean person list."""
+    best = None
+    for m in SHARED_TITLE_LIST.finditer(sent):
+        if m.end() > cue:
+            break
+        best = m
+    if not best or cue - best.end() > 40 or CLAUSE_BREAK.search(sent[best.end():cue]) or re.search(r'다[.!?]\s', sent[best.end():cue]):
+        return []
+    parts = [p.strip() for p in re.split(r'([·ㆍ,])', best.group(1))]
+    names, seps = parts[0::2], set(parts[1::2])
+    registered = {c['surface'] for c in chefs if best.start(1) <= c['start'] and c['end'] <= best.end(1)}
+    out = []
+    for i, nm in enumerate(names):
+        if nm in registered:
+            out.append(nm)
+            continue
+        if ',' in seps and i < len(names) - 1:
+            return []
+        if nm[0] not in SURNAMES or nm in CHEF_STOP or any(h['kind'] != 'chef' for h in gaz.lookup(nm)):
+            return []
+        cn = clean_name(nm)
+        if cn != nm:
+            return []
+        out.append(nm)
+    return out if len(out) >= 2 else []
+
 
 
 def same_clause(sent: str, a: int, b: int) -> bool:
@@ -596,6 +629,10 @@ def extract_text(text: str, *, gaz, host: str, published_at: str | None = None, 
             if chef_names or collab_rest:
                 mk('collab', chef=surface_at(list(chefs) + list(new_chefs), hits['collab'].start(), sent), rest=collab_rest, anchor=hits['collab'].start(),
                    extra={'collab_kind': 'guest_event'})
+                for nm in shared_title_names(sent, chefs + new_chefs, hits['collab'].start(), gaz):
+                    if not any(o['span_start'] == off and o['label'] == 'collab' and o['chef_text'] == nm for o in out):
+                        mk('collab', chef=nm, rest=collab_rest, anchor=hits['collab'].start(),
+                           extra={'collab_kind': 'guest_event', 'shared_title_list': True})
         if hits['co_worker'] and not hits['mentor'] and (chef_names or rests):
             mk('collab', chef=surface_at(list(chefs) + list(new_chefs), hits['co_worker'].start(), sent), rest=surface_at(rests, hits['co_worker'].start(), sent), anchor=hits['co_worker'].start(),
                extra={'collab_kind': 'co_worker'}, ambiguity=None)
