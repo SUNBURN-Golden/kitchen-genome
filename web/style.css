@@ -28,7 +28,7 @@ a{color:var(--accent)}
 .logo{font-size:clamp(1.125rem,1rem + .5vw,1.375rem);color:var(--ink);text-decoration:none;min-height:var(--tap);display:flex;align-items:center;gap:var(--s1)}
 .logo small{font-family:var(--font);font-weight:400;color:var(--ink-2);font-size:var(--f-s)}
 nav{display:flex;gap:0;overflow-x:auto;margin-left:auto}
-nav a{min-height:var(--tap);display:flex;align-items:center;padding:0 var(--s2);color:var(--ink-2);text-decoration:none;white-space:nowrap;border-radius:var(--r)}
+nav a{min-width:var(--tap);min-height:var(--tap);display:flex;align-items:center;padding:0 var(--s2);color:var(--ink-2);text-decoration:none;white-space:nowrap;border-radius:var(--r)}
 nav a.on{color:var(--ink);font-weight:600;background:var(--accent-soft)}
 @media (max-width:720px){nav{margin-left:0;width:calc(100% + 32px);margin:0 -16px;padding:0 var(--s1)}}
 h1{font-size:clamp(1.5rem,1.125rem + 1.8vw,2.25rem);line-height:1.3;margin:var(--s6) 0 var(--s2);letter-spacing:-.01em}
@@ -103,14 +103,16 @@ input,select,textarea{width:100%;min-height:var(--tap);padding:var(--s1) var(--s
 .news{display:flex;gap:var(--s1);flex-wrap:wrap}.news input{flex:1;min-width:200px;margin:0}
 .foot{color:var(--ink-2);font-size:var(--f-s);padding-top:var(--s6);padding-bottom:var(--s6)}
 .foot a{display:inline-block;min-height:var(--tap);line-height:var(--tap)}
+/* 44px-wide submit target; negative margin keeps the sentence spacing. */
+.foot a[href$="#/submit"]{min-width:var(--tap);padding-inline:9px;margin-inline:-9px;text-align:center}
 dl{display:grid;grid-template-columns:auto 1fr;gap:var(--s1) var(--s3);margin:0}dt{color:var(--ink-2)}dd{margin:0}
 .why a{position:relative}.why a::after{content:"";position:absolute;left:-8px;right:-8px;top:50%;height:var(--tap);transform:translateY(-50%)}
 .draft{border:1px solid var(--line);border-radius:var(--r);padding:var(--s1) var(--s2);margin:0 0 var(--s2);font-size:var(--f-s);color:var(--ink-2)}
 @media (max-width:720px){nav{overflow-x:visible}nav a{flex:1;justify-content:center;padding:0 var(--s1);font-size:var(--f-s)}}
 .why a{white-space:nowrap}
-@media (max-width:720px){nav{width:100%;margin:0;padding:0}nav a{flex:1 1 0;min-width:0}}
+@media (max-width:720px){nav{width:100%;margin:0;padding:0}nav a{flex:1 1 0}}
 /* Keep the full Korean lineage label inside its link on narrow screens. */
-@media (max-width:720px){html[lang="ko"] nav{flex-wrap:wrap}html[lang="ko"] nav a{flex:1 0 auto}}
+@media (max-width:720px){html[lang="ko"] nav{flex-wrap:wrap}html[lang="ko"] nav a{flex:1 0 auto;padding-inline:6px}}
 .draft{margin-top:var(--s3)}
 .logo{gap:var(--s1)}.mark{fill:none;stroke:var(--accent);stroke-width:2;stroke-linecap:round}.mark .r{stroke-width:1.5}
 .wm{display:flex;flex-direction:column;line-height:1.1;letter-spacing:-.01em}
