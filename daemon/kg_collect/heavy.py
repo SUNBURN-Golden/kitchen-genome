@@ -19,6 +19,7 @@ import sqlite3
 import sys
 import threading
 import time
+import traceback
 import urllib.parse
 import uuid
 from zoneinfo import ZoneInfo
@@ -43,6 +44,15 @@ KST = ZoneInfo('Asia/Seoul')
 SOURCES_PATH = os.path.join(ROOT, 'sources', 'heavy_sources.yaml')
 HEAVY_FETCHER = FETCHER_VERSION + '+heavy1'
 REVISIT_KINDS = ('search', 'feed', 'guide')
+DB_BUSY_TIMEOUT_MS = 30000      # per statement wait on kg_service.db (KG_HEAVY_BUSY_MS overrides)
+DB_BUSY_MAX_STREAK = 10         # consecutive busy steps before the block stops with reason=db_locked
+
+
+def db_busy_error(exc) -> bool:
+    """SQLITE_BUSY/LOCKED from another connection holding kg_service.db, as opposed to a real fault."""
+    msg = str(exc).lower()
+    return isinstance(exc, sqlite3.OperationalError) and ('database is locked' in msg or 'database table is locked' in msg
+                                                          or 'database is busy' in msg)
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS frontier(
   url TEXT PRIMARY KEY, host TEXT NOT NULL, kind TEXT NOT NULL, depth INTEGER NOT NULL DEFAULT 0, score REAL NOT NULL DEFAULT 0.5,
@@ -92,12 +102,15 @@ def excluded(url: str, cfg) -> bool:
 
 class HeavyCrawler:
     def __init__(self, queue_path, service_conn, cfg=None, transport=None, clock=time.time, sleep=time.sleep, egress=None, data_dir=None,
-                 traffic=None, log_path=None, roster_config=None):
+                 traffic=None, log_path=None, roster_config=None, busy_timeout_ms=None):
         self.cfg = cfg or load_cfg()
         self.roster_config = roster_config
         self.terminating = False
-        self.svc_busy_timeout = 5000
-        service_conn.execute(f'PRAGMA busy_timeout={self.svc_busy_timeout}')
+        self.svc = service_conn
+        # kg_service.db is a rollback-journal DB shared with the collect/review/daemon
+        # processes; a 5 s wait aborted whole blocks (2026-11-27/28/30 crash:OperationalError).
+        self.set_busy_timeout(busy_timeout_ms or int(os.environ.get('KG_HEAVY_BUSY_MS') or DB_BUSY_TIMEOUT_MS))
+        self._busy_streak = 0
         self.caps = self.cfg['caps']
         # Shared model-worker pool: extraction (rules + model) across all drainers is
         # bounded independently of the single-request-per-web-host rule.
@@ -112,7 +125,6 @@ class HeavyCrawler:
                 self.q.executemany('UPDATE frontier SET canonical_url=? WHERE url=?',
                                    ((canonicalize_url(r[0]), r[0]) for r in self.q.execute('SELECT url FROM frontier')))
             self.q.execute('CREATE INDEX IF NOT EXISTS frontier_canonical ON frontier(canonical_url)')
-        self.svc = service_conn
         self.clock, self.sleep = clock, sleep
         self.traffic = traffic or proxynet.Traffic()
         self.transport = transport
@@ -123,7 +135,30 @@ class HeavyCrawler:
         self.log_path = log_path or os.path.join(self.data_dir, 'crawl_traffic.jsonl')
         self.gaz = Gazetteer(service_conn)
         self.stats = {'requests': 0, 'robots_requests': 0, 'ok_pages': 0, 'items_seen': 0, 'candidates_new': 0, 'content_handoff': 0,
-                      'unchanged': 0, 'not_modified': 0, 'blocked_hosts': 0, 'robots_denied': 0, 'errors': 0, 'skipped_size_or_type': 0}
+                      'unchanged': 0, 'not_modified': 0, 'blocked_hosts': 0, 'robots_denied': 0, 'errors': 0, 'skipped_size_or_type': 0, 'db_busy': 0}
+
+    # ── shared service DB contention ──
+    def set_busy_timeout(self, ms: int):
+        self.svc_busy_timeout = int(ms)
+        self.svc.execute(f'PRAGMA busy_timeout={self.svc_busy_timeout}')
+
+    def _db_busy(self, exc):
+        """A locked service DB is transient: drop this step's uncommitted writes, back off, retry later."""
+        with contextlib.suppress(sqlite3.Error):
+            self.svc.rollback()
+        self._busy_streak += 1
+        self.stats['db_busy'] += 1
+        print(f'[heavy] service db busy ({exc}); streak={self._busy_streak}', file=sys.stderr, flush=True)
+        self.sleep(min(30, 2 ** min(self._busy_streak, 5)))
+
+    def _retry_busy(self, fn, attempts=3):
+        for i in range(attempts):
+            try:
+                return fn()
+            except sqlite3.OperationalError as exc:
+                if not db_busy_error(exc) or i == attempts - 1:
+                    raise
+                self._db_busy(exc)
 
     # ── day / month counters ──
     def day(self) -> str:
@@ -247,6 +282,7 @@ class HeavyCrawler:
         if task['last_modified']:
             headers['If-Modified-Since'] = task['last_modified']
         with contextlib.closing(connect(self.service_db)) as conn:
+            conn.execute(f'PRAGMA busy_timeout={self.svc_busy_timeout}')
             guard = Guard(conn, self.access.run_id, 'heavy:attempt')
             key = stable_id('url', task['canonical_url'] or task['url'])
             dispatched = False
@@ -459,87 +495,111 @@ class HeavyCrawler:
                 self.route.egress_ok(probe=lambda url, timeout: self.access.get(url, diagnostic=True, timeout=timeout))
             with cf.ThreadPoolExecutor(max_workers=self.caps['max_concurrency']) as ex:
                 while True:
-                    now = self.clock()
-                    self.flush_traffic()
-                    if halt is None and self.terminating:
-                        halt = 'sigterm'
-                    if halt is None and now >= stop_at:
-                        halt = 'deadline'
-                    if halt is None:
-                        free = self.caps['max_concurrency'] - len(inflight)
-                        if free > 0:
-                            busy = {t['host'] for t in inflight.values()}
-                            if self.roster_config:
-                                while free > 0 and not self.terminating and self.clock() < stop_at:
-                                    task = global_queue.claim(self.svc, self.clock(), busy=busy)
-                                    if not task:
-                                        break
-                                    busy.add(task['host'])
-                                    inflight[ex.submit(self._global_work, task)] = task
-                                    free -= 1
-                            if not self.terminating:
-                                for task in self.pick(busy, free):
-                                    inflight[ex.submit(self.work, task)] = task
-                    if not inflight:
-                        if halt:
+                    try:
+                        now = self.clock()
+                        self.flush_traffic()
+                        if halt is None and self.terminating:
+                            halt = 'sigterm'
+                        if halt is None and now >= stop_at:
+                            halt = 'deadline'
+                        if halt is None:
+                            free = self.caps['max_concurrency'] - len(inflight)
+                            if free > 0:
+                                busy = {t['host'] for t in inflight.values()}
+                                if self.roster_config:
+                                    while free > 0 and not self.terminating and self.clock() < stop_at:
+                                        task = global_queue.claim(self.svc, self.clock(), busy=busy)
+                                        if not task:
+                                            break
+                                        busy.add(task['host'])
+                                        inflight[ex.submit(self._global_work, task)] = task
+                                        free -= 1
+                                if not self.terminating:
+                                    for task in self.pick(busy, free):
+                                        inflight[ex.submit(self.work, task)] = task
+                        if not inflight:
+                            if halt:
+                                break
+                            if self.backlog() + self.global_backlog() == 0:
+                                halt = 'queue_empty'
+                                break
+                            halt = 'nothing_ready'
                             break
-                        if self.backlog() + self.global_backlog() == 0:
-                            halt = 'queue_empty'
-                            break
-                        halt = 'nothing_ready'
-                        break
-                    self.q.commit()                         # never hold the write lock while waiting on the network
-                    done, _ = cf.wait(list(inflight), timeout=1, return_when=cf.FIRST_COMPLETED)
-                    for f in done:
-                        task = inflight.pop(f)
-                        if 'job_key' in task:
+                        self.q.commit()                         # never hold the write lock while waiting on the network
+                        done, _ = cf.wait(list(inflight), timeout=1, return_when=cf.FIRST_COMPLETED)
+                        for f in done:
+                            task = inflight.pop(f)
+                            if 'job_key' in task:
+                                try:
+                                    state, requests, robots = f.result()
+                                except Exception as exc:
+                                    michelin.record_exception(self.svc, task, self.clock, exc)
+                                    state, requests, robots = type(exc).__name__, 0, 0
+                                rep['michelin']['jobs'] += 1
+                                results = rep['michelin']['results']
+                                results[state] = results.get(state, 0) + 1
+                                self.stats['requests'] += requests
+                                self.stats['robots_requests'] += robots
+                                self.bump(requests=requests)
+                                continue
+                            lane = Guard(self.svc, run_id, 'heavy:' + task['host'])
                             try:
-                                state, requests, robots = f.result()
+                                result = f.result()
+                                self.handle(result)
+                                current = self.q.execute('SELECT * FROM frontier WHERE url=?', (task['url'],)).fetchone()
+                            except sqlite3.OperationalError as exc:
+                                if not db_busy_error(exc):
+                                    raise
+                                # The worker could not write the shared service DB: not the host's fault.
+                                self._db_busy(exc)
+                                self._finish(task['url'], task['kind'], task['revisit_hours'], state='queued',
+                                             next_due=self.clock() + 60, error='db_busy')
+                                continue
                             except Exception as exc:
-                                michelin.record_exception(self.svc, task, self.clock, exc)
-                                state, requests, robots = type(exc).__name__, 0, 0
-                            rep['michelin']['jobs'] += 1
-                            results = rep['michelin']['results']
-                            results[state] = results.get(state, 0) + 1
-                            self.stats['requests'] += requests
-                            self.stats['robots_requests'] += robots
-                            self.bump(requests=requests)
-                            continue
-                        lane = Guard(self.svc, run_id, 'heavy:' + task['host'])
-                        try:
-                            result = f.result()
-                            self.handle(result)
-                            current = self.q.execute('SELECT * FROM frontier WHERE url=?', (task['url'],)).fetchone()
-                        except Exception as exc:
-                            # A faulty worker yields its current item so other hosts can proceed.
-                            lane.failure(type(exc).__name__)
-                            self._finish(task['url'], task['kind'], task['revisit_hours'], state='queued',
-                                         next_due=self.clock() + 3600, error=type(exc).__name__)
-                            self.stats['errors'] += 1
-                        else:
-                            response = result[1]
-                            key = stable_id('url', task['canonical_url'] or task['url'])
-                            fields = ('state', 'next_due', 'status', 'attempts', 'error', 'content_hash')
-                            before, after = ([row[k] for k in fields] for row in (task, current))
-                            if before == after and not response.blocked and response.error not in (
-                                'block_end', 'robots_unavailable',
-                            ):
-                                lane.runnable([key, after])
-                            elif response.status in (200, 304) and not response.error:
-                                lane.progress(key)
-                                Guard(self.svc, run_id, 'heavy:attempt').complete(key)
-                            elif not response.blocked and response.error not in (
-                                'block_end', 'robots', 'robots_unavailable', 'banned',
-                            ):
-                                lane.failure(response.error or response.status)
-                        if lane.reason:
-                            self.stopped_hosts.add(task['host'])
-                        self.svc.commit()
-                    self.q.commit()
+                                # A faulty worker yields its current item so other hosts can proceed.
+                                lane.failure(type(exc).__name__)
+                                self._finish(task['url'], task['kind'], task['revisit_hours'], state='queued',
+                                             next_due=self.clock() + 3600, error=type(exc).__name__)
+                                self.stats['errors'] += 1
+                            else:
+                                response = result[1]
+                                key = stable_id('url', task['canonical_url'] or task['url'])
+                                fields = ('state', 'next_due', 'status', 'attempts', 'error', 'content_hash')
+                                before, after = ([row[k] for k in fields] for row in (task, current))
+                                if before == after and not response.blocked and response.error not in (
+                                    'block_end', 'robots_unavailable',
+                                ):
+                                    lane.runnable([key, after])
+                                elif response.status in (200, 304) and not response.error:
+                                    lane.progress(key)
+                                    Guard(self.svc, run_id, 'heavy:attempt').complete(key)
+                                elif not response.blocked and response.error not in (
+                                    'block_end', 'robots', 'robots_unavailable', 'banned',
+                                ):
+                                    lane.failure(response.error or response.status)
+                            if lane.reason:
+                                self.stopped_hosts.add(task['host'])
+                            self.svc.commit()
+                        self.q.commit()
+                    except sqlite3.OperationalError as exc:
+                        if not db_busy_error(exc):
+                            raise
+                        self._db_busy(exc)
+                        if halt is None and self._busy_streak >= DB_BUSY_MAX_STREAK:
+                            halt = 'db_locked'
+                    else:
+                        self._busy_streak = 0
         except Exception as e:  # noqa: BLE001
             halt = f'crash:{type(e).__name__}'
+            rep['crash'] = f'{type(e).__name__}: {e}'[:500]
+            print(f'[heavy] {kst_now(self.clock).isoformat(timespec="seconds")} run={run_id} crashed:', file=sys.stderr)
+            traceback.print_exc(file=sys.stderr)
+            sys.stderr.flush()
         finally:
-            self.access.finish_run()
+            if halt and halt.startswith('crash:'):
+                with contextlib.suppress(sqlite3.Error):
+                    self.svc.rollback()             # a crashed step's partial writes are not committed by the bookkeeping below
+            self._retry_busy(self.access.finish_run)
             if self.roster_config:
                 rep['michelin']['tier'] = global_queue.cursor(self.svc)
                 rep['michelin']['due'] = self.global_backlog()
@@ -547,10 +607,12 @@ class HeavyCrawler:
                     SELECT tier,disposition,COUNT(*) AS scopes FROM global_tier_pass
                     WHERE sweep_id=? AND scope<>'worldwide' GROUP BY tier,disposition ORDER BY tier DESC,disposition""",
                     (global_queue.SWEEP,))]
-                with self.svc:
-                    self.svc.execute("UPDATE daemon_run SET status=?,finished_at=? WHERE run_id=?",
-                                     ('failed' if halt and halt.startswith('crash:') else 'succeeded',
-                                      michelin.iso_stamp(self.clock()), run_id))
+                def close_run():
+                    with self.svc:
+                        self.svc.execute("UPDATE daemon_run SET status=?,finished_at=? WHERE run_id=?",
+                                         ('failed' if halt and halt.startswith('crash:') else 'succeeded',
+                                          michelin.iso_stamp(self.clock()), run_id))
+                self._retry_busy(close_run)
             if self.route.name:
                 rep.update(egress=self.route.name, egress_reason=self.route.reason)
         rep['guard_stops'] = {r['lane']: r['reason'] for r in self.svc.execute(
