@@ -397,3 +397,58 @@ def test_heavy_keeps_relevant_feed_items_past_the_old_rss_slice(world):
     feed = {'url': 'https://press.test/rss.xml', 'target_id': None, 'query': None, 'depth': 0}
     hc.process_feed(feed, _rss(items))
     assert hc.q.execute("SELECT COUNT(*) FROM frontier WHERE state='queued'").fetchone()[0] == 55
+
+
+def test_service_db_lock_held_by_another_process_does_not_crash_the_block(world):
+    """2026-11-27/28/30 blocks halted with crash:OperationalError ('database is locked'):
+    kg_service.db is a rollback-journal DB shared with collect/review runs, and a lock
+    wait longer than the busy timeout aborted the whole block. A busy service DB is
+    transient: the item is retried, the block keeps going."""
+    import sqlite3
+    conn, tmp, clock, sleep, t = world
+    holder = sqlite3.connect(str(tmp / 'svc.db'), timeout=5, isolation_level=None, check_same_thread=False)
+    held, released = [], []
+
+    def routes(url, headers):
+        if url == 'https://press.test/a1' and not held:       # another process takes the write lock mid-block
+            holder.execute('BEGIN IMMEDIATE')
+            holder.execute("INSERT INTO cost_ledger(run_id,stage,kind,units,at) VALUES ('other','x','y',0,'z')")
+            held.append(1)
+        return default_routes(url, headers)
+    hc, web = _crawler(world, routes)
+    if hasattr(hc, 'set_busy_timeout'):
+        hc.set_busy_timeout(50)
+        real = hc._db_busy
+
+        def release_after_first(exc):
+            real(exc)
+            if not released:
+                holder.execute('COMMIT')
+                released.append(str(exc))
+        hc._db_busy = release_after_first
+    else:                                                       # pre-fix code: same short wait
+        conn.execute('PRAGMA busy_timeout=50')
+    rep = hc.run(clock() + 3 * 3600, block='test')
+    assert held and released and 'locked' in released[0]
+    assert rep['outcome'] == 'stopped', rep
+    assert rep['stats']['db_busy'] >= 1
+    row = hc.q.execute("SELECT state, next_due FROM frontier WHERE url='https://press.test/a1'").fetchone()
+    assert row['state'] in ('queued', 'done') and (row['state'] == 'done' or row['next_due'] <= clock() + 120)
+    assert not conn.execute("SELECT 1 FROM guard_lane WHERE signature='operationalerror'").fetchone()   # not the host's fault
+    t[0] += 120
+    hc2, _ = _crawler(world, default_routes)
+    assert hc2.run(clock() + 3600, block='retry')['outcome'] == 'stopped'
+    assert conn.execute("SELECT 1 FROM fetch_record f JOIN fetch_priority p USING(fetch_id) WHERE p.source='heavy'").fetchone()
+
+
+def test_crash_reason_carries_the_error_message_and_traceback(world, capsys):
+    conn, tmp, clock, sleep, t = world
+    hc, web = _crawler(world, default_routes)
+
+    def boom(*a, **k):
+        raise ValueError('disk image is malformed')
+    hc.pick = boom
+    rep = hc.run(clock() + 3600)
+    assert rep['outcome'] == 'halted' and rep['reason'] == 'crash:ValueError'
+    assert 'disk image is malformed' in rep['crash']
+    assert 'Traceback' in capsys.readouterr().err
