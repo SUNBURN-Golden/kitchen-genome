@@ -10,7 +10,7 @@ from urllib.parse import urlsplit
 import yaml
 
 from kg_ai.article import article_key, digest
-from kg_ai.deepseek import DeepSeekError, TaskReject, failure_code, stored_error, NON_FALLBACK_CODES
+from kg_ai.deepseek import DeepSeekError, ProtectedReservation, TaskReject, failure_code, stored_error, NON_FALLBACK_CODES
 from kg_daemon import claims, ontology
 from kg_daemon.collect_bridge import persist_career_span, persist_career_claim
 from kg_daemon.db import ROOT, stable_id
@@ -614,6 +614,9 @@ def process(conn, doc, gaz, tier, adapter, now, *, context=False, focus=(), requ
     for window in selected:
         try:
             rows = adapter.extract_lineage(doc, window, snapshot)
+        except ProtectedReservation as exc:
+            adapter.defer_unknown_attempt(exc)
+            return False
         except DeepSeekError as exc:
             code = failure_code(stored_error(exc))
             if code not in {*NON_FALLBACK_CODES, 'attempts_exhausted', 'task_previously_rejected',

@@ -4,8 +4,9 @@ from pathlib import Path
 import pytest
 from kg_ai import deepseek as ds, sol
 from kg_ai.budget import Budget
-from kg_ai.deepseek import Client, DeepSeekError, http_transport
-from test_deepseek_client import conn, meter, response  # noqa: F401
+from kg_ai.deepseek import Client, DeepSeekError, ProtectedReservation, http_transport
+from kg_daemon import db, runner
+from test_deepseek_client import conn, envelope, meter, response  # noqa: F401
 from test_deepseek_balance import wallet
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -189,24 +190,27 @@ def test_allow_extract_call_stops_before_a_call_can_overrun():
 
 def test_sol_extract_blocked_when_backup_is_sol_and_budget_spent(monkeypatch, conn):
     from kg_collect.deepseek import Adapters
+    monkeypatch.setattr(ds.time, 'monotonic', lambda: 100)
     c = sol_client(conn, lambda *a: pytest.fail('should not call'))
-    c.deadline = 100  # shorter than SOL_TIMEOUT_SEC, so the first call is refused
-    adapter = Adapters(c)
-    assert adapter._sol_extract_will_run() is True
-    assert adapter._sol_extract_blocked() is True
+    c.deadline = 339
+    Adapters(c)
+    with pytest.raises(DeepSeekError, match='^deadline$'):
+        c.call(WEB, 'JSON', {}, lambda x: x)
+    assert not c.dispatched_providers
+    assert conn.execute('SELECT COUNT(*) FROM ai_request').fetchone()[0] == 0
 
 
 def test_sol_extract_not_blocked_when_primary_is_usable(monkeypatch, conn):
     from kg_collect.deepseek import Adapters
-    # DeepSeek has balance: extracts stay on the primary, no sol cap.
-    c = Client(Budget(meter(conn)), key='ds-key', transport=lambda *a: pytest.fail('unused'),
+    monkeypatch.setattr(ds.time, 'monotonic', lambda: 100)
+    c = Client(Budget(meter(conn)), key='ds-key', transport=lambda *a: response(),
                balance_transport=lambda key: wallet('5.00', available=True),
                fallback_provider='sol', fallback_key=sol.LOGIN_MARKER,
                fallback_transport=lambda *a: pytest.fail('unused'), fallback_model=sol.SOL_MODEL)
-    c.deadline = 100
-    adapter = Adapters(c)
-    assert adapter._sol_extract_will_run() is False
-    assert adapter._sol_extract_blocked() is False
+    c.deadline = 339
+    Adapters(c)
+    assert c.call(WEB, 'JSON', {}, lambda x: x) == {'ok': True}
+    assert c.dispatched_providers == {'deepseek'}
 
 
 
@@ -251,3 +255,293 @@ def test_metered_unknown_from_ended_run_is_still_not_replayed(conn):
                    balance_transport=lambda key: wallet())
     with pytest.raises(DeepSeekError, match='previous_attempt_unknown_or_failed'):
         later.call('task', 'JSON', {'n': 1}, lambda o: o)
+
+
+WEB, LINEAGE = ds.COLLECT_EXTRACTION_TASKS
+
+
+def reserve(client, owner, provider, data, *, correction=None, error=None, task=WEB):
+    payload = client._payload('JSON', data, 2048, correction, provider=provider)[1]
+    key = client._request_key(task, payload)
+    model = client.model if provider == 'deepseek' else client.fallback_model
+    assert owner.reserve(key, task, model, 100, provider=provider)
+    if error:
+        owner.fail(key, error)
+    return key
+
+
+@pytest.mark.parametrize('provider,resume,error', [('sol', True, None), ('grok', False, 'transport_unknown')])
+def test_collect_closes_orphan_under_lock_before_cli_replay(conn, provider, resume, error):
+    old = Budget(meter(conn))
+    old_run = old.meter.run_id
+    conn.execute("UPDATE daemon_run SET daemon='kg-collect' WHERE run_id=?", (old_run,))
+    conn.execute("""INSERT INTO stage_checkpoint(run_id,stage,seq,status,output_json)
+                    VALUES (?,'plan',0,'done','{"carried":true}')""", (old_run,))
+    conn.commit()
+    payload = {'document': 1}
+    calls = []
+
+    def make_client(budget, transport):
+        return Client(budget, key='', fallback_provider=provider, fallback_key='fixture-cli',
+                      fallback_transport=transport)
+
+    setup = make_client(old, lambda *_: pytest.fail('fixture transport'))
+    key = reserve(setup, old, provider, payload, error=error)
+
+    def send(*_):
+        assert tuple(conn.execute('SELECT status,finished_at IS NOT NULL FROM daemon_run WHERE run_id=?',
+                                  (old_run,)).fetchone()) == ('abandoned', 1)
+        calls.append(1)
+        return response()
+
+    def plan(_):
+        assert not resume
+        return runner.StageResult()
+
+    def extract(ctx):
+        assert ctx.prev['plan'].get('carried', False) is resume
+        client = make_client(Budget(ctx.cost), send)
+        for _ in range(2):
+            assert client.call(WEB, 'JSON', payload, lambda x: x) == {'ok': True}
+        assert not client.dispatched_providers
+        return runner.StageResult()
+
+    cfg = {'daemon_name': 'kg-collect', 'lock_name': 'kg-collect'}
+    handlers = {'plan': plan, 'extract': extract}
+    daemon = runner.Daemon(conn, handlers, cfg, stages=('plan', 'extract'))
+    holder = runner.Daemon(conn, handlers, cfg, stages=('plan', 'extract'))
+    assert holder.acquire_lock()
+    assert daemon.run(resume=resume)['status'] == 'locked'
+    assert old.lookup(key)['run_id'] == old_run
+    assert conn.execute('SELECT status FROM daemon_run WHERE run_id=?', (old_run,)).fetchone()[0] == 'running'
+    assert calls == []
+    holder.release_lock()
+    report = daemon.run(resume=resume)
+    assert report['status'] == 'succeeded' and calls == [1]
+    assert tuple(conn.execute('SELECT run_id,state,cache_hit_reads FROM ai_request WHERE request_key=?',
+                              (key,)).fetchone()) == (report['run_id'], 'done', 1)
+    assert [tuple(r) for r in conn.execute('SELECT run_id,units FROM cost_ledger')] == [(report['run_id'], .06)]
+
+
+@pytest.mark.parametrize('provider', ['deepseek', 'qwen'])
+def test_collect_metered_timeouts_defer_items_without_tripping_the_lane(conn, provider):
+    calls = []
+    old = Budget(meter(conn))
+    conn.execute("UPDATE daemon_run SET status='abandoned' WHERE run_id=?", (old.meter.run_id,))
+    conn.commit()
+
+    def send(*_):
+        calls.append(1)
+        return response()
+
+    client = Client(Budget(meter(conn)), key='fixture-primary' if provider == 'deepseek' else '',
+                    transport=send, fallback_key='fixture-qwen' if provider == 'qwen' else '',
+                    fallback_transport=send, balance_transport=lambda _: wallet())
+    keys = [reserve(client, old, provider, {'document': i}, error='transport_unknown') for i in range(6)]
+    for i in range(len(keys)):
+        with pytest.raises(ProtectedReservation, match='previous_attempt_unknown_or_failed'):
+            client.call(WEB, 'JSON', {'document': i}, lambda x: x)
+        assert client.stopped is None and not client.dispatched_providers
+    assert calls == []
+    assert all(old.lookup(key)['run_id'] == old.meter.run_id for key in keys)
+    assert conn.execute('SELECT count(*) FROM guard_lane').fetchone()[0] == 0
+    assert client.call(WEB, 'JSON', {'document': 6}, lambda x: x) == {'ok': True}
+    assert client.dispatched_providers == {provider} and calls == [1]
+    assert client.budget.meter.used == pytest.approx(.06)
+
+
+def test_collect_stale_correction_keeps_canonical_charge_and_retries_only_correction(conn):
+    data = {'document': 1}
+    old = Budget(meter(conn))
+    current = Budget(meter(conn))
+    calls = []
+    client = Client(current, key='', fallback_provider='sol', fallback_key='fixture-sol',
+                    fallback_transport=lambda payload, _: calls.append(json.loads(payload)) or response())
+    canonical = reserve(client, current, 'sol', data)
+    current.settle(canonical, {'prompt_tokens': 100, 'completion_tokens': 20, 'total_tokens': 120},
+                   error='shape_invalid bad_field')
+    correction = reserve(client, old, 'sol', data, correction='shape_invalid', error='transport_unknown')
+    with pytest.raises(ProtectedReservation):
+        client.call(WEB, 'JSON', data, lambda x: x)
+    assert current.meter.used == pytest.approx(.06) and calls == []
+    conn.execute("UPDATE daemon_run SET status='abandoned' WHERE run_id=?", (old.meter.run_id,))
+    conn.commit()
+    client.deadline = 0
+    with pytest.raises(DeepSeekError, match='^deadline$'):
+        client.call(WEB, 'JSON', data, lambda x: x)
+    assert current.lookup(correction)['run_id'] == old.meter.run_id
+    client.deadline = None
+    assert client.call(WEB, 'JSON', data, lambda x: x) == {'ok': True}
+    assert client.call(WEB, 'JSON', data, lambda x: x) == {'ok': True}
+    assert len(calls) == 1 and 'Previous output was rejected (shape_invalid)' in calls[0]['messages'][0]['content']
+    assert current.lookup(canonical)['state'] == 'failed' and current.lookup(correction)['state'] == 'done'
+    assert current.meter.used == pytest.approx(.12)
+    assert conn.execute('SELECT COUNT(*) FROM budget_ledger').fetchone()[0] == 2
+
+
+@pytest.mark.parametrize('outcome', ['success', 'backup_dead', 'definite_rejection'])
+def test_collect_stale_correction_fallback_uses_the_exact_reservation_error(conn, outcome):
+    data = {'document': 1}
+    old = Budget(meter(conn))
+    current = Budget(meter(conn))
+    calls = []
+
+    def primary(*_):
+        calls.append('deepseek')
+        return response()
+
+    def backup(*_):
+        calls.append('sol')
+        return (401, b'') if outcome == 'backup_dead' else response()
+
+    client = Client(current, key='fixture-primary', transport=primary, balance_transport=lambda _: wallet(),
+                    fallback_provider='sol', fallback_key='fixture-sol', fallback_transport=backup)
+    canonical = reserve(client, old, 'deepseek', data)
+    old.settle(canonical, {'prompt_tokens': 100, 'completion_tokens': 20, 'total_tokens': 120},
+               error='shape_invalid')
+    reserve(client, old, 'deepseek', data, correction='shape_invalid',
+            error='model_or_request_rejected' if outcome == 'definite_rejection' else 'transport_unknown')
+    if outcome == 'success':
+        assert client.call(WEB, 'JSON', data, lambda x: x) == {'ok': True}
+        assert client.dispatched_providers == {'sol'}
+    else:
+        with pytest.raises(ProtectedReservation):
+            client.call(WEB, 'JSON', data, lambda x: x)
+        assert client.backup_dead == ('auth_failed' if outcome == 'backup_dead' else None)
+    assert calls == ([] if outcome == 'definite_rejection' else ['sol'])
+    assert client.primary_paused is None and client.stopped is None
+    assert client.call(WEB, 'JSON', {'document': 2}, lambda x: x) == {'ok': True}
+    assert calls[-1] == 'deepseek'
+
+
+@pytest.mark.parametrize('has_prior_reservation', [False, True])
+def test_collect_losing_reservation_race_defers_the_document(tmp_path, monkeypatch, has_prior_reservation):
+    path = str(tmp_path / 'state.db')
+    with db.connect(path) as first, db.connect(path) as second:
+        db.migrate(first)
+        contender = Budget(meter(first))
+        replacement = Budget(meter(second))
+        client = Client(contender, key='', fallback_provider='sol', fallback_key='fixture-sol',
+                        fallback_transport=lambda *_: pytest.fail('replayed the replacement'))
+        data = {'document': 1}
+        if has_prior_reservation:
+            old = Budget(meter(first))
+            reserve(client, old, 'sol', data, error='transport_unknown')
+            first.execute("UPDATE daemon_run SET status='abandoned' WHERE run_id=?", (old.meter.run_id,))
+            first.commit()
+        payload = client._payload('JSON', data, 2048, None, provider='sol')[1]
+        key = client._request_key(WEB, payload)
+        replace = contender.reserve
+
+        def interleave(observed_key, task, model, tokens, **kwargs):
+            assert replacement.reserve(observed_key, task, model, tokens, **kwargs)
+            return replace(observed_key, task, model, tokens, **kwargs)
+
+        monkeypatch.setattr(contender, 'reserve', interleave)
+        with pytest.raises(ProtectedReservation):
+            client.call(WEB, 'JSON', data, lambda x: x)
+        assert contender.lookup(key)['run_id'] == replacement.meter.run_id
+        assert contender.lookup(key)['state'] == 'unknown'
+        assert client.stopped is None and not client.dispatched_providers
+
+
+@pytest.mark.parametrize('late_reply', ['success', 'invalid_json', 'rate_limited'])
+def test_collect_late_reply_cannot_change_replacement_reservation(tmp_path, late_reply):
+    path = str(tmp_path / 'state.db')
+    with db.connect(path) as first, db.connect(path) as second:
+        db.migrate(first)
+        old = Budget(meter(first))
+        replacement = Budget(meter(second))
+        data = {'document': 1}
+        usage = {'prompt_tokens': 100, 'completion_tokens': 20, 'total_tokens': 120}
+
+        def send(payload, _):
+            key = client._request_key(WEB, payload)
+            assert key == request_key
+            second.execute("UPDATE daemon_run SET status='abandoned',finished_at=? WHERE run_id=?",
+                           (db.utcnow(), old.meter.run_id))
+            second.commit()
+            assert replacement.reserve(key, WEB, sol.SOL_MODEL, 100, provider='sol', item=item,
+                                       replace_owner=old.meter.run_id)
+            return {
+                'success': response({'old': True}),
+                'invalid_json': envelope(' '),
+                'rate_limited': (429, b''),
+            }[late_reply]
+
+        client = Client(old, key='', fallback_provider='sol', fallback_key='fixture-sol', fallback_transport=send)
+        request_key = client._request_key(WEB, client._payload('JSON', data, 2048, None, provider='sol')[1])
+        item = client._request_key(WEB, client._payload('JSON', data, 2048, None)[1])
+        with pytest.raises(ProtectedReservation):
+            client.call(WEB, 'JSON', data, lambda x: x)
+        winning_row = replacement.lookup(request_key)
+        assert (winning_row['run_id'], winning_row['state'], winning_row['error'], winning_row['units']) == (
+            replacement.meter.run_id, 'unknown', None, 0,
+        )
+        assert second.execute("SELECT attempts FROM guard_item WHERE item_key=?", (item,)).fetchone()[0] == 2
+        assert not second.execute('SELECT 1 FROM guard_lane').fetchone()
+        assert replacement.settle(request_key, usage, result={'new': True}, item=item)
+        assert second.execute("SELECT 1 FROM guard_item WHERE item_key=?", (item,)).fetchone() is None
+        assert json.loads(replacement.lookup(request_key)['result_json']) == {'new': True}
+        assert [tuple(r) for r in second.execute('SELECT run_id,units FROM cost_ledger')] == [
+            (replacement.meter.run_id, .06),
+        ]
+        assert [tuple(r) for r in second.execute('SELECT cycle_id,units FROM budget_ledger')] == [
+            (replacement.meter.run_id, .06),
+        ]
+        assert old.meter.used == 0 and replacement.meter.used == pytest.approx(.06)
+
+
+def test_collect_reports_real_rate_limit_guard_across_web_deferral(conn):
+    calls = []
+    client = sol_client(conn, lambda *_: calls.append(1) or (429, b''))
+    for i in range(5):
+        with pytest.raises(DeepSeekError, match='^rate_limited$'):
+            client.call(LINEAGE, 'JSON', {'document': i}, lambda x: x)
+    assert client.stopped == 'rate_limited'
+    cost = client.budget.meter
+    assert client.collect_stop_reason(cost.run_id) == 'identical_failures:rate_limited'
+    reserve(client, client.budget, 'sol', {'document': 'web'})
+    with pytest.raises(ProtectedReservation):
+        client.call(WEB, 'JSON', {'document': 'web'}, lambda x: x)
+    assert calls == [1] * 5 and cost.used == 0
+    assert client.stopped is None and client.collect_stop_reason(cost.run_id) == 'identical_failures:rate_limited'
+
+
+def test_collect_respects_schema_and_balance_stops(conn):
+    calls = []
+    client = sol_client(conn, lambda *_: calls.append(1) or envelope(' '))
+    for i in range(ds.SCHEMA_REJECT_LIMIT):
+        client.use_task(LINEAGE)
+        with pytest.raises(DeepSeekError, match='^json_blank$'):
+            client.call(WEB, 'JSON', {'document': i}, lambda x: x)
+    cost = client.budget.meter
+    with pytest.raises(DeepSeekError, match='^schema_reject_limit$'):
+        client.call(WEB, 'JSON', {'document': 'later'}, lambda x: x)
+    assert len(calls) == 2 * ds.SCHEMA_REJECT_LIMIT
+    assert cost.used == pytest.approx(.036) and client.collect_stop_reason(cost.run_id) == 'schema_reject_limit'
+
+    no_backup = Client(Budget(meter(conn)), key='fixture-primary', balance_transport=lambda _: wallet(available=False),
+                       transport=lambda *_: pytest.fail('dispatched with zero balance'))
+    with pytest.raises(DeepSeekError, match='^balance_low$'):
+        no_backup.call(WEB, 'JSON', {}, lambda x: x)
+    assert no_backup.collect_stop_reason(no_backup.budget.meter.run_id) == 'balance_low'
+
+
+def test_collect_cli_replay_still_requires_an_item_attempt(conn, monkeypatch):
+    monkeypatch.setenv('KG_GUARD_MAX_ATTEMPTS', '1')
+    data = {'document': 1}
+
+    def lost(*_):
+        raise DeepSeekError('transport_unknown')
+
+    old = sol_client(conn, lost)
+    with pytest.raises(DeepSeekError, match='^transport_unknown$'):
+        old.call(WEB, 'JSON', data, lambda x: x)
+    conn.execute("UPDATE daemon_run SET status='abandoned' WHERE run_id=?", (old.budget.meter.run_id,))
+    conn.commit()
+    later = sol_client(conn, lambda *_: pytest.fail('dispatched after the item exhausted its attempts'))
+    with pytest.raises(DeepSeekError, match='^attempts_exhausted$'):
+        later.call(WEB, 'JSON', data, lambda x: x)
+    assert conn.execute("SELECT reason FROM review_queue").fetchone()[0] == 'guard_attempts_exhausted'
+    assert later.stopped is None and later.budget.meter.used == 0

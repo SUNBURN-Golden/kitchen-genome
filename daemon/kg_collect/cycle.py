@@ -690,8 +690,10 @@ def run_cycle(bot: Bot, resume: bool = True, trigger: str = 'manual') -> dict:
         rep['ai_stats'] = dict(bot.ai.stats)
     if bot.ai and not bot.ai.client.configured:
         rep['ai_reason'] = 'missing_key'
-    elif bot.ai and bot.ai.client.stopped:
-        rep['ai_reason'] = bot.ai.client.stopped
+    elif bot.ai:
+        reason = bot.ai.client.collect_stop_reason(rep.get('run_id'))
+        if reason:
+            rep['ai_reason'] = reason
     if rep.get('run_id'):
         rep['outputs'] = {r['stage']: json.loads(r['output_json']) for r in bot.conn.execute('SELECT stage, output_json FROM stage_checkpoint WHERE run_id=? AND output_json IS NOT NULL', (rep['run_id'],))}
     return rep

@@ -45,6 +45,135 @@ def adapter(conn, data):
     return Adapters(Client(Budget(meter(conn)), key='dummy', transport=lambda *a: response(data), balance_transport=healthy_balance))
 
 
+def test_stale_sol_lookup_leaves_the_only_web_slot_for_the_next_fetch(world, tmp_path, monkeypatch):
+    from kg_collect import EXTRACTOR_VERSION, lineage
+    from test_deepseek_balance import wallet
+
+    monkeypatch.delenv('KG_SOL_EXTRACT_MAX', raising=False)
+    monkeypatch.setattr(cycle.time, 'monotonic', lambda: 100)
+    bot = cycle.Bot(world, data_dir=tmp_path, deepseek=True, extract_deadline=521)
+    world.execute("UPDATE fetch_record SET extracted_at=fetched_at,extractor_version=? WHERE fetch_id='f'",
+                  (EXTRACTOR_VERSION,))
+    text = '달빛정원의 운영에 대한 중요한 소식입니다.'
+
+    def queue(fetch_id, day):
+        url = 'https://official.test/' + fetch_id
+        world.execute("""INSERT INTO fetch_record(fetch_id,url,canonical_url,host,method,outcome,
+            fetched_at,fetcher_version,extractor_version,text_ref) VALUES (?,?,?,'official.test','html','ok',?,'fixture','fixture',?)""",
+                      (fetch_id, url, url, f'2026-11-{day}T00:00:00Z', bot.raw.put_text('official.test', text)))
+        world.execute('INSERT INTO career_document VALUES (?,?,?,?,?)',
+                      (fetch_id, lineage.VERSION, 'fixture', 'ko', '[]'))
+        world.commit()
+
+    def run(transport):
+        cost = meter(world)
+        bot.ai = Adapters(Client(Budget(cost), key='fixture-primary', balance_transport=lambda _: wallet(available=False),
+                                 transport=lambda *_: pytest.fail('DeepSeek completion with empty balance'),
+                                 fallback_provider='sol', fallback_key='fixture-sol', fallback_transport=transport))
+        return cost, cycle.stage_extract(SimpleNamespace(env={'bot': bot}, cost=cost)).output
+
+    # Seed the first fetch with a real reservation that timed out under another owner.
+    def lost(*_):
+        raise DeepSeekError('transport_unknown')
+
+    queue('protected', 28)
+    prior, _ = run(lost)
+    old = world.execute('SELECT * FROM ai_request').fetchone()
+    old_attempt = world.execute("SELECT * FROM guard_item WHERE lane='model:web-extract-2'").fetchone()
+    queue('later', 29)
+    sent = []
+
+    def send(payload, _):
+        sent.append(json.loads(json.loads(payload)['messages'][1]['content'])['url'])
+        return response({'findings': [finding(text)]})
+
+    cost, outcome = run(send)
+    assert sent == ['https://official.test/later']
+    assert outcome['docs'] == 1
+    assert {name: bot.ai.stats[name] for name in ('called', 'failed', 'findings', 'skipped_unknown_attempt')} == {
+        'called': 1, 'failed': 0, 'findings': 1, 'skipped_unknown_attempt': 1,
+    }
+    assert bot.ai._sol_extract_calls == 1 and bot.ai.client.stopped is None
+    assert world.execute("SELECT extracted_at FROM fetch_record WHERE fetch_id='protected'").fetchone()[0] is None
+    assert world.execute("SELECT 1 FROM model_document_sample WHERE fetch_id='protected'").fetchone() is None
+    assert tuple(world.execute("SELECT fetch_id,pending_only FROM extraction WHERE extractor='deepseek:web'").fetchone()) == ('later', 1)
+    assert bot.ai.client.budget.lookup(old['request_key']) == old
+    assert list(world.execute("SELECT * FROM guard_item WHERE lane='model:web-extract-2'")) == [old_attempt]
+    assert world.execute("SELECT COUNT(*) FROM guard_lane WHERE scope=? AND failures>0", (cost.run_id,)).fetchone()[0] == 0
+    assert prior.used == 0 and cost.used == pytest.approx(.06)
+    assert run(lambda *_: pytest.fail('dispatched a protected request on the next pass'))[1]['docs'] == 0
+    assert bot.ai.stats['skipped_unknown_attempt'] == 1
+
+
+def test_stale_correction_counts_the_billed_web_dispatch(world, monkeypatch):
+    from kg_ai.sol import SOL_MODEL
+
+    old, current = Budget(meter(world)), Budget(meter(world))
+    sends = []
+    client = Client(current, key='', fallback_provider='sol', fallback_key='fixture-sol',
+                    fallback_transport=lambda *_: sends.append(1) or response({}), fallback_model=SOL_MODEL)
+    real_call = client.call
+
+    def with_protected_correction(task, instruction, data, validate, *, max_tokens, list_key):
+        _, payload = client._payload(instruction, data, max_tokens, 'shape_invalid', provider='sol')
+        assert old.reserve(client._request_key(task, payload), task, SOL_MODEL, 100, provider='sol')
+        return real_call(task, instruction, data, validate, max_tokens=max_tokens, list_key=list_key)
+
+    monkeypatch.delenv('KG_SOL_EXTRACT_MAX', raising=False)
+    monkeypatch.setattr(client, 'call', with_protected_correction)
+    adapter = Adapters(client)
+    result = process_doc(world, doc('달빛정원의 운영에 대한 중요한 소식입니다.'), Gazetteer(world),
+                         tier='official', model_adapter=adapter)
+    assert not result['lineage_complete'] and sends == [1]
+    assert adapter.stats['called'] == adapter.stats['failed'] == adapter.stats['skipped_unknown_attempt'] == 1
+    assert adapter._sol_extract_calls == 1 and current.meter.used == pytest.approx(.06)
+    assert client.stopped is None
+
+
+def test_stale_primary_fallback_uses_existing_sol_wall_allowance(world, monkeypatch):
+    monkeypatch.delenv('KG_SOL_EXTRACT_MAX', raising=False)
+    monkeypatch.setattr(cycle.time, 'monotonic', lambda: 100)
+    text = '달빛정원의 운영에 대한 중요한 소식입니다.'
+    gaz = Gazetteer(world)
+    protected = [doc(text, suffix) for suffix in ('protected-1', 'protected-2')]
+
+    def lost(*_):
+        raise DeepSeekError('transport_unknown')
+
+    for article in protected:
+        prior = Client(Budget(meter(world)), key='fixture-primary', transport=lost, balance_transport=healthy_balance)
+        assert Adapters(prior).extract(article, [], gaz) == []
+    requests = world.execute('SELECT request_key, run_id FROM ai_request').fetchall()
+    assert len(requests) == 2
+
+    sent = []
+
+    def transport_for(provider):
+        def send(payload, _):
+            url = json.loads(json.loads(payload)['messages'][1]['content'])['url']
+            sent.append((provider, url))
+            return response({'findings': [finding(text)]})
+        return send
+
+    client = Client(Budget(meter(world)), key='fixture-primary', transport=transport_for('deepseek'),
+                    balance_transport=healthy_balance, deadline=521, fallback_provider='sol',
+                    fallback_key='fixture-sol', fallback_transport=transport_for('sol'))
+    adapter = Adapters(client)
+    assert adapter.extract(protected[0], [], gaz)
+    assert adapter.extract(protected[1], [], gaz) == []
+    assert adapter.defer_extract and adapter.stats['skipped_deadline'] == 1
+    assert adapter.extract(doc(text, 'later'), [], gaz)
+    assert sent == [('sol', protected[0].url), ('deepseek', 'https://official.test/later')]
+    assert adapter._sol_extract_calls == 1 and client.stopped is None
+    assert adapter.stats['called'] == 2 and adapter.stats['failed'] == 0
+    assert all(client.budget.lookup(key)['run_id'] == owner for key, owner in requests)
+    assert world.execute("SELECT COUNT(*) FROM ai_request WHERE provider='sol'").fetchone()[0] == 1
+
+    adapter.article_results.clear()
+    assert adapter.extract(protected[0], [], gaz)
+    assert not client.dispatched_providers and adapter._sol_extract_calls == 1
+
+
 def test_validate_extraction_keeps_valid_rows_and_reports_each_dropped_index():
     text = '달빛정원의 운영 소식입니다.'
     payload = {'findings': [

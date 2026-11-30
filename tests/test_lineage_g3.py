@@ -4,13 +4,14 @@ import shutil
 import subprocess
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
 from kg_ai import pending
 from kg_ai.budget import Budget
-from kg_ai.deepseek import Client
-from kg_collect import cycle, lineage, site_projection, site_publish
+from kg_ai.deepseek import Client, DeepSeekError
+from kg_collect import EXTRACTOR_VERSION, cycle, lineage, site_projection, site_publish
 from kg_collect.deepseek import Adapters
 from kg_collect.lineage_identity import candidate_keys, canonical, redirects, reverse
 from kg_collect.pipeline import process_doc
@@ -59,11 +60,12 @@ def fetch(world, fid, text, host='eater.com', published_at='2026-11-05', hint=No
     return conn.execute('SELECT * FROM fetch_record WHERE fetch_id=?', (fid,)).fetchone()
 
 
-def fake_adapter(conn, outputs, calls, monkeypatch):
+def fake_adapter(conn, outputs, calls, monkeypatch, run_id='g3-fixture'):
     monkeypatch.setenv('KG_QWEN_MODEL', 'fixture-qwen')
-    conn.execute("INSERT INTO daemon_run(run_id,daemon,status,cost_cap_units,started_at) VALUES ('g3-fixture','test','running',0,?)", (NOW,))
+    conn.execute("INSERT INTO daemon_run(run_id,daemon,status,cost_cap_units,started_at) VALUES (?,'test','running',0,?)",
+                 (run_id, NOW))
     conn.commit()
-    meter = CostMeter(conn, 'g3-fixture', {'llm_tokens_k': .5})
+    meter = CostMeter(conn, run_id, {'llm_tokens_k': .5})
     meter.stage = 'extract'
 
     def send(raw, key):
@@ -88,6 +90,57 @@ def ingest(world, record, adapter, heavy=False):
         return cycle.extract_roster(conn, raw, record, gaz, adapter, None)
     doc = cycle.load_doc(conn, raw, record)
     return process_doc(conn, doc, gaz, tier='press', model_adapter=adapter, now=NOW)['lineage_complete']
+
+
+def test_stale_lineage_window_keeps_current_fetch_selectable_and_roster_incomplete(world, tmp_path, monkeypatch):
+    conn, raw = world
+    first = 'Ana Baker worked at Alder House as pastry chef.'
+    second = 'Lisa Becker worked at Lindenhof as head chef.'
+    later = 'Bill Smith worked at Clover House as head chef.'
+    protected = fetch(world, 'protected', first + '\n' + second, hint='en')
+    independent = fetch(world, 'independent', later, hint='en')
+    conn.execute('UPDATE fetch_record SET extracted_at=?,extractor_version=?', (NOW, EXTRACTOR_VERSION))
+    conn.commit()
+    monkeypatch.setattr(lineage, 'windows', lambda text, *args: (
+        lineage.Window(text.index(part), part, 'en', 10) for part in text.splitlines()))
+    outputs = [(first, item(first, 'Ana Baker', 'Alder House')),
+               (second, item(second, 'Lisa Becker', 'Lindenhof')),
+               (later, item(later, 'Bill Smith', 'Clover House'))]
+    prior_calls = []
+    old = fake_adapter(conn, outputs, prior_calls, monkeypatch)
+    send = old.client.fallback_transport
+
+    def lose_second_window(payload, key):
+        parameters = json.loads(json.loads(payload)['messages'][2]['content'])
+        if parameters['source_start']:
+            raise DeepSeekError('transport_unknown')
+        return send(payload, key)
+
+    old.client.fallback_transport = lose_second_window
+    assert not ingest(world, protected, old, heavy=True)
+    conn.execute("UPDATE daemon_run SET status='abandoned' WHERE run_id='g3-fixture'")
+    conn.commit()
+    assert len(prior_calls) == 1 and old.client.budget.meter.used == pytest.approx(.005)
+    assert conn.execute('SELECT count(*) FROM career_assertion').fetchone()[0] == 0
+
+    calls = []
+    adapter = fake_adapter(conn, outputs, calls, monkeypatch, run_id='g3-later')
+    bot = cycle.Bot(conn, data_dir=tmp_path, deepseek=True)
+    bot.raw, bot.ai = raw, adapter
+    cost = adapter.client.budget.meter
+    assert cycle.stage_extract(SimpleNamespace(env={'bot': bot}, cost=cost)).output['docs'] == 1
+    assert [article['text'] for article, _ in calls] == [later]
+    assert adapter.stats['skipped_unknown_attempt'] == 1 and adapter.client.stopped is None
+    assert conn.execute("SELECT extracted_at FROM fetch_record WHERE fetch_id='protected'").fetchone()[0] == NOW
+    assert [tuple(r) for r in conn.execute('SELECT fetch_id,extractor_version FROM career_document')] == [
+        ('independent', lineage.VERSION)]
+    assert conn.execute("SELECT 1 FROM model_document_sample WHERE fetch_id='protected' AND version=?",
+                        (lineage.VERSION,)).fetchone() is None
+    assert conn.execute('SELECT fetch_id FROM career_assertion').fetchone()[0] == 'independent'
+    assert not ingest(world, protected, adapter, heavy=True)
+    assert adapter.stats['skipped_unknown_attempt'] == 2 and len(calls) == 1
+    assert conn.execute("SELECT cache_hit_reads FROM ai_request WHERE run_id='g3-fixture' AND state='done'").fetchone()[0] == 2
+    assert cost.used == pytest.approx(.005)
 
 
 ARTICLES = [

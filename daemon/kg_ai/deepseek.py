@@ -59,6 +59,8 @@ UNBILLED_REJECTIONS = ('rate_limited', 'quota_exhausted', 'auth_failed', 'model_
 # Without this, the 2026-11-28 timeout kills left two ai-review batches 'unknown' and every
 # later review run stopped at them with previous_attempt_unknown_or_failed.
 UNMETERED_PROVIDERS = ('sol', 'grok')
+COLLECT_EXTRACTION_TASKS = ('web-extract-2', 'career-span-1')
+PREVIOUS_ATTEMPT = 'previous_attempt_unknown_or_failed'
 # Chat-template overhead. Added to the UTF-8 payload length and max_tokens.
 # Token count is at most one per payload byte, so this remains an upper bound.
 FRAME_TOKENS = 4096
@@ -84,6 +86,14 @@ NON_FALLBACK_CODES = ('missing_key',
 
 class DeepSeekError(NonRetryable):
     pass
+
+
+class ProtectedReservation(DeepSeekError):
+    """The provider's exact request key is reserved and this item must wait."""
+
+    def __init__(self, error, *, allow_fallback=True):
+        self.fallback_worthy = allow_fallback and failure_code(error) not in NON_FALLBACK_CODES
+        super().__init__(PREVIOUS_ATTEMPT)
 
 
 class TaskReject(DeepSeekError):
@@ -230,9 +240,12 @@ class Client:
         self._reprobe_at = 0
         self._previous_fallback_worthy = False
         self.last_meta = {}
+        self.dispatched_providers = set()
+        self.before_dispatch = None
         self.balance = BalanceGate(balance_transport if balance_transport is not None else (http_balance if transport is http_transport else None), clock)
         self._task = None
         self._fatal_stops = {}
+        self._extract_schema_rejections = {}
         # Custom transports (tests) stay primary-only unless a fallback is injected.
         auto = fallback_transport is None and transport is http_transport
         # Injected backups (tests) keep Qwen semantics unless the provider is named.
@@ -269,7 +282,24 @@ class Client:
     @property
     def _fallback_stop(self):
         return self.stopped in FALLBACK_CODES or (
-            self.stopped == 'previous_attempt_unknown_or_failed' and self._previous_fallback_worthy)
+            self.stopped == PREVIOUS_ATTEMPT and self._previous_fallback_worthy)
+
+    def collect_stop_reason(self, run_id):
+        # The lane guard can latch on the last dispatch, before another call reads it.
+        tasks = dict.fromkeys((self._task, *COLLECT_EXTRACTION_TASKS))
+        for task in tasks:
+            if task is None:
+                continue
+            if run_id:
+                row = self.budget.conn.execute("""SELECT reason FROM guard_lane
+                    WHERE scope=? AND substr(lane, instr(lane, ':')+1)=?
+                    AND reason IS NOT NULL ORDER BY lane LIMIT 1""", (run_id, task)).fetchone()
+                if row:
+                    return row['reason']
+            reason = self.stopped if task == self._task else self._fatal_stops.get(task)
+            if reason and reason != PREVIOUS_ATTEMPT:
+                return reason
+        return None
 
     def check_balance(self):
         """Return a run-blocking balance reason, allowing a configured backup."""
@@ -328,7 +358,7 @@ class Client:
         # A prior primary attempt may have reserved and failed. Replay is forbidden, but
         # a configured backup may still answer — unless the stored error is a definite
         # non-fallback rejection. A missing or unclassifiable error still tries the backup.
-        if code == 'previous_attempt_unknown_or_failed':
+        if code == PREVIOUS_ATTEMPT:
             row = self.budget.lookup(self._request_key(task, self._payload(instruction, data, max_tokens, None)[1]))
             return failure_code(row['error'] if row else '') not in NON_FALLBACK_CODES
         return False
@@ -337,11 +367,14 @@ class Client:
         if self._task != task:
             if self._task is not None:
                 self._fatal_stops[self._task] = self.stopped
+                if self._task in COLLECT_EXTRACTION_TASKS:
+                    self._extract_schema_rejections[self._task] = self._schema_rejections
                 self.stopped = self._fatal_stops.get(task)
-                self._schema_rejections = 0
+                self._schema_rejections = self._extract_schema_rejections.get(task, 0)
             self._task = task
 
     def call(self, task, instruction, data, validate, *, max_tokens=2048, list_key=None):
+        self.dispatched_providers.clear()
         if type(max_tokens) is not int or not 0 < max_tokens <= MAX_OUTPUT_TOKENS:
             raise DeepSeekError('input_limit')
         self.use_task(task)
@@ -363,6 +396,10 @@ class Client:
             return self._backup_call(task, instruction, data, validate, max_tokens, list_key)
         try:
             return self._call(task, instruction, data, validate, max_tokens=max_tokens, provider='deepseek', list_key=list_key)
+        except ProtectedReservation as exc:
+            if exc.fallback_worthy and self.fallback_available:
+                return self._backup_call(task, instruction, data, validate, max_tokens, list_key)
+            raise
         except DeepSeekError as exc:
             code = failure_code(stored_error(exc))
             if self._should_fallback(code, task, instruction, data, max_tokens):
@@ -389,8 +426,10 @@ class Client:
             self.balance.reason = None
             try:
                 return self._call(task, instruction, data, validate, max_tokens=max_tokens, provider='deepseek', list_key=list_key)
+            except ProtectedReservation:
+                raise
             except DeepSeekError as again:
-                if str(again) == 'previous_attempt_unknown_or_failed':
+                if str(again) == PREVIOUS_ATTEMPT:
                     # This item's primary attempt already failed and cannot be replayed; skip
                     # the item only, the primary stays usable for the rest of the queue.
                     self.stopped = None
@@ -417,17 +456,27 @@ class Client:
             self.stopped = guard.reason
             raise DeepSeekError(guard.reason)
         canonical = self.budget.lookup(self._request_key(task, self._payload(instruction, data, max_tokens, None, provider=provider)[1]))
-        if canonical and canonical['state'] == 'failed':
-            # A billed failure stays charged and is not replayed. Other documents may continue.
-            # truncated_json / incomplete_output used to take the unknown-attempt path and halt the run.
-            raise DeepSeekError('task_previously_rejected')
         correction = None
-        for attempt in range(MAX_TASK_ATTEMPTS):
+        if canonical and canonical['state'] == 'failed':
+            # A billed canonical failure stays charged. Collect may resume an already
+            # reserved correction, which has its own key and replay decision.
+            code = failure_code(canonical['error'])
+            if task in COLLECT_EXTRACTION_TASKS and code in RETRYABLE:
+                key = self._request_key(task, self._payload(instruction, data, max_tokens, code, provider=provider)[1])
+                old = self.budget.lookup(key)
+                if old and old['state'] == 'unknown':
+                    correction = code
+            if correction is None:
+                raise DeepSeekError('task_previously_rejected')
+        attempts = 1 if correction else MAX_TASK_ATTEMPTS
+        for attempt in range(attempts):
             try:
                 return self._once(task, instruction, data, validate, max_tokens=max_tokens, correction=correction, provider=provider, list_key=list_key)
+            except ProtectedReservation:
+                raise
             except DeepSeekError as exc:
                 code = failure_code(stored_error(exc))
-                if code in RETRYABLE and attempt + 1 < MAX_TASK_ATTEMPTS:
+                if code in RETRYABLE and attempt + 1 < attempts:
                     self.stopped = None
                     correction = code
                     continue
@@ -450,6 +499,12 @@ class Client:
         self._schema_rejections += 1
         self.stopped = 'schema_reject_limit' if self._schema_rejections >= SCHEMA_REJECT_LIMIT else None
 
+    def _reservation_conflict(self, task, key, *, before_dispatch=False):
+        if task in COLLECT_EXTRACTION_TASKS:
+            winner = self.budget.lookup(key) if before_dispatch else None
+            return ProtectedReservation(winner['error'] if winner else None, allow_fallback=before_dispatch)
+        return DeepSeekError('concurrent_attempt')
+
     def _once(self, task, instruction, data, validate, *, max_tokens, correction, provider='deepseek', list_key=None):
         messages, payload = self._payload(instruction, data, max_tokens, correction, provider=provider)
         if len(payload) > MAX_INPUT_BYTES:
@@ -457,6 +512,7 @@ class Client:
         key = self._request_key(task, payload)
         self._meta(task, payload, json.dumps(messages, ensure_ascii=False, sort_keys=True), provider=provider)
         old = self.budget.lookup(key)
+        replace_owner = None
         if old:
             if old['state'] == 'done' and old['result_json'] is not None:
                 self.budget.cache_hit(key)
@@ -467,20 +523,17 @@ class Client:
                 raise DeepSeekError('cached_result_purged')
             if old['state'] == 'failed':
                 raise DeepSeekError('task_previously_rejected')
-            if (old['state'] == 'unknown' and failure_code(old['error']) in UNBILLED_REJECTIONS
-                    and old['run_id'] != self.budget.meter.run_id):
-                # An earlier run got a definite, unbilled HTTP rejection; release it and retry.
-                # Within the same run the rejection still stands (no hammering a throttled API).
-                self.budget.release(key)
-                old = None
-            elif (old['state'] == 'unknown' and old['provider'] in UNMETERED_PROVIDERS
-                    and old['run_id'] != self.budget.meter.run_id and self._run_ended(old['run_id'])):
-                self.budget.release(key)
-                old = None
-        if old:
-            self._previous_fallback_worthy = failure_code(old['error']) not in NON_FALLBACK_CODES
-            self.stopped = 'previous_attempt_unknown_or_failed'
-            raise DeepSeekError(self.stopped)
+            if (old['state'] == 'unknown' and old['units'] == 0
+                    and old['run_id'] != self.budget.meter.run_id
+                    and (failure_code(old['error']) in UNBILLED_REJECTIONS
+                         or old['provider'] in UNMETERED_PROVIDERS and self._run_ended(old['run_id']))):
+                replace_owner = old['run_id']
+            elif task in COLLECT_EXTRACTION_TASKS:
+                raise ProtectedReservation(old['error'])
+            else:
+                self._previous_fallback_worthy = failure_code(old['error']) not in NON_FALLBACK_CODES
+                self.stopped = PREVIOUS_ATTEMPT
+                raise DeepSeekError(self.stopped)
         if self.deadline is not None and time.monotonic() >= self.deadline:
             raise DeepSeekError('deadline')
         if provider == 'deepseek':
@@ -491,6 +544,8 @@ class Client:
         remaining = self.deadline - time.monotonic() if self.deadline is not None else None
         if remaining is not None and remaining <= 0:
             raise DeepSeekError('deadline')
+        if self.before_dispatch is not None:
+            self.before_dispatch(task, provider)
         backup = provider == self.fallback_provider
         api_key = self.fallback_key if backup else self.key
         transport = self.fallback_transport if backup else self.transport
@@ -501,7 +556,7 @@ class Client:
             item = self._request_key(task, f"{article['article_key']}:{data.get('source_start', 0)}".encode())
         else:
             item = self._request_key(task, self._payload(instruction, data, max_tokens, None)[1])
-        registered = self.budget.reserve(key, task, model, bound, provider=provider, item=item)
+        registered = self.budget.reserve(key, task, model, bound, provider=provider, item=item, replace_owner=replace_owner)
         if registered is None:
             from kg_daemon.claims import queue_review
             queue_review(self.budget.conn, 'guard_attempts_exhausted', 'ai_request', item,
@@ -509,10 +564,9 @@ class Client:
             self.budget.conn.commit()
             raise DeepSeekError('attempts_exhausted')
         if not registered:
-            raise DeepSeekError('concurrent_attempt')
-        guard = Guard(self.budget.conn, self.budget.meter.run_id, provider + ':' + task)
-        usage = None
+            raise self._reservation_conflict(task, key, before_dispatch=True)
         try:
+            self.dispatched_providers.add(provider)
             if remaining is not None and transport is http_transport:
                 status, raw = transport(payload, api_key, timeout=min(DEEPSEEK_TIMEOUT_SEC, remaining))
             elif remaining is not None and transport is qwen_http_transport:
@@ -542,8 +596,9 @@ class Client:
             usage['prompt_cache_hit_tokens'] = cache
         except Exception as exc:
             code = str(exc) if isinstance(exc, DeepSeekError) else 'invalid_response_or_usage'
+            if not self.budget.fail(key, code):
+                raise self._reservation_conflict(task, key) from None
             self.stopped = code
-            self.budget.fail(key, code)
             raise DeepSeekError(code) from None
         try:
             choice = response['choices'][0]
@@ -555,14 +610,15 @@ class Client:
             # reasoning_content is chain-of-thought, not evidence and not the task object.
             result = validate(parse_json_content((choice.get('message') or {}).get('content'), list_key=list_key))
         except DeepSeekError as exc:
-            self.stopped = failure_code(stored_error(exc))
-            self.budget.settle(key, usage, error=stored_error(exc))
-            raise
+            rejected = exc
         except Exception:
-            self.stopped = 'invalid_task_json'
-            self.budget.settle(key, usage, error=self.stopped)
-            raise DeepSeekError(self.stopped) from None
-        guard.progress(key)
-        Guard(self.budget.conn, self.budget.meter.run_id, 'model:' + task).complete(item)
-        self.budget.settle(key, usage, result=result)
-        return result
+            rejected = DeepSeekError('invalid_task_json')
+        else:
+            if not self.budget.settle(key, usage, result=result, item=item):
+                raise self._reservation_conflict(task, key)
+            return result
+        error = stored_error(rejected)
+        if not self.budget.settle(key, usage, error=error):
+            raise self._reservation_conflict(task, key)
+        self.stopped = failure_code(error)
+        raise rejected from None

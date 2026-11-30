@@ -90,12 +90,14 @@ def process_doc(conn, doc: Doc, gaz: Gazetteer, *, tier: str, ctx: dict | None =
     rule_inspected = bool(attempt and not any(needs_model(r) for r in recs_all))
     from . import lineage
     lang = lineage.language(doc.text, getattr(doc, 'language', '')) if lineage_required else 'ko'
+    web_deferred = False
     if model_adapter and not doc.items and not rule_inspected and lang in ('ko', 'und'):
         model_adapter.client.use_task('web-extract-2')
         enabled = model_adapter.client.status == 'enabled'
         before = dict(model_adapter.stats)
         recs_all.extend(model_adapter.extract(doc, recs_all, gaz, ctx, workload=workload,
                                               attempt_id=attempt['attempt_id'] if attempt else None))
+        web_deferred = bool(getattr(model_adapter, 'defer_reason', None))
         if fr and enabled and not model_adapter.defer_extract:
             if model_adapter.stats['failed'] > before['failed']:
                 disposition = 'failed'
@@ -135,8 +137,15 @@ def process_doc(conn, doc: Doc, gaz: Gazetteer, *, tier: str, ctx: dict | None =
     mention_counts = mentions_of(gaz, mention_text)
     for tid, n in mention_counts.items():
         conn.execute('INSERT OR IGNORE INTO doc_target(fetch_id,target_id,mentions) VALUES (?,?,?)', (doc.fetch_id, tid, n))
+    if web_deferred and attempt:
+        # Reconciliation treats an uninspected fetch with a timestamp as terminal.
+        conn.execute("""UPDATE fetch_record SET extracted_at=NULL WHERE fetch_id=? AND extracted_at IS NOT NULL AND NOT EXISTS (
+            SELECT 1 FROM restaurant_recheck_job WHERE attempt_id=? AND fetch_id=? AND extraction_id IS NULL)""",
+                     (doc.fetch_id, attempt['attempt_id'], doc.fetch_id))
     conn.commit()
-    if fr and not attempt and not doc.items and not skipped:
+    if web_deferred:
+        complete = False
+    elif fr and not attempt and not doc.items and not skipped:
         complete = lineage.process(conn, doc, gaz, tier, model_adapter, now, context=bool(ctx),
                                    focus=lineage_focus, required=lineage_required)
     else:

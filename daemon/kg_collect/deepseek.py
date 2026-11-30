@@ -3,11 +3,12 @@ import json
 import os
 import re
 import sys
+import time
 import unicodedata
 from types import SimpleNamespace
 
 from kg_ai.budget import Budget
-from kg_ai.deepseek import Client, DeepSeekError, TaskReject, MAX_INPUT_BYTES
+from kg_ai.deepseek import Client, DeepSeekError, ProtectedReservation, TaskReject, MAX_INPUT_BYTES
 from kg_daemon.db import ROOT, stable_id
 
 _CRAWLER = os.path.join(ROOT, 'crawler')
@@ -192,11 +193,15 @@ def text_that_fits(client, instruction, data, max_tokens, text):
 class Adapters:
     def __init__(self, client):
         self.client = client
+        self.client.before_dispatch = self._check_sol_extract_time
         self.defer_extract = False
+        self.defer_reason = None
         self.article_results = {}
         # Observable extraction funnel: a production no-op must not hide behind ai=enabled.
         self.stats = {'considered': 0, 'skipped_filter': 0, 'skipped_entertainment': 0, 'skipped_no_targets': 0,
-                      'eligible': 0, 'plan_skipped_targets': 0, 'skipped_balance': 0, 'skipped_not_needed': 0, 'skipped_size': 0, 'skipped_deadline': 0, 'called': 0, 'failed': 0, 'findings': 0, 'findings_dropped': 0}
+                      'eligible': 0, 'plan_skipped_targets': 0, 'skipped_balance': 0, 'skipped_not_needed': 0,
+                      'skipped_size': 0, 'skipped_deadline': 0, 'skipped_unknown_attempt': 0,
+                      'called': 0, 'failed': 0, 'findings': 0, 'findings_dropped': 0}
         self._sol_extract_calls = 0
         self._sol_extract_cap = None
         self._sol_extract_cap_locked = False
@@ -205,35 +210,20 @@ class Adapters:
     def for_meter(cls, meter):
         return cls(Client(Budget(meter)))
 
-    def _sol_extract_will_run(self) -> bool:
-        """True when this extract would go to the sol backup (DeepSeek paused or unkeyed)."""
-        client = self.client
-        if getattr(client, 'fallback_provider', None) != 'sol' or not client.fallback_available:
-            return False
-        client.check_balance()
-        return bool(client.primary_paused or not client.key)
-
-    def _sol_extract_blocked(self) -> bool:
-        """Cap sol extracts so evaluate/finalize still fit inside the collect wall.
-
-        Auto cap is remaining-until-extract-deadline / SOL_TIMEOUT_SEC (240s worst case).
-        Override with KG_SOL_EXTRACT_MAX. A long collect (hours) therefore gets a large
-        cap; the default 1680s pipeline, after plan+fetch, typically gets 0–5 calls.
-        """
-        if not self._sol_extract_will_run():
-            return False
-        import time
+    def _check_sol_extract_time(self, task, provider):
+        # One slot per web window that reaches Sol, including fallback from a protected primary.
+        if task != 'web-extract-2' or provider != 'sol' or provider in self.client.dispatched_providers:
+            return
         from kg_ai import sol as sol_cli
-        client = self.client
+        now = time.monotonic()
+        deadline = self.client.deadline
         if not self._sol_extract_cap_locked:
             raw = os.environ.get('KG_SOL_EXTRACT_MAX')
             override = int(raw) if raw not in (None, '') else None
-            self._sol_extract_cap = sol_cli.extract_call_budget(
-                client.deadline, time.monotonic(), max_calls=override)
+            self._sol_extract_cap = sol_cli.extract_call_budget(deadline, now, max_calls=override)
             self._sol_extract_cap_locked = True
-        return not sol_cli.allow_extract_call(
-            client.deadline, self._sol_extract_calls, time.monotonic(),
-            max_calls=self._sol_extract_cap)
+        if not sol_cli.allow_extract_call(deadline, self._sol_extract_calls, now, max_calls=self._sol_extract_cap):
+            raise DeepSeekError('deadline')
 
     def plan(self, conn):
         self.client.use_task('gap-plan-2')
@@ -305,7 +295,13 @@ class Adapters:
 
         return _call(self, doc, window, snapshot)
 
+    def defer_unknown_attempt(self, exc):
+        self.defer_extract = True
+        self.defer_reason = str(exc)
+        self.stats['skipped_unknown_attempt'] += 1
+
     def extract(self, doc, recs, gaz, context=None, workload='fresh', attempt_id=None):
+        self.defer_reason = None
         full = unicodedata.normalize('NFC', sanitize_before_store(doc.text)[0] or '')
         if len(full) <= 12000:
             return self._extract_window(doc, recs, gaz, context, workload, attempt_id)
@@ -412,16 +408,10 @@ class Adapters:
             # Cache diagnostics with the rows: Client cache hits bypass validation.
             return {'findings': rows, 'dropped': dropped}
         self.stats['called'] += int(cached is None)
-        rows = []
         try:
             if cached is None:
-                if self._sol_extract_blocked():
-                    self.defer_extract = True
-                    self.stats['skipped_deadline'] += 1
-                    self.stats['called'] -= 1
-                    return []
-                if self._sol_extract_will_run():
-                    self._sol_extract_calls += 1
+                if self.client.fallback_provider == 'sol' and self.client.fallback_available:
+                    self.client.check_balance()
                 extraction = self.client.call('web-extract-2', EXTRACT_INSTRUCTION, article_data(body, text), validate, max_tokens=max_output, list_key='findings')
                 # Results cached before drop reporting contain only the row list.
                 if isinstance(extraction, list):
@@ -433,9 +423,19 @@ class Adapters:
                 rows = extraction['findings']
                 self.client.last_meta = meta
                 self.client.budget.cache_hit(meta['request_id'])
+        except ProtectedReservation as exc:
+            self.defer_unknown_attempt(exc)
+            if self.client.dispatched_providers:
+                self.stats['failed'] += 1
+            else:
+                self.stats['called'] -= 1
+            return []
         except DeepSeekError as exc:
             if str(exc) == 'deadline':
                 self.defer_extract = True
+                self.stats['skipped_deadline'] += 1
+                if not self.client.dispatched_providers:
+                    self.stats['called'] -= 1
                 return []
             if self.client.status == 'paused' and self.client.stopped in PAUSES:
                 self.defer_extract = True
@@ -447,6 +447,9 @@ class Adapters:
                 self.defer_extract = True
             self.stats['failed'] += 1
             return []
+        finally:
+            if cached is None and 'sol' in self.client.dispatched_providers:
+                self._sol_extract_calls += 1
         dropped = extraction['dropped']
         self.stats['findings_dropped'] += len(dropped)
         result = []
