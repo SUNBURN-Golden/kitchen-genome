@@ -752,5 +752,18 @@
   "sources": [
    "https://etoday.co.kr/news/view/2549164?trc=view_joinnews"
   ]
+ },
+ {
+  "id": "kg-b5dfdcb370e6",
+  "name": "소울",
+  "kind": "upgrade_alumni",
+  "applied_at": "2026-12-02",
+  "day_kst": "2026-12-02",
+  "event_id": "ai-link_deb8fec527bc:verify:2026-12-02",
+  "gate": "verified",
+  "sources": [
+   "https://dailian.co.kr/news/view/1596182/SSG%EB%8B%B7%EC%BB%B4-%EB%AF%B8%EC%89%90%EB%A6%B0-%ED%8C%8C%EC%9D%B8%EB%8B%A4%EC%9D%B4%EB%8B%9D-%E2%80%98%EC%86%8C%EC%9A%B8%E2%80%99-2026",
+   "https://newsis.com/view/NISX20260312_0003544667"
+  ]
  }
 ]
