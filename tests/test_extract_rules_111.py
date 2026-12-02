@@ -8,7 +8,6 @@ import sys
 import pytest
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'daemon'))
-from kg_collect import EXTRACTOR_VERSION  # noqa: E402
 from kg_collect.extract import extract_text  # noqa: E402
 from kg_collect.gold import build_gold_db  # noqa: E402
 from kg_collect.targets import Gazetteer  # noqa: E402
@@ -24,10 +23,6 @@ def run(text):
 
 def collab_chefs(text):
     return {c for label, c, _ in run(text) if label == 'collab'}
-
-
-def test_version():
-    assert EXTRACTOR_VERSION == 'rules/1.11'
 
 
 @pytest.mark.parametrize('text,chefs', [

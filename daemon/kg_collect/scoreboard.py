@@ -9,7 +9,7 @@ from . import gaps
 from .discover import initial_hosts
 
 GOLD_SYNTH = os.path.join(ROOT, 'tests', 'fixtures', 'gold_synthetic.json')  # example/dev set
-GOLD_TEST = os.path.join(ROOT, 'tests', 'fixtures', 'gold_heldout_v8.json')  # primary daily held-out
+GOLD_TEST = os.path.join(ROOT, 'tests', 'fixtures', 'gold_heldout_v9.json')  # primary daily held-out
 
 
 def _gold_role(path: str) -> str:

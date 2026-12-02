@@ -168,18 +168,19 @@ def strip_parens(sent: str):
 
 def is_common_word_use(sent: str, m: dict) -> bool:
     """Short Hangul restaurant names that are ordinary words ('본연', '온기', '제철') are only a venue when the context says so.
-    Common use: glued to a non-particle syllable, or '<alias>의 <ordinary noun>' ('재료 본연의 맛')."""
+    Common use: glued to a non-particle syllable, or '<alias>의 <ordinary noun>' ('재료 본연의 맛').
+    '<alias>의 A·B 셰프' (rules/1.12: a shared-title name list) is a venue like '<alias>의 A 셰프'."""
     surf = m['surface']
     if not re.fullmatch(r'[가-힣]{1,3}', surf.replace(' ', '')):
         return False
-    pre, post = sent[max(0, m['start'] - 1):m['start']], sent[m['end']:m['end'] + 14]
+    pre, post = sent[max(0, m['start'] - 1):m['start']], sent[m['end']:m['end'] + 30]
     if pre in '‘\'"“「『' and pre:
         return False
     if post[:1] and re.match(r'[가-힣]', post[:1]) and post[0] not in PARTICLE_START:
         return True
     if post.startswith('의') and not AFTER_UI_KEEP.match(post[1:]):
         nxt = re.match(r'\s?([가-힣]{2,4})', post[1:])
-        if nxt and not (nxt.group(1)[0] in SURNAMES and re.match(r'\s?[가-힣]{2,4}\s?(?:\(|셰프|쉐프|오너|총괄|대표)', post[1:])):
+        if nxt and not (nxt.group(1)[0] in SURNAMES and re.match(r'\s?[가-힣]{2,4}(?:\s?[·ㆍ]\s?[가-힣]{2,4}){0,4}\s?(?:\(|셰프|쉐프|오너|총괄|대표)', post[1:])):
             return True
     return False
 
@@ -245,6 +246,11 @@ CLAUSE_BREAK = re.compile(r'\s[—–|]\s|…')
 # Middle-dot lists may hold unregistered names; a comma list needs every name before the last to be a registered chef
 # (brands and celebrities are comma-listed beside chefs: '오설록, X 셰프와').
 SHARED_TITLE_LIST = re.compile(r'((?:[가-힣]{2,4}\s?[·ㆍ,]\s?){1,6}[가-힣]{2,4})\s?(?:(?:오너|총괄|헤드)\s?)?(?:셰프|쉐프)(?!\s?(?:컬렉션|클래스|들))')
+
+# rules/1.12 — 'R의 X 셰프': restaurant mention, optional closing quote, '의', then the chef name and a title.
+POSS_AFFIL_GAP = re.compile(r'[’\'"”」』]?\s?의\s')
+POSS_TITLE = re.compile(r'\s?(?:(?:오너|총괄|헤드|수석)\s?)?(?:셰프|쉐프)(?!\s?(?:컬렉션|클래스|들))')
+POSS_PAST = re.compile(r'\s?(?:출신|였|이었|에서|시절)')
 
 
 def shared_title_names(sent: str, chefs: list, cue: int, gaz) -> list[str]:
@@ -656,6 +662,31 @@ def extract_text(text: str, *, gaz, host: str, published_at: str | None = None, 
             else:
                 for rr in coordinated(rests, r, sent):
                     mk('employment_claim', chef=c['surface'], rest=rr['surface'], anchor=c['start'], ambiguity='side_by_side_mention')
+        # rules/1.12 — 'R의 X 셰프' / 'R의 A·B 셰프': a registered restaurant owning the chef (or a shared-title name list) is that
+        # chef's current affiliation, also inside event / opening / collab sentences ('R의 X 셰프와 협업', 'R의 A·B 셰프가 참여').
+        # The event itself never becomes employment; only the explicit 'R의' affiliation does. Past/origin readings are skipped.
+        for r in rests:
+            pg = POSS_AFFIL_GAP.match(sent, r['end'])
+            if not pg or re.search(r'(?:^|\s)(?:전|前)\s?$', sent[max(0, r['start'] - 3):r['start']]):
+                continue
+            names = []
+            lm = SHARED_TITLE_LIST.match(sent, pg.end())
+            if lm:
+                names = shared_title_names(sent, chefs + new_chefs, lm.end(), gaz)
+                tail = lm.end()
+            if not names:
+                c = next((c for c in chefs + new_chefs if c['start'] == pg.end()), None)
+                tm_ = POSS_TITLE.match(sent, c['end']) if c else None
+                if not tm_:
+                    continue
+                names, tail = [c['surface']], tm_.end()
+            if POSS_PAST.match(sent, tail):
+                continue
+            for nm in names:
+                if nm == r['surface'] or any(o['span_start'] == off and o['label'] == 'employment_claim' and o['chef_text'] == nm
+                                             and norm_key(o['restaurant_text'] or '') == norm_key(r['surface']) for o in out):
+                    continue
+                mk('employment_claim', chef=nm, rest=r['surface'], anchor=pg.end(), extra={'possessive_affiliation': True})
         if not is_collab and not negated and not future:
             for c in chefs + new_chefs:
                 pm = POSSESSIVE_VENUE.match(sent, c['end'])
