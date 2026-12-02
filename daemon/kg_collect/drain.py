@@ -85,8 +85,8 @@ def _lock(stack, path):
     return True
 
 
-def _set_busy_timeout(conn, max_ms, deadline):
-    ms = max(0, min(max_ms, int((deadline - time.monotonic()) * 1000)))
+def _set_busy_timeout(conn, max_ms, deadline, clock=time.monotonic):
+    ms = max(0, min(max_ms, int((deadline - clock()) * 1000)))
     conn.execute(f'PRAGMA busy_timeout={ms}')
 
 
@@ -99,13 +99,13 @@ def _counts(conn):
     return list(row)
 
 
-def _read_counts(db, deadline):
-    if time.monotonic() >= deadline:
+def _read_counts(db, deadline, clock):
+    if clock() >= deadline:
         return None
     try:
         with closing(sqlite3.connect(db.as_uri() + '?mode=ro', uri=True)) as conn:
-            _set_busy_timeout(conn, 250, deadline)
-            conn.set_progress_handler(lambda: time.monotonic() >= deadline, 1000)
+            _set_busy_timeout(conn, 250, deadline, clock)
+            conn.set_progress_handler(lambda: clock() >= deadline, 1000)
             return _counts(conn)
     except sqlite3.Error:
         return None
@@ -128,7 +128,7 @@ def _ai_reason(value):
     return 'other' if value else None
 
 
-def _run_worker(db, *, deepseek, limit, owner, extract_until, work_until, wall, busy_ms, send):
+def _run_worker(db, *, deepseek, limit, owner, extract_until, work_until, lock_until, busy_ms, send):
     with closing(connect(str(db))) as conn:
         _set_busy_timeout(conn, busy_ms, work_until)
         migrate(conn)
@@ -149,7 +149,7 @@ def _run_worker(db, *, deepseek, limit, owner, extract_until, work_until, wall, 
             return cycle.HANDLERS[ctx.stage](ctx)
 
         config = {**cycle.COLLECT_CONFIG, 'daemon_name': DAEMON, 'yield_on_busy': True,
-                  'lock_ttl_sec': max(1, math.ceil(wall - time.monotonic()) + 30)}
+                  'lock_ttl_sec': max(1, math.ceil(lock_until()) + 30)}
         daemon = runner.Daemon(conn, dict.fromkeys(STAGES, handle), config, env=env, owner=owner, stages=STAGES,
                                sleep=lambda _: None)
         report = cycle.collect_report(bot, daemon.run(trigger=owner, resume=False))
@@ -227,7 +227,7 @@ def _worker_entry(sock, supervisor, run):
         _reap_children()
 
 
-def _supervise(run, work_until, wall):
+def _supervise(run, work_until, wall, clock=time.monotonic):
     supervisor = os.getpid()
     subreaper = ctypes.c_int()
     _prctl(PR_GET_CHILD_SUBREAPER, ctypes.addressof(subreaper))
@@ -250,17 +250,18 @@ def _supervise(run, work_until, wall):
                 finally:
                     os._exit(0)
             child.close()
-            return _watch_worker(parent, pid, work_until, wall, lambda: stopped)
+            return _watch_worker(parent, pid, work_until, wall, clock, lambda: stopped)
     finally:
         for signum, handler in handlers.items():
             signal.signal(signum, handler)
         _prctl(PR_SET_CHILD_SUBREAPER, subreaper.value)
 
 
-def _watch_worker(sock, pid, work_until, wall, stopped):
+def _watch_worker(sock, pid, work_until, wall, clock, stopped):
     progress = {}
     stop_reason = None
-    kill_at = wall - min(2, (wall - work_until) / 4)
+    cleanup = min(2, (wall - work_until) / 4)
+    kill_at = wall - cleanup
     reaped = False
 
     def receive():
@@ -276,9 +277,11 @@ def _watch_worker(sock, pid, work_until, wall, stopped):
                 while select.select([sock], [], [], 0)[0] and receive():
                     pass
                 break
-            now = time.monotonic()
+            now = clock()
             if stop_reason is None and (stopped() or now >= work_until):
                 stop_reason = 'signal' if stopped() else 'deadline'
+                if stop_reason == 'signal':
+                    kill_at = min(kill_at, now + 2)
                 os.kill(pid, signal.SIGTERM)
             if now >= kill_at:
                 stop_reason = stop_reason or 'deadline'
@@ -300,13 +303,13 @@ def _watch_worker(sock, pid, work_until, wall, stopped):
     return progress
 
 
-def _recover(db, owner, deadline):
+def _recover(db, owner, deadline, clock):
     """Close only our run and lease, after its worker and providers have been reaped."""
-    if time.monotonic() >= deadline:
+    if clock() >= deadline:
         return {}
     try:
         with closing(connect(str(db))) as conn:
-            _set_busy_timeout(conn, 250, deadline)
+            _set_busy_timeout(conn, 250, deadline, clock)
             with conn:
                 conn.execute('BEGIN IMMEDIATE')
                 run = conn.execute('SELECT run_id,status,failed_stage FROM daemon_run WHERE daemon=? AND trigger=?',
@@ -343,19 +346,25 @@ def drain(db, until, *, limit=None, deepseek=False, daily_checkout=None):
                   run_id=None, failed_stage=None, stages={}, ai_reason=None, counts_complete=True)
     progress = {}
     wall = started + (cutoff - now).total_seconds() if cutoff else started + 0.5
+
+    def clock():
+        # Enforce the KST cutoff even if civil time advances faster than the
+        # monotonic clock. A backwards clock change cannot extend the slot.
+        return max(time.monotonic(), started + (seoul_now() - now).total_seconds())
+
     try:
         with ExitStack() as locks:
             if cutoff:
                 home = Path(os.environ.get('KG_HOME') or '/workspace/kitchen-genome')
                 repo = daily_repo(home, daily_checkout or os.environ.get('KG_DAILY_REPO'))
-                path = site_publish.daily_lock_path(repo, timeout=max(0.01, min(5, wall - time.monotonic())))
+                path = site_publish.daily_lock_path(repo, timeout=max(0.01, min(5, wall - clock())))
                 if not _lock(locks, path):
                     report['reason'] = 'locked_daily'
                 elif not _lock(locks, home / 'data_store' / 'heavy_crawl.lock'):
                     report['reason'] = 'locked_heavy'
                 elif not db.is_file():
                     report.update(status='failed', reason='missing_db')
-                elif time.monotonic() >= wall:
+                elif clock() >= wall:
                     report['reason'] = 'expired'
                 else:
                     busy_ms = max(0, int(os.environ.get('KG_HEAVY_BUSY_MS') or '30000'))
@@ -363,21 +372,21 @@ def drain(db, until, *, limit=None, deepseek=False, daily_checkout=None):
                     owner = new_id('drain')
                     def run(send):
                         return _run_worker(db, deepseek=deepseek, limit=limit, owner=owner,
-                                           extract_until=started + extract, work_until=started + work, wall=wall,
-                                           busy_ms=busy_ms, send=send)
+                                           extract_until=started + extract, work_until=started + work,
+                                           lock_until=lambda: wall - clock(), busy_ms=busy_ms, send=send)
 
-                    progress = _supervise(run, started + work, wall)
+                    progress = _supervise(run, started + work, wall, clock)
                     report.update(progress.get('extract', {}))
                     report.update(progress.get('result', {'status': 'failed', 'reason': 'worker_exit'}))
                     if report['status'] not in ('succeeded', 'skipped'):
                         report['counts_complete'] = False
                         report['run_id'] = report['run_id'] or progress.get('run_id')
-                        report.update(_recover(db, owner, wall))
+                        report.update(_recover(db, owner, wall, clock))
                         report['failed_stage'] = report['failed_stage'] or progress.get('active_stage')
-            remaining = _read_counts(db, wall)
+            remaining = _read_counts(db, wall, clock)
     except (OSError, subprocess.SubprocessError, ValueError):
         report.update(status='failed', reason='startup_error', counts_complete=False)
-        remaining = _read_counts(db, wall)
+        remaining = _read_counts(db, wall, clock)
     baseline = progress.get('baseline')
     if remaining is None:
         report['counts_complete'] = False

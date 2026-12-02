@@ -571,16 +571,19 @@ def stage_extract(ctx):
             for a in check_extractor_health(conn, doc, n_all, bot.raw, gaz=gaz):
                 stats['alerts'].append(a)
         # A temporarily unavailable model can resume after deterministic rows commit.
-        if not r['lineage_complete'] or bot.ai and bot.ai.defer_extract:
-            conn.commit()
+        deferred = not r['lineage_complete'] or bot.ai and bot.ai.defer_extract
+        if not deferred:
+            conn.execute('UPDATE fetch_record SET extracted_at=?, extractor_version=? WHERE fetch_id=?', (utcnow(), EXTRACTOR_VERSION, f['fetch_id']))
+        conn.commit()
+        stats['new_extractions'] += r['new']
+        stats['skipped_entertainment'] += r.get('skipped_entertainment', 0)
+        for label, count in r['labels'].items():
+            stats['labels'][label] = stats['labels'].get(label, 0) + count
+        if deferred:
             stats['deferred_docs'] += 1
-            stats['skipped_entertainment'] += r.get('skipped_entertainment', 0)
             report_progress()
             continue
-        conn.execute('UPDATE fetch_record SET extracted_at=?, extractor_version=? WHERE fetch_id=?', (utcnow(), EXTRACTOR_VERSION, f['fetch_id']))
-        conn.commit()
         stats['docs'] += 1
-        stats['skipped_entertainment'] += r.get('skipped_entertainment', 0)
         stats['skipped_no_signal'] += r.get('skipped_no_signal', 0)
         if f['extracted_at'] is None:
             stats['first_pass_completed'] += int((f['text_chars'] or 0) > 0)
@@ -588,9 +591,6 @@ def stage_extract(ctx):
             stats['version_reruns_completed'] += 1
         else:
             stats['lineage_only_completed'] += 1
-        stats['new_extractions'] += r['new']
-        for k, v in r['labels'].items():
-            stats['labels'][k] = stats['labels'].get(k, 0) + v
         report_progress()
     stats['limit_reached'] = limit is not None and stats['visited'] == limit
     maintenance_expired = ctx.env.get('extract_maintenance_expired')

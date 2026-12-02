@@ -16,7 +16,7 @@ import pytest
 
 from collect_world import rss
 from kg_ai.budget import Budget
-from kg_ai.deepseek import Client
+from kg_ai.deepseek import Client, ProtectedReservation
 from kg_collect import EXTRACTOR_VERSION, cli, cycle, drain, lineage, michelin, pipeline, site_publish
 from kg_collect.deepseek import Adapters
 from kg_collect.targets import upsert_target
@@ -340,12 +340,40 @@ def test_startup_busy_yields_and_next_invocation_resumes(world, capsys):
     assert invoke(w, capsys)['remaining'] == 0
 
 
-def test_hard_wall_reaps_separate_provider_session_and_recovers_stages(world, monkeypatch, capsys):
+def test_reports_committed_rules_when_model_defers(world, capsys, monkeypatch):
+    fid = pending(world, FIRST, PRESS[0])
+
+    def defer(adapter, *args, **kwargs):
+        adapter.defer_unknown_attempt(ProtectedReservation('transport_timeout'))
+        return []
+
+    monkeypatch.setattr(Adapters, 'extract', defer)
+    fake_models(monkeypatch, lambda *_: pytest.fail('replayed a protected request'))
+    report = invoke(world, capsys, '--deepseek')
+    stored = dict(rows(world.conn, 'SELECT label, COUNT(*) FROM extraction WHERE fetch_id=? GROUP BY label', fid))
+    assert report['status'] == 'succeeded'
+    assert report['docs'] == 0 and report['deferred_docs'] == report['remaining'] == 1
+    assert report['ai_docs']['skipped_unknown_attempt'] == 1
+    assert report['ai_docs']['called'] == 0
+    assert stored and report['labels'] == stored
+    assert report['new_extractions'] == sum(stored.values())
+    assert invoke(world, capsys, '--deepseek')['new_extractions'] == 0
+
+
+@pytest.mark.parametrize('civil_time_jump', [False, True])
+def test_hard_wall_reaps_separate_provider_session_and_recovers_stages(
+        world, monkeypatch, capsys, civil_time_jump):
     w = world
     pending(w, '공원 안내가 도착했다.')
-    monkeypatch.setattr(drain, 'seoul_now',
-                        lambda: datetime(2026, 12, 3, 15, 50, tzinfo=drain.KST) - timedelta(seconds=2))
+    cutoff = datetime(2026, 12, 3, 15, 50, tzinfo=drain.KST)
     pid_file = w.repo / 'provider-pid'
+
+    def now():
+        if civil_time_jump:
+            if pid_file.exists() and pid_file.stat().st_size:
+                return cutoff - timedelta(seconds=1)
+            return cutoff - timedelta(minutes=45)
+        return cutoff - timedelta(seconds=2)
 
     def stalled(ctx):
         # Simulate a native scan ignoring TERM with an already-started CLI in a separate session.
@@ -356,6 +384,7 @@ def test_hard_wall_reaps_separate_provider_session_and_recovers_stages(world, mo
             time.sleep(90)
 
     with monkeypatch.context() as stuck:
+        stuck.setattr(drain, 'seoul_now', now)
         stuck.setitem(cycle.HANDLERS, 'gaps', stalled)
         started = time.monotonic()
         report = invoke(w, capsys, code=1)
