@@ -491,6 +491,23 @@ def profile_facts_for(conn, doc: Doc, target_row, now: str) -> int:
     return official.store(conn, facts, fetch_id=doc.fetch_id, canonical_url=doc.canonical_url, host=doc.host, now=now)
 
 
+def extract_rows(conn, lineage_enabled, limit=None):
+    from .lineage import VERSION as lineage_version
+
+    # Highest priority first (heavy collector scores; unscored rows weigh 0.75).
+    cursor = conn.execute("""SELECT f.* FROM fetch_record f LEFT JOIN fetch_priority p ON p.fetch_id=f.fetch_id
+                           WHERE f.outcome='ok' AND (f.extracted_at IS NULL OR f.extractor_version<>? OR
+                             (? AND f.text_ref IS NOT NULL AND f.method IN ('html','jsonld','browser','pdf','ocr')
+                              AND NOT EXISTS (SELECT 1 FROM career_document d WHERE d.fetch_id=f.fetch_id AND d.extractor_version=?)))
+                             AND f.fetcher_version<>?
+                           ORDER BY COALESCE(p.score, 0.75) DESC, f.fetched_at, f.rowid LIMIT ?""",
+                          (EXTRACTOR_VERSION, lineage_enabled, lineage_version, michelin.VERSION, -1 if limit is None else limit))
+    try:
+        return cursor.fetchall()
+    finally:
+        cursor.close()
+
+
 def stage_extract(ctx):
     bot: Bot = ctx.env['bot']
     conn = bot.conn
@@ -502,29 +519,37 @@ def stage_extract(ctx):
         bot.ai.client.deadline = bot.extract_deadline
         bot.ai.client.use_task('web-extract-2')
     tier_of = _tier_of(conn)
-    from .lineage import VERSION as lineage_version
+    limit = ctx.env.get('extract_limit')
+    progress = ctx.env.get('extract_progress')
+    prepare_visit = ctx.env.get('prepare_extract_visit')
+    lineage_enabled = bool(bot.ai and hasattr(bot.ai, 'extract_lineage') and bot.ai.client.configured)
+    rows = extract_rows(conn, lineage_enabled, limit)
+    stats = dict.fromkeys(('visited', 'docs', 'new_extractions', 'first_pass_completed', 'version_reruns_completed',
+                           'lineage_only_completed', 'missing_snapshots', 'deferred_docs', 'skipped_no_signal',
+                           'skipped_entertainment'), 0)
+    stats.update(labels={}, alerts=[], deferred_deadline=False, limit_reached=False)
 
-    # Highest priority first (heavy collector scores; unscored rows weigh 0.75).
-    rows = conn.execute("""SELECT f.* FROM fetch_record f LEFT JOIN fetch_priority p ON p.fetch_id=f.fetch_id
-                           WHERE f.outcome='ok' AND (f.extracted_at IS NULL OR f.extractor_version<>? OR
-                             (? AND f.text_ref IS NOT NULL AND f.method IN ('html','jsonld','browser','pdf','ocr')
-                              AND NOT EXISTS (SELECT 1 FROM career_document d WHERE d.fetch_id=f.fetch_id AND d.extractor_version=?)))
-                             AND f.fetcher_version<>?
-                           ORDER BY COALESCE(p.score, 0.75) DESC, f.fetched_at, f.rowid""", (EXTRACTOR_VERSION,
-                               bool(bot.ai and hasattr(bot.ai, 'extract_lineage') and bot.ai.client.configured),
-                               lineage_version, michelin.VERSION)).fetchall()
-    stats = {'docs': 0, 'new_extractions': 0, 'labels': {}, 'alerts': [], 'skipped_entertainment': 0}
+    def report_progress():
+        if progress:
+            progress(stats)
+
     for f in rows:
         if bot.expired(bot.extract_deadline):
             stats['deferred_deadline'] = True
             break
+        if prepare_visit:
+            prepare_visit()
+        stats['visited'] += 1
         attempt = recheck.active_for_fetch(conn, f)
         if attempt and (not bot.ai or bot.ai.client.status != 'enabled'):
+            stats['deferred_docs'] += 1
+            report_progress()
             continue
         try:
             doc = load_doc(conn, bot.raw, f)
         except (FileNotFoundError, UnicodeError):
-            stats['missing_snapshots'] = stats.get('missing_snapshots', 0) + 1
+            stats['missing_snapshots'] += 1
+            report_progress()
             continue
         job = conn.execute('SELECT target_id, url FROM crawl_job WHERE job_id=?', (f['job_id'],)).fetchone() if f['job_id'] else None
         jctx = None
@@ -533,8 +558,8 @@ def stage_extract(ctx):
             jctx = {t['kind']: {'name_ko': t['name_ko'], 'target_id': t['target_id']}} if t and t['kind'] in ('chef', 'restaurant') else None
         if bot.ai:
             bot.ai.defer_extract = False
-        r = process_doc(conn, doc, gaz, tier=tier_of(doc.host), ctx=jctx, via=f['url'], model_hook=bot.model_hook, model_adapter=bot.ai)
-        stats['skipped_entertainment'] += r.get('skipped_entertainment', 0)
+        r = process_doc(conn, doc, gaz, tier=tier_of(doc.host), ctx=jctx, via=f['url'], model_hook=bot.model_hook,
+                        model_adapter=bot.ai, allow_no_signal=f['extracted_at'] is None and not (job and job['target_id']))
         if doc.links and doc.method in ('html', 'browser') and not (r.get('skipped_entertainment') and not doc.items):
             original_job = conn.execute('SELECT * FROM crawl_job WHERE job_id=?', (f['job_id'],)).fetchone()
             if original_job and original_job['path'] != 'official_chain':
@@ -547,20 +572,40 @@ def stage_extract(ctx):
                 stats['alerts'].append(a)
         # A temporarily unavailable model can resume after deterministic rows commit.
         if not r['lineage_complete'] or bot.ai and bot.ai.defer_extract:
+            conn.commit()
+            stats['deferred_docs'] += 1
+            stats['skipped_entertainment'] += r.get('skipped_entertainment', 0)
+            report_progress()
             continue
         conn.execute('UPDATE fetch_record SET extracted_at=?, extractor_version=? WHERE fetch_id=?', (utcnow(), EXTRACTOR_VERSION, f['fetch_id']))
         conn.commit()
         stats['docs'] += 1
+        stats['skipped_entertainment'] += r.get('skipped_entertainment', 0)
+        stats['skipped_no_signal'] += r.get('skipped_no_signal', 0)
+        if f['extracted_at'] is None:
+            stats['first_pass_completed'] += int((f['text_chars'] or 0) > 0)
+        elif f['extractor_version'] != EXTRACTOR_VERSION:
+            stats['version_reruns_completed'] += 1
+        else:
+            stats['lineage_only_completed'] += 1
         stats['new_extractions'] += r['new']
         for k, v in r['labels'].items():
             stats['labels'][k] = stats['labels'].get(k, 0) + v
-    stats['host_alerts'] = reconcile_host_yield_alerts(conn, bot.raw, gaz)
-    stats['profile'] = profile_scan(conn, bot.raw, expired=lambda: bot.expired(bot.extract_deadline))
-    recheck.reconcile(conn)
+        report_progress()
+    stats['limit_reached'] = limit is not None and stats['visited'] == limit
+    maintenance_expired = ctx.env.get('extract_maintenance_expired')
+    stats['host_alerts'] = reconcile_host_yield_alerts(conn, bot.raw, gaz, expired=maintenance_expired)
+    stats['profile'] = profile_scan(conn, bot.raw, expired=lambda: bot.expired(bot.extract_deadline),
+                                    commit_each=maintenance_expired is not None)
+    if maintenance_expired:
+        recheck.reconcile(conn, expired=maintenance_expired)
+    else:
+        recheck.reconcile(conn)
+    report_progress()
     return runner.StageResult(stats)
 
 
-def profile_scan(conn, raw, expired=lambda: False) -> dict:
+def profile_scan(conn, raw, expired=lambda: False, *, commit_each=False) -> dict:
     """Read every ok fetch made for a restaurant target with the profile extractor once per OFFICIAL_VERSION."""
     out = {'scanned': 0, 'facts_new': 0}
     rows = conn.execute("""SELECT f.*, j.target_id AS tid FROM fetch_record f JOIN crawl_job j ON j.job_id=f.job_id JOIN target t ON t.target_id=j.target_id
@@ -577,6 +622,8 @@ def profile_scan(conn, raw, expired=lambda: False) -> dict:
             continue
         n = profile_facts_for(conn, doc, t, utcnow())
         conn.execute('INSERT OR IGNORE INTO profile_scan(fetch_id,version,facts,scanned_at) VALUES (?,?,?,?)', (f['fetch_id'], official.OFFICIAL_VERSION, n, utcnow()))
+        if commit_each:
+            conn.commit()
         out['scanned'] += 1
         out['facts_new'] += n
     conn.commit()
@@ -672,11 +719,12 @@ def stage_quality(ctx):
 
 HANDLERS = {'plan': stage_plan, 'fetch': stage_fetch, 'extract': stage_extract, 'evaluate': stage_evaluate,
             'gaps': stage_gaps, 'apply': stage_apply, 'quality': stage_quality}
+COLLECT_CONFIG = {'lock_name': 'kg-collect', 'daemon_name': 'kg-collect', 'unit_costs': UNIT_COSTS,
+                  'backoff_base_sec': 0.0, 'backoff_max_sec': 0.0}
 
 
 def run_cycle(bot: Bot, resume: bool = True, trigger: str = 'manual') -> dict:
-    cfg = {'lock_name': 'kg-collect', 'daemon_name': 'kg-collect', 'unit_costs': UNIT_COSTS, 'backoff_base_sec': 0.0, 'backoff_max_sec': 0.0}
-    d = runner.Daemon(bot.conn, HANDLERS, cfg, env={'bot': bot}, stages=STAGES, sleep=lambda s: None)
+    d = runner.Daemon(bot.conn, HANDLERS, COLLECT_CONFIG, env={'bot': bot}, stages=STAGES, sleep=lambda s: None)
     owns_scope = bot.net.run_id is None
     if owns_scope:
         bot.net.start_run()
@@ -685,6 +733,10 @@ def run_cycle(bot: Bot, resume: bool = True, trigger: str = 'manual') -> dict:
     finally:
         if owns_scope:
             bot.net.finish_run()
+    return collect_report(bot, rep)
+
+
+def collect_report(bot, rep):
     rep['ai'] = bot.ai.client.status if bot.ai else 'disabled'
     if bot.ai:
         rep['ai_stats'] = dict(bot.ai.stats)

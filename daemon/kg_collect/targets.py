@@ -3,6 +3,7 @@
 import json
 import re
 import unicodedata
+from functools import cached_property
 
 from kg_daemon.db import stable_id, utcnow
 from kg_daemon.ontology import seed_country, sync_seed_geography
@@ -165,24 +166,43 @@ class Gazetteer:
             self.folded_aliases.setdefault(name_key(r['alias']), []).append(dict(r))
             self.by_alias.setdefault(norm(r['alias']), []).append(dict(r))
         self.keys = sorted(self.by_alias, key=len, reverse=True)
-        self._ko = [k for k in self.keys if re.search(r'[가-힣]', k)]
-        self._en = [k for k in self.keys if not re.search(r'[가-힣]', k)]
 
     def lookup(self, text: str) -> list[dict]:
         return self.by_alias.get(norm(text)) or self.folded_aliases.get(name_key(text), [])
+
+    @cached_property
+    def _alias_search(self):
+        aliases = '|'.join(map(re.escape, self.keys))
+        return re.compile(aliases, re.I) if aliases else None
+
+    @cached_property
+    def _mention_patterns(self):
+        patterns = []
+        for alias in self.keys:
+            if len(alias) < 2:
+                continue
+            korean = bool(re.search(r'[가-힣]', alias))
+            chars = list(map(re.escape, alias))
+            pattern = (r'\s?'.join(chars) if korean else
+                       r'(?<![A-Za-z0-9])' + r'[\s\-\'’.]*'.join(chars) + r'(?![A-Za-z0-9])')
+            patterns.append((alias, korean, re.compile(pattern, re.I)))
+        return patterns
+
+    def may_mention(self, text: str) -> bool:
+        """A whole-text superset of find(), including matches at a sentence or window boundary."""
+        if self._alias_search is None:
+            return False
+        return self._alias_search.search(re.sub(r"[\s\-'’.]+", '', _match_text(text))) is not None
 
     def find(self, sentence: str) -> list[dict]:
         """Mentions with offsets. Korean: substring with non-Hangul-or-particle boundary check on the left. Latin: word-boundary."""
         out, taken = [], []
         # per-character NFKC that keeps offsets aligned with the caller's sentence ('…' -> '...' would shift every later span)
-        low = ''.join(n if len(n := unicodedata.normalize('NFKC', ch)) == 1 else ch for ch in sentence)
-        for alias in self.keys:
-            if len(alias) < 2:
-                continue
-            pat = r'\s?'.join(map(re.escape, alias)) if re.search(r'[가-힣]', alias) else r'(?<![A-Za-z0-9])' + r'[\s\-\'’.]*'.join(map(re.escape, alias)) + r'(?![A-Za-z0-9])'
-            for m in re.finditer(pat, low, re.I):
+        low = _match_text(sentence)
+        for alias, korean, pattern in self._mention_patterns:
+            for m in pattern.finditer(low):
                 s, e = m.span()
-                if re.search(r'[가-힣]', alias) and s > 0 and re.match(r'[가-힣]', low[s - 1]) and not re.match(r'(셰프|쉐프)', low[s - 1:s + 1]):
+                if korean and s > 0 and re.match(r'[가-힣]', low[s - 1]) and not re.match(r'(셰프|쉐프)', low[s - 1:s + 1]):
                     # '…레스토랑 모수' fine; '새모수' not: require a non-Hangul or space on the left, except short chef names glued to a title/particle
                     if len(alias) < 3:
                         continue
@@ -192,6 +212,12 @@ class Gazetteer:
                 for ent in self.by_alias[alias]:
                     out.append({**ent, 'start': s, 'end': e, 'surface': low[s:e]})
         return sorted(out, key=lambda x: x['start'])
+
+
+def _match_text(text):
+    if unicodedata.is_normalized('NFKC', text):
+        return text
+    return ''.join(n if len(n := unicodedata.normalize('NFKC', ch)) == 1 else ch for ch in text)
 
 
 def eligibility(gaz, text):

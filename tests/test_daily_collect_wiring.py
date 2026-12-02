@@ -86,7 +86,7 @@ sys.exit(subprocess.call(args))
 ''',
       'python3':f'''if args and args[0]=='-c': sys.exit(subprocess.call([{sys.executable!r}]+args))
 if 'kg_collect' in args:
-    if os.environ.get('TEST_SIGNAL'):
+    if 'cycle' in args and os.environ.get('TEST_SIGNAL'):
         import signal
         pathlib.Path('sources/registry.discovered.yaml').write_text('changed\\n')
         os.kill(int(os.environ['TEST_PIPELINE_PID']), getattr(signal, 'SIG'+os.environ['TEST_SIGNAL']))
@@ -119,8 +119,28 @@ elif 'scripts/build_deploy.py' in args:
     for tool,script in scripts.items():
         path=bindir/tool; path.write_text(common+script); path.chmod(0o755)
     env=dict(os.environ,PATH=str(bindir)+':'+os.environ['PATH'],TEST_LOG=str(log),KG_HOME=str(repo),KG_SERVICE_DB=str(repo/'data_store/state.db'),DEEPSEEK_API_KEY='synthetic-secret-never-output',KITCHENGENOME_IG_PASSWORD='synthetic-password-never-output',KG_CF_TOKEN_FILE=str(tmp_path/'missing-token'))
-    def run(**opts):
-        p=subprocess.run(['bash','-c','export TEST_PIPELINE_PID=$$; exec bash "$@"','--',str(SH),str(repo)],env={**env,**opts},capture_output=True,text=True,timeout=30)
+    def run(*, inherited_ignored=False, **opts):
+        cmd = ['bash', str(SH), str(repo)]
+        if opts.get('TEST_SIGNAL'):
+            launcher = '''
+import os, signal, sys
+tested = getattr(signal, 'SIG' + os.environ['TEST_SIGNAL'])
+signal.signal(tested, signal.SIG_DFL)
+signal.pthread_sigmask(signal.SIG_UNBLOCK, {tested})
+os.environ['TEST_PIPELINE_PID'] = str(os.getpid())
+os.execvp(sys.argv[1], sys.argv[1:])
+'''
+            cmd = [sys.executable, '-c', launcher, *cmd]
+            if inherited_ignored:
+                ignore = '''
+import os, signal, sys
+tested = getattr(signal, 'SIG' + os.environ['TEST_SIGNAL'])
+signal.signal(tested, signal.SIG_IGN)
+signal.pthread_sigmask(signal.SIG_BLOCK, {tested})
+os.execv(sys.argv[1], sys.argv[1:])
+'''
+                cmd = [sys.executable, '-c', ignore, *cmd]
+        p=subprocess.run(cmd,env={**env,**opts},capture_output=True,text=True,timeout=30)
         commands=log.read_text()
         assert 'synthetic-secret' not in p.stdout+p.stderr+commands
         assert 'synthetic-password' not in p.stdout+p.stderr+commands
@@ -301,8 +321,9 @@ def local_pipeline(pipeline):
 
 
 @pytest.mark.parametrize('name',['HUP','INT','TERM'])
-def test_pipeline_signal_reports_cause_and_restores_tree(local_pipeline,name):
-    p,commands=local_pipeline(TEST_SIGNAL=name,TEST_REVIEW_REASON='balance_low')
+@pytest.mark.parametrize('inherited_ignored', [False, True])
+def test_pipeline_signal_reports_cause_and_restores_tree(local_pipeline,name,inherited_ignored):
+    p,commands=local_pipeline(inherited_ignored=inherited_ignored,TEST_SIGNAL=name,TEST_REVIEW_REASON='balance_low')
     assert p.returncode==128+getattr(signal,'SIG'+name)
     result=f'RESULT=FAILED stage=collect reason=signal_{name} ai_reason=balance_low'
     assert p.stdout.splitlines()[-1]==result

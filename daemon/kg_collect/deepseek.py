@@ -190,6 +190,10 @@ def text_that_fits(client, instruction, data, max_tokens, text):
     return text[:best]
 
 
+def web_text(text):
+    return unicodedata.normalize('NFC', sanitize_before_store(text)[0] or '')
+
+
 class Adapters:
     def __init__(self, client):
         self.client = client
@@ -302,7 +306,7 @@ class Adapters:
 
     def extract(self, doc, recs, gaz, context=None, workload='fresh', attempt_id=None):
         self.defer_reason = None
-        full = unicodedata.normalize('NFC', sanitize_before_store(doc.text)[0] or '')
+        full = web_text(doc.text)
         if len(full) <= 12000:
             return self._extract_window(doc, recs, gaz, context, workload, attempt_id)
         # Overlap preserves boundary quotes (the evidence schema caps quotes at 200).
@@ -343,7 +347,12 @@ class Adapters:
         self.stats['findings'] = before['findings'] + len(results)
         return results
 
-    def _extract_window(self, doc, recs, gaz, context=None, workload='fresh', attempt_id=None):
+    def prefilter_miss(self, doc):
+        """Record the normal local web decision after the caller proves no aliases can match."""
+        self.defer_reason = None
+        self._extract_window(doc, (), None, no_targets=True)
+
+    def _extract_window(self, doc, recs, gaz, context=None, workload='fresh', attempt_id=None, *, no_targets=False):
         self.client.use_task('web-extract-2')
         self.window_partial = False
         self.defer_extract = False
@@ -358,13 +367,15 @@ class Adapters:
         # Send the same filtered text we validate offsets against. Every real page contains
         # newlines/tabs that sanitize_before_store collapses, so comparing the sanitized text to
         # the raw text dropped nearly all production documents before the model was called.
-        text, _ = sanitize_before_store(doc.text[:12000])
-        text = unicodedata.normalize('NFC', text or '')
+        text = web_text(doc.text[:12000])
         if not text:
             self.stats['skipped_filter'] += 1
             return []
         if entertainment_reason(getattr(doc, 'canonical_url', None) or doc.url, text):   # before budget/balance: fiction is never paid for
             self.stats['skipped_entertainment'] += 1
+            return []
+        if no_targets:
+            self.stats['skipped_no_targets'] += 1
             return []
         gate = eligibility(gaz, text)
         mentions, options = gate['spans'], gate['target_ids']

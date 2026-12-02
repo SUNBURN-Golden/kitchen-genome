@@ -10,12 +10,13 @@ Guarantees (tested in tests/test_daemon.py):
 import dataclasses
 import json
 import re
+import sqlite3
 import time
 from typing import Callable
 
 from kg_collect.guard import Guard, fingerprint
 
-from .db import new_id, utcnow
+from .db import db_busy_error, new_id, utcnow
 
 STAGES = ('source_discovery', 'incremental_fetch', 'change_detection', 'extraction', 'entity_resolution',
           'evidence_verification', 'state_history_update', 'service_output_recompute', 'quality_check')
@@ -185,6 +186,7 @@ class Daemon:
         self._active_stage = None
         self._killed = False
         prev_term = signal.getsignal(signal.SIGTERM)
+        release = True
 
         def _on_sigterm(signum, frame):
             self._killed = True
@@ -238,9 +240,16 @@ class Daemon:
                 self._finish_if_running(run_id, 'failed', self._active_stage)
                 return self._report(run_id)
             raise
+        except sqlite3.OperationalError as exc:
+            if self.config.get('yield_on_busy') and db_busy_error(exc):
+                self.conn.rollback()
+                # The supervisor closes this run and releases the lease together after reaping us.
+                release = False
+            raise
         finally:
             signal.signal(signal.SIGTERM, prev_term)
-            self.release_lock()
+            if release:
+                self.release_lock()
 
     def _run_stage(self, run_id, st, cost, prev_out) -> str:
         cfg = self.config
@@ -290,6 +299,8 @@ class Daemon:
                 self._finish(run_id, 'paused_source', st)
                 return 'paused'
             except Exception as e:  # noqa: BLE001 — every handler error is bounded-retry material
+                if cfg.get('yield_on_busy') and db_busy_error(e):
+                    raise  # a dispatched request may already be protected by its reservation
                 self.conn.rollback()
                 attempts += 1
                 err = type(e).__name__

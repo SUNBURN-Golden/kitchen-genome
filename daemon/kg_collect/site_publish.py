@@ -769,11 +769,15 @@ def atomic_json(path, value):
             os.unlink(temporary)
 
 
+def daily_lock_path(repo, *, timeout=None):
+    result = subprocess.run(['git', 'rev-parse', '--path-format=absolute', '--git-common-dir'], cwd=repo,
+                            capture_output=True, text=True, check=True, timeout=timeout)
+    return Path(result.stdout.strip()) / 'kg_daily.lock'
+
+
 @contextlib.contextmanager
 def daily_lock(repo):
-    result = subprocess.run(['git', 'rev-parse', '--path-format=absolute', '--git-common-dir'], cwd=repo,
-                            capture_output=True, text=True, check=True)
-    path = Path(result.stdout.strip()) / 'kg_daily.lock'
+    path = daily_lock_path(repo)
     inherited = os.environ.get('KG_DAILY_LOCK_FD')
     if inherited:
         fd = int(inherited)
