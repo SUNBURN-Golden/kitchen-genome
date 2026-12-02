@@ -166,8 +166,8 @@ def _run_worker(db, *, deepseek, limit, owner, extract_until, work_until, lock_u
 
         config = {**cycle.COLLECT_CONFIG, 'daemon_name': DAEMON, 'yield_on_busy': True,
                   'lock_ttl_sec': max(1, math.ceil(lock_until()) + 30)}
-        daemon = runner.Daemon(conn, dict.fromkeys(STAGES, handle), config, env=env, owner=owner, stages=STAGES,
-                               sleep=lambda _: None)
+        daemon = _DrainDaemon(conn, dict.fromkeys(STAGES, handle), config, env=env, owner=owner, stages=STAGES,
+                              sleep=lambda _: None)
         report = cycle.collect_report(bot, daemon.run(trigger=owner, resume=False))
         stats = report.get('outputs', {}).get('extract')
         status = report['status']
@@ -206,6 +206,14 @@ def _reap_children():
             return
         if not pid:
             time.sleep(0.01)
+
+
+class _DrainDaemon(runner.Daemon):
+    def release_lock(self):
+        # A direct collect cycle relies on the SQLite lease alone. Keep it held
+        # until a stopped worker's provider subprocesses can no longer dispatch.
+        _reap_children()
+        super().release_lock()
 
 
 def _worker_entry(sock, supervisor, run):

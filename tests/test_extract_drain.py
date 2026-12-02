@@ -418,6 +418,31 @@ def test_reports_committed_rules_when_model_defers(world, capsys, monkeypatch):
     assert invoke(world, capsys, '--deepseek')['new_extractions'] == 0
 
 
+def test_collect_lease_covers_provider_teardown(world, monkeypatch, capsys):
+    provider_pid = world.repo / 'provider-pid'
+    lease = world.repo / 'provider-teardown-lease'
+    reap = drain._reap_children
+
+    def stage(ctx):
+        provider = subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(90)'], start_new_session=True)
+        provider_pid.write_text(str(provider.pid))
+        return {}
+
+    def inspect_then_reap():
+        if provider_pid.exists() and Path(f'/proc/{provider_pid.read_text()}').exists():
+            with closing(connect(str(world.db_path))) as conn:
+                acquired, expires = rows(conn, "SELECT acquired_at,expires_at FROM run_lock WHERE lock_name='kg-collect'")[0]
+            lease.write_text(str(expires > acquired))
+        reap()
+
+    monkeypatch.setitem(cycle.HANDLERS, 'gaps', stage)
+    monkeypatch.setattr(drain, '_reap_children', inspect_then_reap)
+    assert invoke(world, capsys)['status'] == 'succeeded'
+    assert lease.read_text() == 'True'
+    assert not Path(f'/proc/{provider_pid.read_text()}').exists()
+    assert rows(world.conn, "SELECT expires_at FROM run_lock WHERE lock_name='kg-collect'") == [('1970-01-01T00:00:00Z',)]
+
+
 @pytest.mark.parametrize('civil_time_jump', [False, True])
 def test_hard_wall_reaps_separate_provider_session_and_recovers_stages(
         world, monkeypatch, capsys, civil_time_jump):

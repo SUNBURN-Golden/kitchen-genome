@@ -14,6 +14,8 @@ Reviewed `feat/collect-extract-drain` against `origin/main` at `5a4a0b1` for the
 
 The follow-up review preserves elapsed time consumed by a forward clock correction even if the clock moves back. An exit first observed at the cutoff is reported as interrupted. SQLite cleanup observes the remaining reporting window. The final message carries the checkpoint counters and initial backlog with the run result, so dropped progress messages cannot leave a successful report with stale counts. The fast gate checks NFC-normalized names in titles and bodies. Empty normalized aliases cannot turn the alias probe into a match for every document.
 
+The final review found that the worker could release the SQLite lease before reaping a provider subprocess. A direct `kg_collect cycle` relies on that lease for exclusion. The drain now reaps providers before releasing it. A regression test checks that the lease remains active during teardown and expires after the provider exits.
+
 ## Copied-database runs
 
 The live DB was opened read-only to make a SQLite backup under `/tmp/kg-drain-smoke`. The final 30-visit check used a separate copy of that backup after the initial passes. The check disabled model construction, network connections and raw-store writes. It used temporary locks and logs. Production scores, version markers and raw references were preserved.
@@ -25,6 +27,7 @@ The live DB was opened read-only to make a SQLite backup under `/tmp/kg-drain-sm
 | Short deadline | 41 completed, including 21 first-pass docs. Extract yielded and all downstream stages finished. | 10,732 → 10,711 |
 | Reviewed cutoff code, `--limit 30` | 30 completed, including 16 first-pass docs and 14 version reruns. Added 167 extractions in 28 seconds, with zero model calls and all four stages done. | 10,711 → 10,695 |
 | Follow-up review, `--limit 30` | 30 completed on a fresh copy of the previously warmed snapshot. Added 167 extractions, with zero model calls and all four stages done. | 10,711 → 10,695 |
+| Final review, 30-visit limit | 30 completed on a new `/tmp` copy of the warmed snapshot in 27 seconds. Added 167 extractions, with zero model calls and all four stages done. | 10,711 → 10,695 |
 
 The final JSON and `EXTRACT_DRAIN` log agreed on all shared counts. The original priority queue put many older-version reruns before the first unextracted fetch. The production backlog trend with AI enabled will determine whether the schedule catches up with heavy-crawler intake.
 
@@ -41,6 +44,7 @@ The wrapper defaults to the same AI setting as daily collection and uses each ho
 ## Verification
 
 - `TZ=UTC python3 -m pytest -q` passed 1,107 tests and 441 subtests after the follow-up fixes. All six daily signal cases also passed in a separate pytest process that inherited a blocked and ignored SIGINT.
+- The final review passed 1,108 tests and 441 subtests, including the provider teardown and daily signal checks.
 - The signal fixture now explicitly resets and unblocks the tested signal before executing the pipeline. It still checks exit 129, 130 or 143, collect-stage cause, log agreement, restoration of the original branch and tracked file, preservation of the untracked file and absence of a push or PR.
 - The drain deadline regression advances the test clock after provider launch and after TERM. It checks the forced stop, descendant reaping, stage recovery and lease expiration without a fixed elapsed-time assertion that depends on host scheduling.
 - `git diff --check origin/main`, `bash -n scripts/extract_drain.sh` and Python compilation of the changed modules passed.
