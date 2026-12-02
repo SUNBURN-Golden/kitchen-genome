@@ -12,6 +12,8 @@ Reviewed `feat/collect-extract-drain` against `origin/main` at `5a4a0b1` for the
 - **Rollback.** Remove the drain cron entry if installed, then revert the drain commits or the squash merge. The branch adds no migration. A code revert leaves already committed evidence, review items, and extraction markers in place. Any evidence or publication correction should use the existing provenance and rollback procedures. Drain run records have their own daemon name and any orphaned lease expires within the scheduling buffer.
 - **Site and output guards.** The drain only processes stored content. The web client fails closed if a handler tries to fetch. Gaps can prepare SQLite publication review entries for normal downstream consumption. The branch leaves the seed, built site, deployment, Instagram, proxy and zecbot paths untouched. The verdicts and newsletter flags remain false and the site passes the `noindex` check. JSON and the one-line log expose IDs, timestamps, labels, counts and allowlisted reason codes. Worker output is suppressed so provider diagnostics and credentials stay out of the log.
 
+The follow-up review preserves elapsed time consumed by a forward clock correction even if the clock moves back. An exit first observed at the cutoff is reported as interrupted. SQLite cleanup observes the remaining reporting window. The final message carries the checkpoint counters and initial backlog with the run result, so dropped progress messages cannot leave a successful report with stale counts. The fast gate checks NFC-normalized names in titles and bodies. Empty normalized aliases cannot turn the alias probe into a match for every document.
+
 ## Copied-database runs
 
 The live DB was opened read-only to make a SQLite backup under `/tmp/kg-drain-smoke`. The final 30-visit check used a separate copy of that backup after the initial passes. The check disabled model construction, network connections and raw-store writes. It used temporary locks and logs. Production scores, version markers and raw references were preserved.
@@ -22,6 +24,7 @@ The live DB was opened read-only to make a SQLite backup under `/tmp/kg-drain-sm
 | Interrupted by an external timeout | 129 fetches gained a durable marker, including 16 first-pass docs. The run closed at extract and the lease expired. | 10,748 → 10,732 |
 | Short deadline | 41 completed, including 21 first-pass docs. Extract yielded and all downstream stages finished. | 10,732 → 10,711 |
 | Reviewed cutoff code, `--limit 30` | 30 completed, including 16 first-pass docs and 14 version reruns. Added 167 extractions in 28 seconds, with zero model calls and all four stages done. | 10,711 → 10,695 |
+| Follow-up review, `--limit 30` | 30 completed on a fresh copy of the previously warmed snapshot. Added 167 extractions, with zero model calls and all four stages done. | 10,711 → 10,695 |
 
 The final JSON and `EXTRACT_DRAIN` log agreed on all shared counts. The original priority queue put many older-version reruns before the first unextracted fetch. The production backlog trend with AI enabled will determine whether the schedule catches up with heavy-crawler intake.
 
@@ -37,6 +40,7 @@ The wrapper defaults to the same AI setting as daily collection and uses each ho
 
 ## Verification
 
-- `TZ=UTC python3 -m pytest -q tests` passed 1,103 tests and 441 subtests. All six signal cases also passed in a separate pytest process that inherited an ignored SIGINT.
+- `TZ=UTC python3 -m pytest -q` passed 1,107 tests and 441 subtests after the follow-up fixes. All six daily signal cases also passed in a separate pytest process that inherited a blocked and ignored SIGINT.
 - The signal fixture now explicitly resets and unblocks the tested signal before executing the pipeline. It still checks exit 129, 130 or 143, collect-stage cause, log agreement, restoration of the original branch and tracked file, preservation of the untracked file and absence of a push or PR.
+- The drain deadline regression advances the test clock after provider launch and after TERM. It checks the forced stop, descendant reaping, stage recovery and lease expiration without a fixed elapsed-time assertion that depends on host scheduling.
 - `git diff --check origin/main`, `bash -n scripts/extract_drain.sh` and Python compilation of the changed modules passed.

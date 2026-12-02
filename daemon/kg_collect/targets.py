@@ -172,7 +172,7 @@ class Gazetteer:
 
     @cached_property
     def _alias_search(self):
-        aliases = '|'.join(map(re.escape, self.keys))
+        aliases = '|'.join(re.escape(alias) for alias in self.keys if alias)
         return re.compile(aliases, re.I) if aliases else None
 
     @cached_property

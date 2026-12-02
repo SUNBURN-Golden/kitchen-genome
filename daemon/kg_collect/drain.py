@@ -47,6 +47,21 @@ def seoul_now():
     return dt.datetime.now(KST)
 
 
+def cutoff_clock(wall_start, monotonic_start):
+    adjustment = 0.0
+
+    def clock():
+        nonlocal adjustment
+        elapsed = time.monotonic() - monotonic_start
+        civil_elapsed = (seoul_now() - wall_start).total_seconds()
+        # A clock correction can take time out of a slot once. A later
+        # backwards adjustment cannot give that time back.
+        adjustment = max(adjustment, civil_elapsed - elapsed)
+        return monotonic_start + elapsed + adjustment
+
+    return clock
+
+
 def until_time(value):
     if not re.fullmatch(r'(?:[01]\d|2[0-3]):[0-5]\d', value, flags=re.ASCII):
         raise ValueError('expected a same-day KST cutoff in HH:MM')
@@ -132,7 +147,8 @@ def _run_worker(db, *, deepseek, limit, owner, extract_until, work_until, lock_u
     with closing(connect(str(db))) as conn:
         _set_busy_timeout(conn, busy_ms, work_until)
         migrate(conn)
-        send({'baseline': _counts(conn)})
+        baseline = _counts(conn)
+        send({'baseline': baseline})
         bot = cycle.Bot(conn, data_dir=str(db.parent), net=OfflineWeb(), deepseek=deepseek, ocr=False,
                         deadline=work_until, extract_deadline=extract_until)
         maintenance_until = extract_until + min(8, (work_until - extract_until) / 5)
@@ -154,16 +170,18 @@ def _run_worker(db, *, deepseek, limit, owner, extract_until, work_until, lock_u
                                sleep=lambda _: None)
         report = cycle.collect_report(bot, daemon.run(trigger=owner, resume=False))
         stats = report.get('outputs', {}).get('extract')
-        if stats is not None:
-            send({'extract': _extract_report(stats, bot.ai)})
         status = report['status']
         reason = 'stage_failed'
         if status == 'locked':
             status, reason = 'skipped', 'locked_collect'
         elif status == 'succeeded':
             reason = 'deadline' if stats['deferred_deadline'] else 'limit' if stats['limit_reached'] else 'queue_exhausted'
-        return {'status': status, 'reason': reason, 'run_id': report['run_id'], 'stages': report.get('stages', {}),
-                'failed_stage': report.get('failed_stage'), 'ai_reason': _ai_reason(report.get('ai_reason'))}
+        result = {'status': status, 'reason': reason, 'run_id': report['run_id'], 'stages': report.get('stages', {}),
+                  'failed_stage': report.get('failed_stage'), 'ai_reason': _ai_reason(report.get('ai_reason'))}
+        message = {'result': result, 'baseline': baseline}
+        if stats is not None:
+            message['extract'] = _extract_report(stats, bot.ai)
+        return message
 
 
 def _prctl(option, arg):
@@ -212,15 +230,18 @@ def _worker_entry(sock, supervisor, run):
             os.dup2(quiet.fileno(), 1)
             os.dup2(quiet.fileno(), 2)
         try:
-            result = run(send)
+            message = run(send)
         except sqlite3.Error as exc:
-            result = {'status': 'deferred', 'reason': 'db_busy'} if db_busy_error(exc) else {
-                'status': 'failed', 'reason': 'sqlite_error'}
+            result = ({'status': 'deferred', 'reason': 'db_busy'} if db_busy_error(exc)
+                      else {'status': 'failed', 'reason': 'sqlite_error'})
+            message = {'result': result}
         except KeyboardInterrupt:
-            result = {'status': 'interrupted', 'reason': 'signal'}
+            message = {'result': {'status': 'interrupted', 'reason': 'signal'}}
         except Exception:
-            result = {'status': 'failed', 'reason': 'worker_error'}
-        send({'result': result}, final=True)
+            message = {'result': {'status': 'failed', 'reason': 'worker_error'}}
+        # Progress packets are best effort. Send the checkpoint counters and
+        # result together, even if the progress socket previously filled up.
+        send(message, final=True)
     finally:
         for signum in STOP_SIGNALS:
             signal.signal(signum, signal.SIG_IGN)
@@ -273,11 +294,13 @@ def _watch_worker(sock, pid, work_until, wall, clock, stopped):
     try:
         while True:
             reaped = bool(os.waitpid(pid, os.WNOHANG)[0])
+            now = clock()
             if reaped:
+                if stop_reason is None and now >= wall:
+                    stop_reason = 'deadline'
                 while select.select([sock], [], [], 0)[0] and receive():
                     pass
                 break
-            now = clock()
             if stop_reason is None and (stopped() or now >= work_until):
                 stop_reason = 'signal' if stopped() else 'deadline'
                 if stop_reason == 'signal':
@@ -310,6 +333,7 @@ def _recover(db, owner, deadline, clock):
     try:
         with closing(connect(str(db))) as conn:
             _set_busy_timeout(conn, 250, deadline, clock)
+            conn.set_progress_handler(lambda: clock() >= deadline, 1000)
             with conn:
                 conn.execute('BEGIN IMMEDIATE')
                 run = conn.execute('SELECT run_id,status,failed_stage FROM daemon_run WHERE daemon=? AND trigger=?',
@@ -346,11 +370,7 @@ def drain(db, until, *, limit=None, deepseek=False, daily_checkout=None):
                   run_id=None, failed_stage=None, stages={}, ai_reason=None, counts_complete=True)
     progress = {}
     wall = started + (cutoff - now).total_seconds() if cutoff else started + 0.5
-
-    def clock():
-        # Enforce the KST cutoff even if civil time advances faster than the
-        # monotonic clock. A backwards clock change cannot extend the slot.
-        return max(time.monotonic(), started + (seoul_now() - now).total_seconds())
+    clock = cutoff_clock(now, started)
 
     try:
         with ExitStack() as locks:

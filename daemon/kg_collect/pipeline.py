@@ -55,9 +55,11 @@ def _no_signal(conn, doc, gaz, tier, official, adapter):
         return False
     text = unicodedata.normalize('NFC', doc.text)
     title = getattr(doc, 'title', '') or ''
+    normalized_title = unicodedata.normalize('NFC', title)
     if (has_document_cue(doc.text) or has_document_cue(title) or lineage.has_document_cue(text)
-            or lineage.has_document_cue(unicodedata.normalize('NFC', title))
-            or gaz.may_mention(doc.text) or gaz.may_mention(title)):
+            or lineage.has_document_cue(normalized_title) or gaz.may_mention(doc.text) or gaz.may_mention(title)
+            or (text != doc.text and gaz.may_mention(text))
+            or (normalized_title != title and gaz.may_mention(normalized_title))):
         return False
     filtered = web_text(doc.text)
     if len(filtered) > 12000 or gaz.may_mention(filtered):

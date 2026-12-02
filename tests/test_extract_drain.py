@@ -7,10 +7,12 @@ import json
 import os
 from pathlib import Path
 import signal
+import socket
 import subprocess
 import sys
 import time
 from types import SimpleNamespace
+import unicodedata
 
 import pytest
 
@@ -19,7 +21,7 @@ from kg_ai.budget import Budget
 from kg_ai.deepseek import Client, ProtectedReservation
 from kg_collect import EXTRACTOR_VERSION, cli, cycle, drain, lineage, michelin, pipeline, site_publish
 from kg_collect.deepseek import Adapters
-from kg_collect.targets import upsert_target
+from kg_collect.targets import Gazetteer, upsert_target
 from kg_daemon.db import connect
 from test_deepseek_client import response
 from test_lineage_g3 import ARTICLES, branch, item
@@ -143,6 +145,35 @@ def test_fast_prefilter_ai_off_and_on_matches_normal_funnel(world, capsys, monke
     assert invoke(world, capsys, '--deepseek')['docs'] == 0
 
 
+def test_final_report_is_complete_when_progress_packets_are_dropped(world, capsys, monkeypatch):
+    pending(world, FIRST, PRESS[0])
+    socketpair = socket.socketpair
+
+    def congested(*args, **kwargs):
+        parent, child = socketpair(*args, **kwargs)
+
+        def send(packet, flags):
+            if flags == socket.MSG_DONTWAIT:
+                raise BlockingIOError
+            return child.send(packet, flags)
+
+        return parent, SimpleNamespace(send=send, close=child.close)
+
+    monkeypatch.setattr(drain.socket, 'socketpair', congested)
+    report = invoke(world, capsys, '--limit', '1')
+    assert report['counts_complete'] and report['reason'] == 'limit'
+    assert report['docs'] == report['backlog_before'] == 1
+    assert report['remaining'] == 0
+    assert report['new_extractions'] > 0 and report['labels']
+
+
+def test_empty_normalized_alias_does_not_disable_gate(world):
+    upsert_target(world.conn, 'restaurant', '예시식당', aliases=('··',))
+    gaz = Gazetteer(world.conn)
+    assert gaz.may_mention('예시식당')
+    assert not gaz.may_mention('구름이 몰려오고 비가 내렸다.')
+
+
 @pytest.mark.parametrize('body', [
     '일반 공지입니다. ' * 800 + 'Ｍｉｔｏｕ.',
     '구름 사이 미 (낯선 표현)토우 색.',
@@ -171,7 +202,8 @@ def test_gate_keeps_names_and_career_cues(world, monkeypatch, body):
 def test_title_official_targeted_entertainment_and_prior_coverage_keep_existing_paths(world):
     w = world
     title_only = pending(w, '비가 내려서 기온이 낮다.')
-    raw_ref, _ = w.raw.put('press.test', b'<html><title>Mitou</title></html>', 'html')
+    title = unicodedata.normalize('NFD', '미토우')
+    raw_ref, _ = w.raw.put('press.test', f'<html><meta charset="utf-8"><title>{title}</title></html>'.encode(), 'html')
     w.conn.execute('UPDATE fetch_record SET raw_ref=? WHERE fetch_id=?', (raw_ref, title_only))
     owned = pending(w, '바람이 불고 시야가 흐리다.', host='owned.test')
     w.conn.execute("INSERT INTO domain_profile(host,tier_guess,first_seen_at) VALUES ('owned.test','official',?)", (NOW,))
@@ -257,6 +289,32 @@ def test_window_clamps_to_kst_gaps(now, until, cutoff, reason):
     now = datetime.combine(datetime(2026, 12, 3), drain.until_time(now), drain.KST)
     end, why = drain.window(now, drain.until_time(until))
     assert (end.strftime('%H:%M') if end else None, why) == (cutoff, reason)
+
+
+def test_cutoff_clock_keeps_time_lost_to_forward_clock_jump(monkeypatch):
+    started = datetime(2026, 12, 3, 15, 5, tzinfo=drain.KST)
+    civil = iter(started + timedelta(seconds=second) for second in (1, 92, 3, 0))
+    monotonic = iter((101, 102, 103, 104))
+    monkeypatch.setattr(drain, 'seoul_now', lambda: next(civil))
+    monkeypatch.setattr(drain.time, 'monotonic', lambda: next(monotonic))
+    clock = drain.cutoff_clock(started, 100)
+    assert [clock() for _ in range(4)] == [101, 192, 193, 194]
+
+
+def test_worker_exit_observed_at_cutoff_is_reported_as_interrupted(monkeypatch):
+    monkeypatch.setattr(drain, '_reap_children', lambda: None)
+    parent, child = socket.socketpair(type=socket.SOCK_SEQPACKET)
+    with closing(parent), closing(child):
+        pid = os.fork()
+        if pid == 0:
+            try:
+                child.send(b'{"result":{"status":"succeeded","reason":"limit"}}')
+            finally:
+                os._exit(0)
+        child.close()
+        os.waitid(os.P_PID, pid, os.WEXITED | os.WNOWAIT)
+        progress = drain._watch_worker(parent, pid, 9, 10, lambda: 10, lambda: False)
+    assert progress['result'] == {'status': 'interrupted', 'reason': 'deadline'}
 
 
 @pytest.mark.parametrize('which', ['daily', 'heavy', 'collect'])
@@ -366,14 +424,28 @@ def test_hard_wall_reaps_separate_provider_session_and_recovers_stages(
     w = world
     pending(w, '공원 안내가 도착했다.')
     cutoff = datetime(2026, 12, 3, 15, 50, tzinfo=drain.KST)
+    started = time.monotonic()
     pid_file = w.repo / 'provider-pid'
+    term_pids = []
+    kill_pids = []
+    kill = os.kill
 
-    def now():
-        if civil_time_jump:
-            if pid_file.exists() and pid_file.stat().st_size:
-                return cutoff - timedelta(seconds=1)
-            return cutoff - timedelta(minutes=45)
-        return cutoff - timedelta(seconds=2)
+    def elapsed():
+        # On a 120-second slot the work cutoff is at 96 and forced teardown
+        # starts at 118. Advance only when the worker and each signal are ready.
+        if term_pids:
+            return 119
+        if pid_file.exists() and pid_file.stat().st_size:
+            return 97
+        assert time.monotonic() - started < 45, 'worker did not launch the provider'
+        return 0
+
+    def record_signal(pid, signum):
+        kill(pid, signum)
+        if signum == signal.SIGTERM:
+            term_pids.append(pid)
+        elif signum == signal.SIGKILL:
+            kill_pids.append(pid)
 
     def stalled(ctx):
         # Simulate a native scan ignoring TERM with an already-started CLI in a separate session.
@@ -384,11 +456,13 @@ def test_hard_wall_reaps_separate_provider_session_and_recovers_stages(
             time.sleep(90)
 
     with monkeypatch.context() as stuck:
-        stuck.setattr(drain, 'seoul_now', now)
+        stuck.setattr(drain, 'seoul_now', lambda: cutoff - timedelta(seconds=120 - (elapsed() if civil_time_jump else 0)))
+        stuck.setattr(drain, 'time', SimpleNamespace(monotonic=lambda: started + (0 if civil_time_jump else elapsed()),
+                                                    sleep=time.sleep))
+        stuck.setattr(drain.os, 'kill', record_signal)
         stuck.setitem(cycle.HANDLERS, 'gaps', stalled)
-        started = time.monotonic()
         report = invoke(w, capsys, code=1)
-    assert time.monotonic() - started < 2.5, report
+    assert len(term_pids) == 1 and term_pids[0] in kill_pids
     assert report['reason'] == 'deadline' and report['failed_stage'] == 'gaps'
     assert report['stages']['extract'] == 'done' and report['stages']['gaps'] == 'failed'
     assert report['docs'] == 1 and report['remaining'] == 0
