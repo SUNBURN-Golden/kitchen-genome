@@ -136,7 +136,7 @@ def test_closed_kst_summary_counts_first_transitions_and_prices_only_known_usage
     assert data['usd_per_verified_career_link'] == 'n/a'
     assert data['models'][0]['cache_hits'] == 1 and data['models'][0]['cache_input_tokens'] == 2000
     rules, dev = data['accuracy']['korean_rules'], data['accuracy']['korean_rules_dev']
-    assert rules['role'] == 'test' and rules['set'] == 'gold_heldout_v8.json'
+    assert rules['role'] == 'test' and rules['set'] == 'gold_heldout_v9.json'
     assert rules['ko']['samples'] == 26 and rules['ko']['precision'] >= 0
     assert dev['role'] == 'dev' and dev['set'] == 'gold_synthetic.json'
     assert dev['ko']['samples'] == 28 and dev['ko']['precision'] == 1.0 and dev['ko']['recall'] == 0.9
@@ -177,14 +177,14 @@ def test_gold_scores_saved_model_output_and_prefilter_misses(conn, tmp_path):
 def test_daily_accuracy_reports_heldout_as_primary_and_synthetic_as_dev(conn):
     from kg_daemon.db import ROOT
 
-    test = str(Path(ROOT) / 'tests' / 'fixtures' / 'gold_heldout_v8.json')
+    test = str(Path(ROOT) / 'tests' / 'fixtures' / 'gold_heldout_v9.json')
     dev = str(Path(ROOT) / 'tests' / 'fixtures' / 'gold_synthetic.json')
     data = gold.daily_accuracy(conn, test, dev_path=dev)
     rules, dev_scores = data['korean_rules'], data['korean_rules_dev']
-    assert rules['role'] == 'test' and rules['set'] == 'gold_heldout_v8.json'
+    assert rules['role'] == 'test' and rules['set'] == 'gold_heldout_v9.json'
     assert rules['scoring'] == 'gold_targets' and rules['ko']['samples'] == 26
     # Empty registry (this unit DB) matches file-target scoring; pin so fixture/rule drift is visible.
-    assert rules['ko']['precision'] == 0.778 and rules['ko']['recall'] == 0.194
+    assert rules['ko']['precision'] == 0.5 and rules['ko']['recall'] == 0.045
     assert dev_scores['role'] == 'dev' and dev_scores['set'] == 'gold_synthetic.json'
     assert dev_scores['ko']['samples'] == 28
     assert dev_scores['ko']['precision'] == 1.0 and dev_scores['ko']['recall'] == 0.9

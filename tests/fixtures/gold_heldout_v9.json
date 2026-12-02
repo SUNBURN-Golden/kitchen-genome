@@ -1,0 +1,430 @@
+{
+ "_note": "FRESH HELD-OUT v9: 26 registry-target-mentioning sentences (one per document) sampled (seed 20261202) from documents fetched 2026-11-30T01Z or later (1113 docs with a registry mention; v1-v8/real/synthetic fetch_ids excluded, and any sentence sharing a 25-char window with an earlier gold sentence excluded), stratified: 8 sentences with a possessive-affiliation shape ('R의 X 셰프' / 'R의 A·B 셰프', R a registry restaurant; 42 docs had one) + 18 random others. Rules/1.12 was designed only from held-out v8 ERROR CATEGORIES and invented sentences (tests/test_extract_rules_112.py), never from v8/v9 sentences. Labelled by the Kitchen Genome self-improvement check at 2026-12-02 ~09:40 KST BEFORE running any extractor version on them. Conventions as v4-v8: 'R의 X 셰프' / side-by-side 'R' X 셰프 -> employment_claim; chefs taking part in a brand dinner/event/class or product tie-up -> collab per chef (chef-only); a brand tie-up naming a restaurant as the partner -> collab (restaurant-only); 'X 출신' / '...였던' -> career; '수제자' -> mentorship_claim; TV appearances, brand ambassadors, guide selections, photo captions, homonyms -> []. Score with --registry.",
+ "targets": [],
+ "sentences": [
+  {
+   "text": "한식을 대표해 이 자리에 참가한 서울신라호텔 ‘라연’의 차도영 셰프는 한국의 전통 미식을 느낄 수 있는 카나페 6종을 선보였다.",
+   "host": "enewstoday.co.kr",
+   "published_at": "2024-11-26",
+   "tier": "press",
+   "fetch_id": "fch_75121a5fb532",
+   "fetched_day_utc": "2026-12-01",
+   "stratum": "possessive_affiliation",
+   "expect": [
+    {
+     "label": "employment_claim",
+     "chef": "차도영",
+     "restaurant": "라연",
+     "org": null,
+     "epistemic": "claim"
+    },
+    {
+     "label": "collab",
+     "chef": "차도영",
+     "restaurant": null,
+     "org": null,
+     "epistemic": "claim"
+    }
+   ]
+  },
+  {
+   "text": "흑백요리사 '안성재'·'트리플스타' 요리 4만원에 맛본다 — [이데일리 양희동 기자] 넷플릭스 ‘흑백요리사’ 심사위원인 미쉐린 3스타 레스토랑 ‘모수’의 안성재 셰프 감독하에 트리플스타(강승원), 원투쓰리(배경준) 등이 직접 만든 파인다이닝 ...",
+   "host": "bing.com",
+   "published_at": null,
+   "tier": "press",
+   "fetch_id": "fch_b126a0f8bcee",
+   "fetched_day_utc": "2026-12-01",
+   "stratum": "possessive_affiliation",
+   "expect": [
+    {
+     "label": "employment_claim",
+     "chef": "안성재",
+     "restaurant": "모수",
+     "org": null,
+     "epistemic": "claim"
+    }
+   ]
+  },
+  {
+   "text": "■ 급식 메뉴 차별화 성과 이어…차세대 한식 셰프와 협업 확대 2026년 상반기에는 퀴진케이 알럼나이(Alumni) 1기 출신이자 ‘미쉐린 가이드 서울 2026’에 선정된 한식 다이닝 레스토랑 ‘주052’의 신용준 오너 셰프와 첫 협업을 진행했다.",
+   "host": "cjnews.cj.net",
+   "published_at": "2026-12-01",
+   "tier": "press",
+   "fetch_id": "fch_45eab354caef",
+   "fetched_day_utc": "2026-12-01",
+   "stratum": "possessive_affiliation",
+   "expect": [
+    {
+     "label": "employment_claim",
+     "chef": "신용준",
+     "restaurant": "주052",
+     "org": null,
+     "epistemic": "claim"
+    },
+    {
+     "label": "collab",
+     "chef": "신용준",
+     "restaurant": null,
+     "org": null,
+     "epistemic": "claim"
+    },
+    {
+     "label": "career",
+     "chef": "신용준",
+     "restaurant": null,
+     "org": "퀴진케이",
+     "epistemic": "claim"
+    }
+   ]
+  },
+  {
+   "text": "한국에서는 모수 서울의 안성재 셰프와 홍콩 앰버의 리차드 에케부스(Richard Ekkebus) 셰프가 대표 프로그램을 맡았다.",
+   "host": "finomy.com",
+   "published_at": "2026-11-30",
+   "tier": "press",
+   "fetch_id": "fch_e375e6b3077a",
+   "fetched_day_utc": "2026-12-01",
+   "stratum": "possessive_affiliation",
+   "expect": [
+    {
+     "label": "employment_claim",
+     "chef": "안성재",
+     "restaurant": "모수 서울",
+     "org": null,
+     "epistemic": "claim"
+    },
+    {
+     "label": "employment_claim",
+     "chef": "리차드 에케부스",
+     "restaurant": "앰버",
+     "org": null,
+     "epistemic": "claim"
+    },
+    {
+     "label": "collab",
+     "chef": "안성재",
+     "restaurant": null,
+     "org": null,
+     "epistemic": "claim"
+    },
+    {
+     "label": "collab",
+     "chef": "리차드 에케부스",
+     "restaurant": null,
+     "org": null,
+     "epistemic": "claim"
+    }
+   ]
+  },
+  {
+   "text": "파라다이스그룹이 국내 유일 미쉐린 3스타 레스토랑 ‘밍글스’의 강민구 셰프와 손잡았다.",
+   "host": "mk.co.kr",
+   "published_at": "2025-05-12",
+   "tier": "press",
+   "fetch_id": "fch_52e330389663",
+   "fetched_day_utc": "2026-12-01",
+   "stratum": "possessive_affiliation",
+   "expect": [
+    {
+     "label": "employment_claim",
+     "chef": "강민구",
+     "restaurant": "밍글스",
+     "org": null,
+     "epistemic": "claim"
+    },
+    {
+     "label": "collab",
+     "chef": "강민구",
+     "restaurant": null,
+     "org": null,
+     "epistemic": "claim"
+    }
+   ]
+  },
+  {
+   "text": "특히, 일부 클래스에는 ‘미쉐린 가이드 서울 & 부산 2026’ 1스타 레스토랑 ‘제로 컴플렉스’의 이충후 셰프와 ‘솔밤’의 엄태준 셰프가 재능기부로 참여해 각각 카레와 배추만둣국 만들기를 이끌었다.",
+   "host": "gocarnet.co.kr",
+   "published_at": "2026-11-30",
+   "tier": "press",
+   "fetch_id": "fch_d3f46e960383",
+   "fetched_day_utc": "2026-12-01",
+   "stratum": "possessive_affiliation",
+   "expect": [
+    {
+     "label": "employment_claim",
+     "chef": "이충후",
+     "restaurant": "제로 컴플렉스",
+     "org": null,
+     "epistemic": "claim"
+    },
+    {
+     "label": "employment_claim",
+     "chef": "엄태준",
+     "restaurant": "솔밤",
+     "org": null,
+     "epistemic": "claim"
+    },
+    {
+     "label": "collab",
+     "chef": "이충후",
+     "restaurant": null,
+     "org": null,
+     "epistemic": "claim"
+    },
+    {
+     "label": "collab",
+     "chef": "엄태준",
+     "restaurant": null,
+     "org": null,
+     "epistemic": "claim"
+    }
+   ]
+  },
+  {
+   "text": "SSG닷컴은 미쉐린 가이드 1스타 레스토랑 윤서울의 김도윤 셰프와 협업한 나물 반찬 간편식 2종을 판매한다고 11일 밝혔다.",
+   "host": "search.zdnet.co.kr",
+   "published_at": null,
+   "tier": "press",
+   "fetch_id": "fch_5e0dd49f571a",
+   "fetched_day_utc": "2026-12-01",
+   "stratum": "possessive_affiliation",
+   "expect": [
+    {
+     "label": "employment_claim",
+     "chef": "김도윤",
+     "restaurant": "윤서울",
+     "org": null,
+     "epistemic": "claim"
+    },
+    {
+     "label": "collab",
+     "chef": "김도윤",
+     "restaurant": null,
+     "org": null,
+     "epistemic": "claim"
+    }
+   ]
+  },
+  {
+   "text": "'초밥 장인' 조선호텔 스시조 前 총괄셰프, ‘스시 무라카미’ 오픈 — [이뉴스투데이 윤중현 기자] 서울 웨스틴 조선호텔의 일식 레스토랑 스시조의 총괄셰프였던 무라카미 타다시(村上忠)가 본인의 이름을 내건 하이엔드 스시야(초밥전문점)‘스시 무라카미(SUSHI ...",
+   "host": "bing.com",
+   "published_at": null,
+   "tier": "press",
+   "fetch_id": "fch_486dd49e7f4a",
+   "fetched_day_utc": "2026-12-01",
+   "stratum": "possessive_affiliation",
+   "expect": [
+    {
+     "label": "career",
+     "chef": "무라카미 타다시",
+     "restaurant": null,
+     "org": "스시조",
+     "epistemic": "claim"
+    },
+    {
+     "label": "opening",
+     "chef": "무라카미 타다시",
+     "restaurant": "스시 무라카미",
+     "org": null,
+     "epistemic": "claim"
+    }
+   ]
+  },
+  {
+   "text": "김민석의 조용한 취임 100일…지지율은 뒷걸음, 당내 갈등은 여전 이미지기사 국회·정당 설인호 기자 11.24",
+   "host": "straightnews.co.kr",
+   "published_at": null,
+   "tier": "press",
+   "fetch_id": "fch_fc82b8bf42b4",
+   "fetched_day_utc": "2026-12-01",
+   "stratum": "random",
+   "expect": []
+  },
+  {
+   "text": "특히 백종원, 안성재라는 심사위원 캐릭터와 손종원, 김도윤 등 스타 셰프들의 서사가 맞물려 강력한 시너지를 냈다\"며 \"경제적으로는 콘텐츠 IP의 즉각적인 수익화(협업) 모델이 정착됐다.",
+   "host": "search.zdnet.co.kr",
+   "published_at": null,
+   "tier": "press",
+   "fetch_id": "fch_085e00111fb4",
+   "fetched_day_utc": "2026-12-01",
+   "stratum": "random",
+   "expect": []
+  },
+  {
+   "text": "손종원 셰프는 앞으로 메르세데스-벤츠 코리아의 디지털 콘텐츠 제작 및 주요 행사 등 다양한 브랜드 활동에 참여하며 고객들과 만날 예정이다.",
+   "host": "zdnet.co.kr",
+   "published_at": "2026-03-13",
+   "tier": "press",
+   "fetch_id": "fch_f1d64f663b59",
+   "fetched_day_utc": "2026-12-01",
+   "stratum": "random",
+   "expect": []
+  },
+  {
+   "text": "이충후 셰프는 카레를, 엄태준 셰프는 배추만둣국을 어린이들과 함께 만들었다.",
+   "host": "enewstoday.co.kr",
+   "published_at": "2026-11-30",
+   "tier": "press",
+   "fetch_id": "fch_5e8f985a598d",
+   "fetched_day_utc": "2026-12-01",
+   "stratum": "random",
+   "expect": [
+    {
+     "label": "collab",
+     "chef": "이충후",
+     "restaurant": null,
+     "org": null,
+     "epistemic": "claim"
+    },
+    {
+     "label": "collab",
+     "chef": "엄태준",
+     "restaurant": null,
+     "org": null,
+     "epistemic": "claim"
+    }
+   ]
+  },
+  {
+   "text": "포즈 취하는 흑백요리사2 술 빚는 윤주모 셰프",
+   "host": "newsis.com",
+   "published_at": "2025-12-17",
+   "tier": "press",
+   "fetch_id": "fch_0c89606302c7",
+   "fetched_day_utc": "2026-12-01",
+   "stratum": "random",
+   "expect": []
+  },
+  {
+   "text": "이 날 발표자로 나선 콘티넨탈 차량동적제어 총괄 윤성환 이사는 “전동화 자동차가 늘어나면서 운동에너지를 전기에너지로 바꾸는 회생제동이라는 개념이 생겼다”며 “하나의 컴퓨터와 같은 형태가 되면서 많은 부분이 전자식 제어 시스템으로 바뀌어 가고 있는데 유일하게 유압 시스템을 사용하고 있는 것이 브레이크”라고 설명했다.",
+   "host": "carmgz.kr",
+   "published_at": "2022-11-26",
+   "tier": "press",
+   "fetch_id": "fch_d6bda2d5cf0a",
+   "fetched_day_utc": "2026-12-01",
+   "stratum": "random",
+   "expect": []
+  },
+  {
+   "text": "발표에 따르면 더불어민주당 이재명 후보가 55.1%를 득표해 당선될 것으로 예측되며 국민의힘 김문수는 36.7% 득표에 그치고 개혁신당 이준석 후보 또한 6.8%에 그칠 것으로 전망했다.",
+   "host": "goodmorningcc.com",
+   "published_at": "2025-06-03",
+   "tier": "press",
+   "fetch_id": "fch_69c22a9f3cc0",
+   "fetched_day_utc": "2026-12-01",
+   "stratum": "random",
+   "expect": []
+  },
+  {
+   "text": "미쉐린 1스타에서 미쉐린 2스타로 새롭게 진입한 레스토랑 2곳과 새로운 미쉐린 1스타 레스토랑 3곳을 포함해 총 33곳의 미쉐린 스타 레스토랑이 선정됐으며, 전체적으로는 22곳의 새로운 레스토랑이 미쉐린 가이드 서울 2024에 추가됐다.",
+   "host": "carmgz.kr",
+   "published_at": "2024-02-22",
+   "tier": "press",
+   "fetch_id": "fch_2b3dcbedf88b",
+   "fetched_day_utc": "2026-12-01",
+   "stratum": "random",
+   "expect": []
+  },
+  {
+   "text": "이전 기사 부산 고부가 서비스업 연 1.4% 성장…전국보다 1.6%p 낮아 다음 기사 트리플스타 강승원 재혼…백종원·안성재 축하",
+   "host": "news.jkn.co.kr",
+   "published_at": "2026-11-24",
+   "tier": "press",
+   "fetch_id": "fch_1d571f62ce15",
+   "fetched_day_utc": "2026-12-01",
+   "stratum": "random",
+   "expect": []
+  },
+  {
+   "text": "조선호텔 이타닉 가든·라망 시크레, ‘미셰린 1스타’ 획득 [이뉴스투데이 이채연 기자] 조선호텔앤리조트는 ‘조선 팰리스 서울 강남 럭셔리컬렉션 호텔’(이하 조선 팰리스)의 한식당 ‘이타닉 가든’과 ‘레스케이프’의 컨템포러리 레스토랑 ‘라망 시크레’가 27일 개최된 ‘미쉐린가이드 서울&부산 2025’에서 1스타 레스토랑에 선정됐다고 이날 밝혔다.이타닉 가든은 지난 2022년 리뉴얼 오픈한 이후 2023년 미쉐린가이드 서울에서 첫 1스타 레스토랑으로 선정된 이후 3년 연속으로 1스타 레스토랑으로 뽑혔다.",
+   "host": "enewstoday.co.kr",
+   "published_at": null,
+   "tier": "press",
+   "fetch_id": "fch_23c84bd15486",
+   "fetched_day_utc": "2026-12-01",
+   "stratum": "random",
+   "expect": []
+  },
+  {
+   "text": "'유일무이 로맨스' 박수영, 김현진 스토커로 찍혔다?…톱스타·취준생의 '꼬인 인연'",
+   "host": "xportsnews.com",
+   "published_at": "2026-11-09",
+   "tier": "press",
+   "fetch_id": "fch_e54f493bbec4",
+   "fetched_day_utc": "2026-12-01",
+   "stratum": "random",
+   "expect": []
+  },
+  {
+   "text": "And if you missed out on the Klonoa hype as a kid but enjoy early 2000s platformers and want to see what all the fuss is about, there’s no better time to dive into the dream than now.",
+   "host": "opencritic.com",
+   "published_at": "2022-07-08",
+   "tier": "press",
+   "fetch_id": "fch_48e9d051f59a",
+   "fetched_day_utc": "2026-12-01",
+   "stratum": "random",
+   "expect": []
+  },
+  {
+   "text": "'유일무이 로맨스' 신현수, 박수영에게 선물한 휴대전화에 위치 추적 기능 설치?",
+   "host": "rnx.kr",
+   "published_at": "2026-11-21",
+   "tier": "press",
+   "fetch_id": "fch_c1ae7e70fb04",
+   "fetched_day_utc": "2026-12-01",
+   "stratum": "random",
+   "expect": []
+  },
+  {
+   "text": "‘저스트 메이크업2’ 참가자 왕과 사는 여자가 ‘흑백요리사2’ 술 빚는 윤주모의 동생으로 밝혀졌다.",
+   "host": "mk.co.kr",
+   "published_at": "2026-12-01",
+   "tier": "press",
+   "fetch_id": "fch_aedf4f3816ca",
+   "fetched_day_utc": "2026-12-01",
+   "stratum": "random",
+   "expect": []
+  },
+  {
+   "text": "2일 오전 국회에서 열린 국민의힘 최고위원회의에서 혁신위원회가 제안한 대로 이준석, 홍준표 두 사람의 징계 취소 안건을 결의했다.1 두 사람 모두 당원 자격을 회복했다.",
+   "host": "goodmorningcc.com",
+   "published_at": "2023-11-02",
+   "tier": "press",
+   "fetch_id": "fch_9fc15f8c2f6b",
+   "fetched_day_utc": "2026-12-01",
+   "stratum": "random",
+   "expect": []
+  },
+  {
+   "text": "엔믹스는 지난 10월 19일 미니 6집 ‘Strange Muse’를 발표했다.",
+   "host": "news.jkn.co.kr",
+   "published_at": "2026-11-29",
+   "tier": "press",
+   "fetch_id": "fch_86499c404fdb",
+   "fetched_day_utc": "2026-11-30",
+   "stratum": "random",
+   "expect": []
+  },
+  {
+   "text": "그런데 박수영 의원은 이들을 두고 “이 유권자들의 문제는 자기가 투표할 후보를 잘 모른 채 투표할 가능성이 높다는 점이다.",
+   "host": "goodmorningcc.com",
+   "published_at": "2024-05-03",
+   "tier": "press",
+   "fetch_id": "fch_870418e2be2a",
+   "fetched_day_utc": "2026-12-01",
+   "stratum": "random",
+   "expect": []
+  },
+  {
+   "text": "이준석 개혁신당 대표가 지방선거 패배 이후 추진한 당 쇄신이 충분한 호응을 얻지 못한 데 책임을 지고 대표직에서 사퇴했습니다.",
+   "host": "shinailbo.co.kr",
+   "published_at": "2026-08-26",
+   "tier": "press",
+   "fetch_id": "fch_1ea28fbc95ab",
+   "fetched_day_utc": "2026-12-01",
+   "stratum": "random",
+   "expect": []
+  }
+ ],
+ "resolve": []
+}

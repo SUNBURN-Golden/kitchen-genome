@@ -176,7 +176,7 @@ PYTHONPATH=daemon python3 -m kg_collect --db data_store/kg_service.db gold data_
 
 ## 일일 추출기 지표 (2026-11-29)
 
-일일 `COLLECT_METRICS`의 **기본** 추출기 점수(`accuracy.korean_rules`, role=`test`)는 2026-11-30부터 held-out v8이다(아래 Phase 9). 2026-11-29~30에는 held-out v7이었다. `tests/fixtures/gold_heldout_v7.json`, 26문장, 2026-11-28T00Z 이후 수집 문서에서 뽑아 추출기를 돌리기 전에 라벨을 달았다. 서비스 DB 레지스트리 채점 기준 현재 **P 0.615 / R 0.400 / F1 0.485**.
+일일 `COLLECT_METRICS`의 **기본** 추출기 점수(`accuracy.korean_rules`, role=`test`)는 2026-12-02부터 held-out v9이다(아래 Phase 10). 2026-11-30~12-01에는 held-out v8이었다(Phase 9). 2026-11-29~30에는 held-out v7이었다. `tests/fixtures/gold_heldout_v7.json`, 26문장, 2026-11-28T00Z 이후 수집 문서에서 뽑아 추출기를 돌리기 전에 라벨을 달았다. 서비스 DB 레지스트리 채점 기준 현재 **P 0.615 / R 0.400 / F1 0.485**.
 
 규칙을 만들 때 쓴 합성 골드 28문장(`tests/fixtures/gold_synthetic.json`, P 1.0 / R 0.9 / F1 0.947)은 `accuracy.korean_rules_dev`(role=`dev`)로만 병기한다. 이 점수는 일일 지표의 대표값이 아니다. 위의 Phase 2 스코어보드 표에 적힌 합성 골드 점수는 그때의 실측 기록이며, 같은 파일을 쓴 dev 점수다.
 
@@ -204,4 +204,26 @@ v8에서는 변화가 없다. v8의 공유 직함 목록은 collab 단서가 아
 
 ```sh
 PYTHONPATH=daemon python3 -m kg_collect --db data_store/kg_service.db gold tests/fixtures/gold_heldout_v8.json --registry
+```
+
+## Phase 10 (2026-12-02): rules/1.12 — 'R의 X 셰프' is the chef's affiliation in any sentence
+
+v8 오류 **범주**(문장 자체가 아니라 범주만)에서 반복된 것: 등록 식당 R 뒤 `R의 X 셰프` / `R의 A·B 셰프` 소속 표현이 있어도 같은 문장에 행사·협업·오픈 단서가 있으면 employment_claim이 전혀 나오지 않았고(side-by-side 규칙이 그런 문장을 건너뜀), 한 문장의 두 번째 이후 `R2의 Y 셰프` 쌍과 이름 목록의 나머지 이름도 빠졌다. 또 짧은 식당명 뒤 `의 A·B 셰프`는 일반 단어 용법(`본연의 맛`)으로 오판돼 식당 언급 자체가 지워졌다.
+
+rules/1.12: 등록 식당 R(닫는 따옴표 허용) + `의 ` + 셰프 이름(또는 공유 직함 목록, rules/1.11 검증 재사용) + 직함이면 이름마다 employment_claim(R)을 만든다. 행사·협업 문장에서도 만들지만 행사 자체는 고용이 되지 않는다(소속 표현만). `전/前 R의`, 직함 뒤 `출신/였/이었/에서/시절`, `셰프 컬렉션/클래스/들`은 제외. `is_common_word_use`는 `R의 A·B 셰프`를 `R의 A 셰프`처럼 식당으로 본다. 합성 문장(`tests/test_extract_rules_112.py`)만으로 만들었다.
+
+새 held-out v9를 일일 기본 지표(role=`test`)로 등록했다. `tests/fixtures/gold_heldout_v9.json`, 2026-11-30T01Z 이후 수집 문서(레지스트리 언급 1,113개, 이전 골드 fetch_id와 25자 창이 겹치는 문장 제외)에서 문서당 한 문장, 26문장(소속 표현 형태 8 + 무작위 18, seed 20261202), 정답 22항목. 추출기를 돌리기 전에 라벨을 달았다. v8은 이번 규칙을 고르기 전에 오류 범주를 읽었으므로 은퇴시키고 참고값으로만 적는다.
+
+| 평가셋 (--registry) | rules/1.11 (before) | rules/1.12 (after) |
+|---|---|---|
+| **held-out v9** (새 기본, 정답 22) | P 0.500 / R 0.227 / F1 0.312 | **P 0.583 / R 0.318 / F1 0.412** |
+| held-out v8 (참고, 범주 열람) | P 0.667 / R 0.222 / F1 0.333 | P 0.778 / R 0.389 / F1 0.519 |
+| held-out v7 / v6 / v5 / v4 (F1) | 0.611 / 0.774 / 0.917 / 0.800 | 변화 없음 |
+| gold_real (F1) | 0.676 | 0.667 (FP 1: `‘밍글스’의 강민구 셰프를 초청해 갈라 디너` — gold_real은 v4 이전 라벨로 초청 행사의 소속 표현을 고용으로 보지 않음; v4~v9 규약과 다름) |
+| synthetic (dev, 자체 타깃) | P 1.0 / R 0.9 / F1 0.947 | 변화 없음 |
+
+v8 quote_fidelity 0.833→0.667은 200자 초과 문장의 인용 창(`_quote`)이 전체 span과 달라 생기는 지표 특성이며, 새 기록이 그런 긴 문장에서 늘었기 때문이다.
+
+```sh
+PYTHONPATH=daemon python3 -m kg_collect --db data_store/kg_service.db gold tests/fixtures/gold_heldout_v9.json --registry
 ```
