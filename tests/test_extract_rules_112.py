@@ -8,7 +8,6 @@ import sys
 import pytest
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'daemon'))
-from kg_collect import EXTRACTOR_VERSION  # noqa: E402
 from kg_collect.extract import extract_text  # noqa: E402
 from kg_collect.gold import build_gold_db  # noqa: E402
 from kg_collect.targets import Gazetteer  # noqa: E402
@@ -20,10 +19,6 @@ GOLD = {'targets': [{'kind': 'restaurant', 'name_ko': '노을'}, {'kind': 'resta
 def emp(text):
     recs = extract_text(text, gaz=Gazetteer(build_gold_db(GOLD)), host='news.example')
     return {(r['chef_text'], r['restaurant_text']) for r in recs if r['label'] == 'employment_claim'}
-
-
-def test_version():
-    assert EXTRACTOR_VERSION == 'rules/1.12'
 
 
 @pytest.mark.parametrize('text,pairs', [

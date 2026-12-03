@@ -17,7 +17,10 @@ ROLE_RE = r'(총괄\s?셰프|총괄\s?쉐프|수\s?셰프|수석\s?셰프|헤드
 ORG_SUFFIX = r'(?:레스토랑|식당|다이닝|키친|비스트로|호텔|스시|오마카세|그룹|바|카페|베이커리)'
 CHEF_PAT = re.compile(r'(?<![가-힣])([가-힣]{2,5})\s?(?:오너\s?|총괄\s?|수\s?|헤드\s?|수석\s?)?(?:셰프|쉐프)')
 CHEF_STOP = {'총괄', '헤드', '오너', '수석', '스타', '미쉐린', '미슐랭', '유명', '이탈리안', '프렌치', '한식', '일식', '중식', '양식', '파인', '신임', '신입', '라면', '요리', '레스토랑', '제과', '스시', '보조', '여성', '남성', '젊은', '현직', '전직', '그의', '그녀', '이들', '두', '세', '한', '이', '그', '저', '서울', '부산', '제주', '한국인', '외국인', '마스터'}
-SENT_SPLIT = re.compile(r'(?<=[.!?。])\s+|\n+')
+# rules/1.13 — also split where a Korean sentence ending '다.' is glued to the next sentence with no space ('밝혔다.김 셰프는'):
+# page text often loses the space between <p>/<br> blocks, and the glued sentence then inherits the previous one's cues
+# (a collab/model/event sentence swallowing 'X 셰프는 R을 운영하고 있다'). Decimals, URLs and '다.”' are untouched.
+SENT_SPLIT = re.compile(r'(?<=[.!?。])\s+|\n+|(?<=[가-힣]다\.)(?=[가-힣‘“\'"\[(0-9])')
 
 PATTERNS = {
     'collab': re.compile(r'게스트\s?(?:셰프|쉐프|다이닝|디너)|콜라보|협업|초청|내한|원\s?나이트|투\s?나이트|스페셜\s?디너|합작|함께\s?선보|공동\s?개발|손잡고|손을\s?잡고|(?:갈라|와인|페어링|마리아주|스페셜|특별)\s?(?:디너|만찬|런치)|(?:디너|만찬|행사|이벤트)\s?(?:를\s?|을\s?)?(?:개최|진행|연다|열어|선보)'),
