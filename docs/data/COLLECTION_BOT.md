@@ -176,7 +176,7 @@ PYTHONPATH=daemon python3 -m kg_collect --db data_store/kg_service.db gold data_
 
 ## 일일 추출기 지표 (2026-11-29)
 
-일일 `COLLECT_METRICS`의 **기본** 추출기 점수(`accuracy.korean_rules`, role=`test`)는 2026-12-02부터 held-out v9이다(아래 Phase 10). 2026-11-30~12-01에는 held-out v8이었다(Phase 9). 2026-11-29~30에는 held-out v7이었다. `tests/fixtures/gold_heldout_v7.json`, 26문장, 2026-11-28T00Z 이후 수집 문서에서 뽑아 추출기를 돌리기 전에 라벨을 달았다. 서비스 DB 레지스트리 채점 기준 현재 **P 0.615 / R 0.400 / F1 0.485**.
+일일 `COLLECT_METRICS`의 **기본** 추출기 점수(`accuracy.korean_rules`, role=`test`)는 2026-12-03부터 held-out v10이다(아래 Phase 11). 2026-12-02에는 held-out v9였다(Phase 10). 2026-11-30~12-01에는 held-out v8이었다(Phase 9). 2026-11-29~30에는 held-out v7이었다. `tests/fixtures/gold_heldout_v7.json`, 26문장, 2026-11-28T00Z 이후 수집 문서에서 뽑아 추출기를 돌리기 전에 라벨을 달았다. 서비스 DB 레지스트리 채점 기준 현재 **P 0.615 / R 0.400 / F1 0.485**.
 
 규칙을 만들 때 쓴 합성 골드 28문장(`tests/fixtures/gold_synthetic.json`, P 1.0 / R 0.9 / F1 0.947)은 `accuracy.korean_rules_dev`(role=`dev`)로만 병기한다. 이 점수는 일일 지표의 대표값이 아니다. 위의 Phase 2 스코어보드 표에 적힌 합성 골드 점수는 그때의 실측 기록이며, 같은 파일을 쓴 dev 점수다.
 
@@ -226,4 +226,27 @@ v8 quote_fidelity 0.833→0.667은 200자 초과 문장의 인용 창(`_quote`)�
 
 ```sh
 PYTHONPATH=daemon python3 -m kg_collect --db data_store/kg_service.db gold tests/fixtures/gold_heldout_v9.json --registry
+```
+
+## Phase 11 (2026-12-03): rules/1.13 — glued '다.' is a sentence boundary
+
+2026-12-02 대량 크롤의 셰프 언급 문서 315개(중복 제거)를 읽기 전에 `sha1(fetch_id)` 홀짝으로 나눴다. 설계용 절반(152개)에서만 미스를 읽었다. 반복 패턴: 본문 텍스트에서 `<p>`/`<br>` 사이 공백이 사라져 `밝혔다.김 셰프는`처럼 `다.` 뒤에 다음 문장이 붙는다(설계 문서 40개, 6개 호스트). 붙은 문장은 앞 문장의 협업·모델·행사 단서를 물려받는다. 그래서 `X 셰프는 R을 운영하고 있다`가 employment_claim 대신 collab(X, R)이 되고, 다른 문장의 단서로 relocation/opening 오탐이 생겼다.
+
+rules/1.13: `SENT_SPLIT`가 한글+`다.` 바로 뒤에 한글·여는 따옴표·`[`·`(`·숫자가 오면 공백이 없어도 문장을 나눈다. 소수점, URL, `다.”`, 말줄임표는 그대로 둔다. 테스트는 지어낸 문장만 쓴다(`tests/test_extract_rules_113.py`).
+
+새 held-out v10을 일일 기본 지표(role=`test`)로 등록했다. `tests/fixtures/gold_heldout_v10.json`은 2026-12-02T00Z 이후 수집 문서 중 설계에 쓰지 않은 절반에서 문서당 한 단위씩 26개를 뽑았다(seed 20261203). 구성은 붙은 `다.` 경계를 포함한 단위 10개와 무작위 16개이고 정답은 16항목이다. 이전 골드 fetch_id와 25자 창이 겹치는 문장, 설계 절반 문서와 25자 창이 겹치는 문장(타 매체 전재본)은 뺐다. 단위는 1.13 이전 분할 기준이다. 라벨은 추출기를 돌리기 전에 달았다. v9는 이번 설계에서 열람하지 않았다.
+
+| 평가셋 (--registry) | rules/1.12 (before) | rules/1.13 (after) |
+|---|---|---|
+| **held-out v10** (새 기본, 정답 16) | P 0.000 / R 0.000 / F1 0.000 | **P 0.083 / R 0.062 / F1 0.071** |
+| held-out v9 (정답 22) | P 0.583 / R 0.318 / F1 0.412 | 변화 없음 |
+| held-out v8 (참고) | P 0.778 / R 0.389 / F1 0.519 | P 0.850 / R 0.472 / F1 0.607 |
+| held-out v7 (F1) | 0.611 | 변화 없음 |
+| gold_real (F1) | 0.667 | 변화 없음 |
+| synthetic (dev, 자체 타깃) | P 1.0 / R 0.9 / F1 0.947 | 변화 없음 |
+
+v10 점수가 낮은 원인(측정 후 오류 범주만 열람했고 규칙에는 반영하지 않음): 등록되지 않은 성씨(`후`)가 들어간 이름의 단축형, 대학 특강·제품 협업 참여 셰프의 chef-only collab 누락, 한 문장의 여러 `R의 X 셰프` 쌍 누락, 별칭과 상호의 표기 차이(`마마리`/`마마리마켓`).
+
+```sh
+PYTHONPATH=daemon python3 -m kg_collect --db data_store/kg_service.db gold tests/fixtures/gold_heldout_v10.json --registry
 ```

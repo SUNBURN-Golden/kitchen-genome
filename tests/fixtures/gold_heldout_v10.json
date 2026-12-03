@@ -1,0 +1,385 @@
+{
+ "_note": "FRESH HELD-OUT v10: 26 registry-target-mentioning sentences (one per document, 셰프/조리장/주방장 present) sampled (seed 20261203) from documents fetched 2026-12-02T00Z or later. The 315 deduplicated chef-mentioning documents of that crawl were split by sha1(fetch_id) parity BEFORE any reading: the 'design' half (152 docs) was the only material read while choosing rules/1.13; v10 comes only from the other half, excluding v1-v9/real/synthetic fetch_ids, any sentence sharing a 25-char window with an earlier gold sentence, and any sentence sharing a 25-char window with a design-half document (syndicated copies). Units are the pre-1.13 sentence units (split only at whitespace after . ! ? or newline), stratified: 10 units containing a glued '다.' sentence boundary (16 docs had one) + 16 random others. Labelled by the Kitchen Genome self-improvement check at 2026-12-03 ~09:40 KST BEFORE running any extractor version on them. Conventions as v4-v9: 'R의 X 셰프' / side-by-side 'R' X 셰프 -> employment_claim; chefs taking part in a brand dinner/event/class or product tie-up -> collab per chef (chef-only); a brand tie-up naming a restaurant as the partner -> collab (restaurant-only); 'X 출신' / '...였던' / 'R에서 N년간 근무한' -> career; '수제자' -> mentorship_claim; TV appearances, brand ambassadors, guide selections, photo captions, homonyms -> []. Score with --registry.",
+ "targets": [],
+ "sentences": [
+  {
+   "text": "백수저 셰프들의 열정 넘치는 모습도 더해지며 치열한 요리 전쟁을 예고했다.이번 시즌에는 미쉐린 2스타 셰프 이준을 비롯해, 한식과",
+   "host": "shinailbo.co.kr",
+   "published_at": null,
+   "tier": "press",
+   "fetch_id": "fch_d3692b2e5057",
+   "fetched_day_utc": "2026-12-02",
+   "stratum": "glued_sentence",
+   "expect": []
+  },
+  {
+   "text": "[대전=데일리한국 이영호 기자] 배재대학는 외식조리학과가 미슐랭 스타셰프들을 잇달아 초청해 학생들에게 최신 조리기술과 다이닝 트렌드를 전수하고 지역사회 음식 나눔까지 실천했다.30일 배재대에 따르면 배재대는 대학혁신지원사업의 일환으로 ‘맛으로 전하는 마음’을 주제로 미슐랭 3스타 레스토랑 밍글스의 김영대 헤드 셰프와 파브리키친의 파브리 셰프, 미슐랭 1스타 온지음 레스토랑의 심수정 헤드 셰프를 초청해 조리 특강을 진행했다.김영대 셰프는 갈치튀김과 포항초 쌈밥을 통해 한식 식재료의 창의적 활용과 고급 한식 메뉴 구성 기법을 소개했다.",
+   "host": "daily.hankooki.com",
+   "published_at": "2026-11-30",
+   "tier": "press",
+   "fetch_id": "fch_937f109baf03",
+   "fetched_day_utc": "2026-12-02",
+   "stratum": "glued_sentence",
+   "expect": [
+    {
+     "label": "employment_claim",
+     "chef": "김영대",
+     "restaurant": "밍글스",
+     "org": null,
+     "epistemic": "claim"
+    },
+    {
+     "label": "employment_claim",
+     "chef": "파브리",
+     "restaurant": "파브리키친",
+     "org": null,
+     "epistemic": "claim"
+    },
+    {
+     "label": "employment_claim",
+     "chef": "심수정",
+     "restaurant": "온지음",
+     "org": null,
+     "epistemic": "claim"
+    },
+    {
+     "label": "collab",
+     "chef": "김영대",
+     "restaurant": null,
+     "org": null,
+     "epistemic": "claim"
+    },
+    {
+     "label": "collab",
+     "chef": "파브리",
+     "restaurant": null,
+     "org": null,
+     "epistemic": "claim"
+    },
+    {
+     "label": "collab",
+     "chef": "심수정",
+     "restaurant": null,
+     "org": null,
+     "epistemic": "claim"
+    }
+   ]
+  },
+  {
+   "text": "'한국의 장' 소개하는 강민구 밍글스 셰프 — [서울=뉴시스] 김혜진 기자 = 강민구 밍글스 셰프가 25일 오전 서울 성북구 삼청각에서 열린 2024 한식 컨퍼런스에서 '한국의 장'을 주제로 발표하고 있다.2024.10.25.",
+   "host": "bing.com",
+   "published_at": null,
+   "tier": "press",
+   "fetch_id": "fch_792ff960de35",
+   "fetched_day_utc": "2026-12-02",
+   "stratum": "glued_sentence",
+   "expect": []
+  },
+  {
+   "text": "윤나라 셰프는 빈지노와 스테파니 미초바를 향해 “함께 있는 것만으로도 밝은 에너지가 느껴지는 부부”라고 반가움을 드러내고, 두 사람 역시 자연스러운 입담으로 분위기를 끌어올린다.이날 빈지노는 스테파니 미초바에 대한 방송 김지연 기자 05-15 12:04",
+   "host": "nc.press",
+   "published_at": null,
+   "tier": "press",
+   "fetch_id": "fch_57ad25f3727e",
+   "fetched_day_utc": "2026-12-02",
+   "stratum": "glued_sentence",
+   "expect": []
+  },
+  {
+   "text": "서울신라호텔은 프랑스 파리 외무성 관저에서 열린 ‘라 리스트 2025’ 공식 행사에서 한식을 선보여 높은 인기를 얻었다고 26일 밝혔다.서울신라호텔의 ‘라연’ 셰프들은 지난 25일 오후 6시(한국시간 26일 오전 2시) 프랑스 파리 외무성 관저에서 열린 ‘라 리스트 2025’ 칵테일 리셉션에서 전통 한식을 토대로 한 독창적인 메뉴를 선보였다.",
+   "host": "shinailbo.co.kr",
+   "published_at": null,
+   "tier": "press",
+   "fetch_id": "fch_bb9ffa422fac",
+   "fetched_day_utc": "2026-12-02",
+   "stratum": "glued_sentence",
+   "expect": []
+  },
+  {
+   "text": "[뉴스컬처 이이슬 기자] 최현석 셰프가 휴대전화 해킹 및 사문서위조에 관한 입장을 밝혔다.18일 소속사를 통해 최현석은 \"어제 이슈된 내용으로 인하여 많은 분께 심려를 끼쳐드리게 된 점 사죄의 말씀 올리며 신중하게 입장을 밝히고자 빠르게 의견 표명을 하지 못하였다\"라며 \"불편을 받으신 분들께 진심으로 양해의 말씀 올린다\"라며 공식입장을 밝혔다.",
+   "host": "nc.press",
+   "published_at": null,
+   "tier": "press",
+   "fetch_id": "fch_d5005b1ccb89",
+   "fetched_day_utc": "2026-12-02",
+   "stratum": "glued_sentence",
+   "expect": []
+  },
+  {
+   "text": "최현석 하차 이후 송훈 셰프가 새롭게 합류하게 됐다.최현석은 최근 휴대전화 해킹 피해 및 소속사와의 갈등으로 그간 마음 고생이 심했다.",
+   "host": "nc.press",
+   "published_at": null,
+   "tier": "press",
+   "fetch_id": "fch_99ad02ae49dd",
+   "fetched_day_utc": "2026-12-02",
+   "stratum": "glued_sentence",
+   "expect": []
+  },
+  {
+   "text": "“밤을 새워서라도 완벽한 맛의 밸런스를 찾겠다는 각오로 직접 개발에 참여했습니다.”대한민국 중식 역사의 산증인 후덕죽 셰프의 목소리에는 58년차 대가다운 자부심과 열정이 가득했다.맘스터치는 3일 서울 중구 소재 R&D 센터에서 미디어 시식회를 열고 작년에 이어 올해도 이어가는 ‘셰프 컬렉션’ 주인공인 후덕죽 셰프와 협업한 신메뉴를 공개했다.후 셰프는 신라호텔의 대표 레스토랑으로 꼽히는 중식당 ‘팔선’을 이끌며 업계 최초로 대기업 임원 자리까지 올랐던 인물이다.",
+   "host": "shinailbo.co.kr",
+   "published_at": null,
+   "tier": "press",
+   "fetch_id": "fch_78a700871db6",
+   "fetched_day_utc": "2026-12-02",
+   "stratum": "glued_sentence",
+   "expect": [
+    {
+     "label": "collab",
+     "chef": "후덕죽",
+     "restaurant": null,
+     "org": null,
+     "epistemic": "claim"
+    },
+    {
+     "label": "career",
+     "chef": "후덕죽",
+     "restaurant": null,
+     "org": "팔선",
+     "epistemic": "claim"
+    }
+   ]
+  },
+  {
+   "text": "프리미엄 아이스크림 브랜드 하겐다즈가 조선 팰리스의 미슐랭 레스토랑 ‘이타닉 가든’ 손종원 셰프와 함께 ‘헤이즐넛 초콜릿 케이크’를 한정으로 선보였다.하겐다즈는 이전에도 ‘정식당’, ‘스와니예’ 등 미슐랭 스타 레스토랑 오너 셰프들과의 협업을 통해 소비자에게 차별화된 프리미엄 디저트 경험을 제공해왔다.다가올 크리스마스 시즌을 맞아 화려한 페스티브 무드에 어울리는 고품격 디저트 경험을 선사하고자, 이타닉 가든 미슐랭 셰프 손종원과의 콜라보레이션을 기",
+   "host": "shinailbo.co.kr",
+   "published_at": null,
+   "tier": "press",
+   "fetch_id": "fch_c38e9e4a89ac",
+   "fetched_day_utc": "2026-12-02",
+   "stratum": "glued_sentence",
+   "expect": [
+    {
+     "label": "employment_claim",
+     "chef": "손종원",
+     "restaurant": "이타닉 가든",
+     "org": null,
+     "epistemic": "claim"
+    },
+    {
+     "label": "collab",
+     "chef": "손종원",
+     "restaurant": null,
+     "org": null,
+     "epistemic": "claim"
+    },
+    {
+     "label": "collab",
+     "chef": null,
+     "restaurant": "정식당",
+     "org": null,
+     "epistemic": "claim"
+    },
+    {
+     "label": "collab",
+     "chef": null,
+     "restaurant": "스와니예",
+     "org": null,
+     "epistemic": "claim"
+    }
+   ]
+  },
+  {
+   "text": "tvN '폭군의 셰프'는 그 본질을 재확인하게 한 작품이며, 그 중심에는 장태유 감독이 있다.'사극', '요리', '판타지', '로맨스' 이질적일 수 있는 장르를 하나의 서사로 직조하며, 장 감독은 장르를 결합한 것이 아니라 K-컬처 고유의 감성적 서사 방식으로 이를 설득해냈다.■사극과 미식, 충돌이 아닌 융합장태유 감독은 전통 사극의 문법에 '요리'라는 방송 이준섭 기자 2025-10-04",
+   "host": "nc.press",
+   "published_at": null,
+   "tier": "press",
+   "fetch_id": "fch_d0bef9e9a293",
+   "fetched_day_utc": "2026-12-02",
+   "stratum": "glued_sentence",
+   "expect": []
+  },
+  {
+   "text": "안성재 셰프의 이름과 완성도를 믿고 모수 서울을 찾았던 고객들 사이에서는 실망감이 확산됐다.",
+   "host": "woman.chosun.com",
+   "published_at": "2026-05-29",
+   "tier": "press",
+   "fetch_id": "fch_90d0f3f9fba3",
+   "fetched_day_utc": "2026-12-02",
+   "stratum": "random",
+   "expect": []
+  },
+  {
+   "text": "특히 이번 대결 구도가 원조 셰프와 도전자 셰프인 상황에서 에드워드 리는 같은 요리 예능에 출연했던 최현석을, 중식여신 박은영은 중식대가 이연복을 겨뤄보고 싶은 상대로 희망했고, 최강록은 \"피할 수 있으면 다 피하고 싶다\"고 해 관심을 모았다.",
+   "host": "nc.press",
+   "published_at": "2024-12-16",
+   "tier": "press",
+   "fetch_id": "fch_d3b6e9b0ff6e",
+   "fetched_day_utc": "2026-12-02",
+   "stratum": "random",
+   "expect": []
+  },
+  {
+   "text": "이에 박명수는 재대결에 앞서 정호영에게 \"이번 대결에서도 지면 요리사 자격증 반납해야 하실 거예요\"라며 셰프의 자존심을 건드리고, 이에 정호영은 이번에는 꼭 김병헌을 이기겠다는 의지를 다졌다.",
+   "host": "nc.press",
+   "published_at": "2024-02-04",
+   "tier": "press",
+   "fetch_id": "fch_6788cdf8d93d",
+   "fetched_day_utc": "2026-12-02",
+   "stratum": "random",
+   "expect": []
+  },
+  {
+   "text": "[뉴스컬처 김나연 인턴기자] 셰프 최현석이 휴대전화 해킹 피해에 이어 사문서 위조 가담 의혹에 휩싸였다.",
+   "host": "nc.press",
+   "published_at": "2020-01-17",
+   "tier": "press",
+   "fetch_id": "fch_e522161b8b4c",
+   "fetched_day_utc": "2026-12-02",
+   "stratum": "random",
+   "expect": []
+  },
+  {
+   "text": "한편, 손종원이 출연하는 ‘흑백요리사 2’는 오직 맛으로 계급을 뒤집으려는 재야의 고수 흑수저 셰프들과 이를 지키려는 대한민국 최고의 스타 셰프 백수저들이 펼치는 불꽃 튀는 요리 계급 전쟁을 담은 프로그램이다.",
+   "host": "nc.press",
+   "published_at": "2025-12-24",
+   "tier": "press",
+   "fetch_id": "fch_309f8bbd3bf0",
+   "fetched_day_utc": "2026-12-02",
+   "stratum": "random",
+   "expect": []
+  },
+  {
+   "text": "그동안 셰프 최강록, 윤남노, 김훈은 물론 배우 고창석·이정은 부부, 래퍼 빈지노와 모델 스테파니 미초바 부부 등이 출연해 화제를 모았다.",
+   "host": "nc.press",
+   "published_at": "2026-05-22",
+   "tier": "press",
+   "fetch_id": "fch_f43f2dc7e115",
+   "fetched_day_utc": "2026-12-02",
+   "stratum": "random",
+   "expect": []
+  },
+  {
+   "text": "이어 최현석, 손종원의 오른팔 셰프들과 함께하는 팀전이 펼쳐진다.",
+   "host": "nc.press",
+   "published_at": "2026-07-12",
+   "tier": "press",
+   "fetch_id": "fch_ec871067c8b7",
+   "fetched_day_utc": "2026-12-02",
+   "stratum": "random",
+   "expect": []
+  },
+  {
+   "text": "[티브이데일리 황서연 기자] '흑백요리사' 출연으로 잘 알려진 윤남노 셰프가 세상을 떠난 '피터팬 아빠' 故 전경철 작가의 사연에 깊은 안타까움을 표했다.",
+   "host": "tvdaily.co.kr",
+   "published_at": "2026-09-09",
+   "tier": "press",
+   "fetch_id": "fch_e195e7a4cde2",
+   "fetched_day_utc": "2026-12-02",
+   "stratum": "random",
+   "expect": []
+  },
+  {
+   "text": "양구 오감 빌리지 팝업은 넷플릭스 오리지널 예능 ‘흑백요리사’에서 ‘반찬셰프’로 화제를 모은 송하슬람 셰프가 운영하는 성수동 ‘마마리마켓’에서 열린다.",
+   "host": "shinailbo.co.kr",
+   "published_at": "2024-10-11",
+   "tier": "press",
+   "fetch_id": "fch_3b9b7ec8f866",
+   "fetched_day_utc": "2026-12-02",
+   "stratum": "random",
+   "expect": [
+    {
+     "label": "employment_claim",
+     "chef": "송하슬람",
+     "restaurant": "마마리마켓",
+     "org": null,
+     "epistemic": "claim"
+    }
+   ]
+  },
+  {
+   "text": "세븐일레븐은 전통주와 한식을 재해석해 선보인 윤나라 셰프와 다양한 간편식을 선보인다고 20일 밝혔다.",
+   "host": "shinailbo.co.kr",
+   "published_at": "2026-01-20",
+   "tier": "press",
+   "fetch_id": "fch_d6da97a66db9",
+   "fetched_day_utc": "2026-12-02",
+   "stratum": "random",
+   "expect": [
+    {
+     "label": "collab",
+     "chef": "윤나라",
+     "restaurant": null,
+     "org": null,
+     "epistemic": "claim"
+    }
+   ]
+  },
+  {
+   "text": "후덕죽 셰프는 신라호텔 ‘팔선’에서 43년간 근무한 57년 경력의 중식 장인으로, 현재 앰배서더 서울 풀만호텔 중식당 ‘호빈’ 총괄셰프를 맡고 있다.",
+   "host": "shinailbo.co.kr",
+   "published_at": "2026-01-20",
+   "tier": "press",
+   "fetch_id": "fch_85d88bd0bf2a",
+   "fetched_day_utc": "2026-12-02",
+   "stratum": "random",
+   "expect": [
+    {
+     "label": "career",
+     "chef": "후덕죽",
+     "restaurant": null,
+     "org": "팔선",
+     "epistemic": "claim"
+    },
+    {
+     "label": "employment_claim",
+     "chef": "후덕죽",
+     "restaurant": "호빈",
+     "org": null,
+     "epistemic": "claim"
+    }
+   ]
+  },
+  {
+   "text": "5일 방송된 tvN ‘수미네 반찬’은 100회 특집으로 진행돼 김수미의 원조 제자 여경래, 최현석, 미카엘 셰프와 함께 했다.",
+   "host": "nc.press",
+   "published_at": "2020-05-06",
+   "tier": "press",
+   "fetch_id": "fch_98598bef1337",
+   "fetched_day_utc": "2026-12-02",
+   "stratum": "random",
+   "expect": []
+  },
+  {
+   "text": "'폭군의 셰프' 제작진은 \"각기 다른 맛을 가진 식재료가 한데 모여 맛있는 조화를 이뤄내듯 현대를 살던 연지영과 과거에 사는 이헌이 만나 일으키는 시너지가 색다른 맛을 선사할 것\"이라며 \"시청자들의 영혼을 위로하고 입맛을 돋우는 소울푸드같은 드라마가 될 수 있도록 노력 중이니 많은 기대 부탁드린다\"고 전했다.",
+   "host": "nc.press",
+   "published_at": "2025-07-17",
+   "tier": "press",
+   "fetch_id": "fch_9e536f8dd99d",
+   "fetched_day_utc": "2026-12-02",
+   "stratum": "random",
+   "expect": []
+  },
+  {
+   "text": "그러나 0.5성급 무인도 경력자 셰프 정호영은 여기에 굴하지 않았다.",
+   "host": "nc.press",
+   "published_at": "2024-06-25",
+   "tier": "press",
+   "fetch_id": "fch_e4d906a217b2",
+   "fetched_day_utc": "2026-12-02",
+   "stratum": "random",
+   "expect": []
+  },
+  {
+   "text": "메인 셰프에서 보조셰프가 된 정호영은 전복 까기 팁을 전수한다.",
+   "host": "nc.press",
+   "published_at": "2023-08-21",
+   "tier": "press",
+   "fetch_id": "fch_64326607f5c3",
+   "fetched_day_utc": "2026-12-02",
+   "stratum": "random",
+   "expect": []
+  },
+  {
+   "text": "모두의 가슴을 철렁하게 만든 대참사에 후배 셰프 레이먼킴과 정호영도 애써 외면할 수밖에 없었다는 후문이다.",
+   "host": "nc.press",
+   "published_at": "2023-03-20",
+   "tier": "press",
+   "fetch_id": "fch_76e53151aad1",
+   "fetched_day_utc": "2026-12-02",
+   "stratum": "random",
+   "expect": []
+  }
+ ],
+ "resolve": []
+}
