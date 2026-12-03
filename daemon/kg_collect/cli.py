@@ -1,5 +1,5 @@
 """python3 -m kg_collect <cmd>  (PYTHONPATH=daemon, from repo root)
-   init | cycle [--no-resume] | status | scoreboard | gold <file> | reextract"""
+   init | cycle [--no-resume] | extract-drain --until HH:MM | status | scoreboard | gold <file>"""
 import argparse
 import json
 import os
@@ -46,6 +46,11 @@ def main(argv=None) -> int:
     c.add_argument('--deepseek', action='store_true')
     c.add_argument('--no-resume', action='store_true')
     c.add_argument('--no-browser', action='store_true')
+    d = sub.add_parser('extract-drain', help='extract stored documents and apply eligible evidence in a KST gap')
+    d.add_argument('--until', required=True, metavar='HH:MM', help='same-day cutoff in Asia/Seoul')
+    d.add_argument('--limit', type=int, help='maximum candidate rows to visit in extraction order')
+    d.add_argument('--deepseek', action='store_true', help='enable the daily collector model adapters')
+    d.add_argument('--daily-repo', help='checkout passed to daily_pipeline.sh (defaults to KG_DAILY_REPO or /tmp/kg)')
     sub.add_parser('status')
     sub.add_parser('scoreboard')
     daily = sub.add_parser('daily-summary')
@@ -67,6 +72,17 @@ def main(argv=None) -> int:
     g.add_argument('--registry', action='store_true', help='score with the production registry in --db (not the gold file targets)')
     g.add_argument('--doc-context', action='store_true', help='extract each gold sentence inside its stored document (coreference)')
     a = ap.parse_args(argv)
+    if a.cmd == 'extract-drain':
+        from . import drain
+        try:
+            until = drain.until_time(a.until)
+        except ValueError as exc:
+            d.error(str(exc))
+        if a.limit is not None and a.limit <= 0:
+            d.error('--limit must be positive')
+        report = drain.drain(a.db, until, limit=a.limit, deepseek=a.deepseek, daily_checkout=a.daily_repo)
+        print(json.dumps(report, ensure_ascii=False))
+        return 0 if report['status'] in ('succeeded', 'skipped', 'deferred') else 1
     conn = connect(a.db)
     if a.cmd == 'init':
         print(json.dumps(cycle.init_db(conn), ensure_ascii=False))

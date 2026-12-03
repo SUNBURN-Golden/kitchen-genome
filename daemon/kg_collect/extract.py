@@ -387,6 +387,15 @@ CHEF_TITLE = rf'(?:{LEAD_ROLE}|셰프|쉐프)'
 COMPLETED_OPEN = r'(?:열었다|열었으며|열었다고 밝혔다|개업했다|(?:정식\s*)?오픈했다|개점했다|문을\s*열었다)'
 NON_PUBLICATION_CONTEXT = re.compile(r'팝업|게스트|가상|모의|드라마|영화|예능\s*(?:속|에서)|경연\s*(?:용|미션)|\b(?:pop-up|guest shift|fictional)\b', re.I)
 
+# Broad enough for cues at a sentence boundary and publication rules with unregistered entities.
+DOCUMENT_CUE = re.compile(rf'{ROLE_RE}|{ORG_SUFFIX}|{VENUE_TYPE}|{CHEF_TITLE}|{EN_CHEF}|{COMPLETED_OPEN}|'
+                          r'오픈|폐업|폐점|closed|launched|요리|컬래버', re.I)
+
+
+def has_document_cue(text):
+    return (DOCUMENT_CUE.search(text) or PAREN.search(text)
+            or any(p.search(text) for p in (*PATTERNS.values(), EN_OPEN, EN_FORMER, POPUP, AT_RISK)))
+
 def confirmed_closure(quote, venue):
     if any(p.search(quote) for p in (NEGATION, FUTURE, AT_RISK, COND_CLOSE, NON_PUBLICATION_CONTEXT)):
         return False

@@ -113,6 +113,11 @@ def signals(text, lang):
     return [vocab[lang]] if lang in vocab else list(vocab.values())
 
 
+def has_document_cue(text):
+    # Paragraphs are split at newlines, which already separate regex words.
+    return any(value[cue].search(text) for value in lexicons().values() for cue in ('culinary', *RELATIONS))
+
+
 @dataclass(frozen=True)
 class Window:
     start: int
@@ -594,13 +599,13 @@ def process(conn, doc, gaz, tier, adapter, now, *, context=False, focus=(), requ
     metadata = _source(conn, doc, text, tier)
     if not metadata:
         with conn:
-            _finish(conn, doc, lang, {'content_hash': digest(text)}, 'prefilter_miss', text)
+            record_prefilter_miss(conn, doc, text, lang)
         return True
     selected = sorted(windows(text, lang, gaz, context or bool(focus) or metadata['source_tier'] == 'official'),
                       key=lambda window: (-window.score, window.start))
     if not selected:
         with conn:
-            _finish(conn, doc, lang, metadata, 'prefilter_miss', text)
+            record_prefilter_miss(conn, doc, text, lang)
         return True
     if adapter is None or not hasattr(adapter, 'extract_lineage'):
         return not required
@@ -644,6 +649,10 @@ def process(conn, doc, gaz, tier, adapter, now, *, context=False, focus=(), requ
 
             record_career_outcomes(conn, doc.fetch_id, VERSION, now)
     return True
+
+
+def record_prefilter_miss(conn, doc, text, lang):
+    _finish(conn, doc, lang, {'content_hash': digest(text)}, 'prefilter_miss', text)
 
 
 def _finish(conn, doc, lang, metadata, disposition, text):

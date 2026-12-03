@@ -117,9 +117,11 @@ def finish(conn, aid, outcome, *, now=None, completed=False):
     conn.commit()
 
 
-def reconcile(conn):
+def reconcile(conn, *, expired=None):
     """A check completes only after all linked inspections and reviews have completed."""
     for a in conn.execute("SELECT * FROM restaurant_recheck_attempt WHERE state IN ('queued','inspecting','review')").fetchall():
+        if expired and expired():
+            break
         aid = a['attempt_id']
         jobs = conn.execute('SELECT DISTINCT j.* FROM crawl_job j JOIN restaurant_recheck_job l USING(job_id) WHERE l.attempt_id=?', (aid,)).fetchall()
         if any(j['state'] in ('failed','blocked','dropped','skipped') for j in jobs):
@@ -131,6 +133,8 @@ def reconcile(conn):
                                   WHERE l.attempt_id=? AND q.reason='ai_inference' AND q.state='open' LIMIT 1""", (aid,)).fetchone()
         if pending:
             conn.execute("UPDATE restaurant_recheck_attempt SET state='review' WHERE attempt_id=?", (aid,))
+            if expired:
+                conn.commit()
             continue
         prose = conn.execute("""SELECT DISTINCT f.* FROM fetch_record f JOIN restaurant_recheck_job l USING(job_id)
                                 WHERE l.attempt_id=? AND f.fetched_at>=? AND f.outcome='ok'

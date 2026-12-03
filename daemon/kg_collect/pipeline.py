@@ -2,6 +2,7 @@
 import json
 import re
 import statistics
+import unicodedata
 
 from kg_daemon.db import stable_id, utcnow
 
@@ -9,7 +10,7 @@ from kg_ai import pending
 from kg_daemon.claims import queue_review
 from . import EXTRACTOR_VERSION
 from .entertainment import entertainment_detail, entertainment_reason
-from .extract import extract_text, needs_model
+from .extract import extract_text, has_document_cue, needs_model
 from .fetch import Doc
 from .resolve import resolve_extractions
 from .targets import Gazetteer, norm
@@ -43,7 +44,56 @@ def mentions_of(gaz: Gazetteer, text: str) -> dict:
     return out
 
 
-def process_doc(conn, doc: Doc, gaz: Gazetteer, *, tier: str, ctx: dict | None = None, via: str = '', ocr_conf=None, model_hook=None, model_adapter=None, now=None, lineage_focus=(), lineage_required=False) -> dict:
+def _no_signal(conn, doc, gaz, tier, official, adapter):
+    from . import booking, lineage
+    from .deepseek import web_text
+    from .net import host_of, matches_domain
+
+    if doc.method not in lineage.PROSE or not doc.text or len(doc.text) > 12000:
+        return False
+    if adapter and not hasattr(adapter, 'prefilter_miss'):
+        return False
+    text = unicodedata.normalize('NFC', doc.text)
+    title = getattr(doc, 'title', '') or ''
+    normalized_title = unicodedata.normalize('NFC', title)
+    if (has_document_cue(doc.text) or has_document_cue(title) or lineage.has_document_cue(text)
+            or lineage.has_document_cue(normalized_title) or gaz.may_mention(doc.text) or gaz.may_mention(title)
+            or (text != doc.text and gaz.may_mention(text))
+            or (normalized_title != title and gaz.may_mention(normalized_title))):
+        return False
+    filtered = web_text(doc.text)
+    if len(filtered) > 12000 or gaz.may_mention(filtered):
+        return False
+    host = host_of(doc.canonical_url or doc.url)
+    if tier == 'official' or matches_domain(host, official) or booking.is_booking_host(host):
+        return False
+    return not conn.execute('''SELECT 1 FROM career_official_branch WHERE host=?
+        UNION ALL SELECT 1 FROM official_site WHERE host=? AND verified=1
+        UNION ALL SELECT 1 FROM doc_target WHERE fetch_id=?
+        UNION ALL SELECT 1 FROM extraction WHERE canonical_url=? AND fetch_id=?
+        UNION ALL SELECT 1 FROM article_extraction_fetch WHERE fetch_id=?
+        UNION ALL SELECT 1 FROM model_document_sample WHERE fetch_id=?
+        UNION ALL SELECT 1 FROM career_document WHERE fetch_id=? LIMIT 1''',
+        (host, host, doc.fetch_id, doc.canonical_url, doc.fetch_id, doc.fetch_id, doc.fetch_id, doc.fetch_id)).fetchone()
+
+
+def _finish_no_signal(conn, doc, adapter):
+    from . import lineage
+
+    if adapter:
+        adapter.prefilter_miss(doc)
+        if adapter.defer_extract:
+            return {'lineage_complete': False, 'new': 0, 'labels': {}}
+        if adapter.client.status == 'enabled':
+            conn.execute('INSERT INTO model_document_sample VALUES (?,?,?)',
+                         (doc.fetch_id, 'web-extract-2', 'prefilter_miss'))
+    text = unicodedata.normalize('NFC', doc.text)
+    lineage.record_prefilter_miss(conn, doc, text, lineage.language(text, getattr(doc, 'language', '')))
+    # The caller commits coverage with the fetch marker.
+    return {'lineage_complete': True, 'new': 0, 'labels': {}, 'skipped_no_signal': 1}
+
+
+def process_doc(conn, doc: Doc, gaz: Gazetteer, *, tier: str, ctx: dict | None = None, via: str = '', ocr_conf=None, model_hook=None, model_adapter=None, now=None, lineage_focus=(), lineage_required=False, allow_no_signal=False) -> dict:
     """Returns {'new': n, 'total': n, 'labels': {...}, 'alerts': [...]}. Never raises on empty extraction (that is information)."""
     from .recheck import active_for_fetch
     fr = conn.execute('SELECT job_id,fetched_at FROM fetch_record WHERE fetch_id=?', (doc.fetch_id,)).fetchone()
@@ -66,6 +116,9 @@ def process_doc(conn, doc: Doc, gaz: Gazetteer, *, tier: str, ctx: dict | None =
             continue
         if item is not None:
             kept_items.append(item)
+        if (allow_no_signal and not (doc.items or ctx or attempt or model_hook or lineage_required or lineage_focus)
+                and _no_signal(conn, doc, gaz, tier, off_hosts, model_adapter)):
+            return _finish_no_signal(conn, doc, model_adapter)
         recs = extract_text(text, gaz=gaz, host=doc.host, published_at=pub or doc.published_at, tier=tier, ctx=ctx, ocr_conf=ocr_conf or doc.ocr_conf,
                             official_hosts=off_hosts, content_hash=(doc.content_hash or '') + (pub or ''))
         if attempt:
@@ -90,13 +143,21 @@ def process_doc(conn, doc: Doc, gaz: Gazetteer, *, tier: str, ctx: dict | None =
     rule_inspected = bool(attempt and not any(needs_model(r) for r in recs_all))
     from . import lineage
     lang = lineage.language(doc.text, getattr(doc, 'language', '')) if lineage_required else 'ko'
+    new, labels = _store_extractions(conn, doc, recs_all, fr, attempt, workload, now)
     web_deferred = False
     if model_adapter and not doc.items and not rule_inspected and lang in ('ko', 'und'):
+        # Candidate resolution and rule evidence must never hold a write lock during transport.
+        conn.commit()
         model_adapter.client.use_task('web-extract-2')
         enabled = model_adapter.client.status == 'enabled'
         before = dict(model_adapter.stats)
-        recs_all.extend(model_adapter.extract(doc, recs_all, gaz, ctx, workload=workload,
-                                              attempt_id=attempt['attempt_id'] if attempt else None))
+        findings = model_adapter.extract(doc, recs_all, gaz, ctx, workload=workload,
+                                         attempt_id=attempt['attempt_id'] if attempt else None)
+        model_new, model_labels = _store_extractions(conn, doc, findings, fr, attempt, workload, now)
+        recs_all.extend(findings)
+        new += model_new
+        for label, count in model_labels.items():
+            labels[label] = labels.get(label, 0) + count
         web_deferred = bool(getattr(model_adapter, 'defer_reason', None))
         if fr and enabled and not model_adapter.defer_extract:
             if model_adapter.stats['failed'] > before['failed']:
@@ -108,28 +169,6 @@ def process_doc(conn, doc: Doc, gaz: Gazetteer, *, tier: str, ctx: dict | None =
             conn.execute("""INSERT INTO model_document_sample(fetch_id,version,disposition) VALUES (?,? ,?)
                 ON CONFLICT(fetch_id,version) DO UPDATE SET disposition=excluded.disposition""",
                          (doc.fetch_id, 'web-extract-2', disposition))
-    new = 0
-    labels: dict = {}
-    for r in recs_all:
-        cur = conn.execute("""INSERT OR IGNORE INTO extraction(extraction_id,fetch_id,canonical_url,host,label,epistemic,chef_text,restaurant_text,org_text,role_text,date_text,date_iso,tenure_from,tenure_to,
-                              span_start,span_end,quote,extractor,extractor_version,ambiguity,resolved_chef_target,resolved_restaurant_target,resolved_org_target,resolve_note,published_at,created_at)
-                              VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
-                           (r['extraction_id'], doc.fetch_id, doc.canonical_url, doc.host, r['label'], r['epistemic'], r.get('chef_text'), r.get('restaurant_text'), r.get('org_text'),
-                            r.get('role_text'), r.get('date_text'), r.get('date_iso'), r.get('tenure_from'), r.get('tenure_to'), r['span_start'], r['span_end'], r['quote'],
-                            r['extractor'], r['extractor_version'], r.get('ambiguity'), r.get('resolved_chef_target'), r.get('resolved_restaurant_target'), r.get('resolved_org_target'),
-                            r.get('resolve_note'), r.get('published_at'), now))
-        conn.execute('INSERT OR IGNORE INTO article_extraction_fetch(extraction_id,fetch_id) VALUES (?,?)', (r['extraction_id'], doc.fetch_id))
-        if attempt:
-            conn.execute("UPDATE extraction SET workload='recheck' WHERE extraction_id=?", (r['extraction_id'],))
-            conn.execute('INSERT OR IGNORE INTO restaurant_recheck_job(attempt_id,job_id,fetch_id,extraction_id) VALUES (?,?,?,?)', (attempt['attempt_id'],fr['job_id'],doc.fetch_id,r['extraction_id']))
-        if pending(r):
-            conn.execute("UPDATE extraction SET epistemic='inference',asserted_by='ai_inference',pending_only=1,model_meta_json=? WHERE extraction_id=?",
-                         (r.get('model_meta_json'), r['extraction_id']))
-            queue_review(conn, 'ai_inference', 'extraction', r['extraction_id'],
-                         {'workload': workload, 'asserted_by': 'ai_inference', 'pending_only': True, 'url': doc.url, 'finding': r},
-                         dedupe_key='ai:extraction:' + r['extraction_id'])
-        new += cur.rowcount
-        labels[r['label']] = labels.get(r['label'], 0) + 1
     if attempt and not doc.items and (rule_inspected or (model_adapter and not model_adapter.defer_extract and model_adapter.client.status == 'enabled')) and len(doc.text) <= 12000 and eligibility_for_recheck(gaz, doc.text, attempt):
         conn.execute('INSERT INTO restaurant_recheck_job(attempt_id,job_id,fetch_id) VALUES (?,?,?)', (attempt['attempt_id'],fr['job_id'],doc.fetch_id))
     # Mentions count kept texts only: a skipped entertainment text must not feed gap classification or host yield alerts.
@@ -151,6 +190,32 @@ def process_doc(conn, doc: Doc, gaz: Gazetteer, *, tier: str, ctx: dict | None =
     else:
         complete = True
     return {'lineage_complete': complete, 'new': new, 'total': len(recs_all), 'labels': labels, 'mentions': len(mention_counts), 'skipped_entertainment': skipped}
+
+
+def _store_extractions(conn, doc, recs, fr, attempt, workload, now):
+    new = 0
+    labels = {}
+    for r in recs:
+        cur = conn.execute("""INSERT OR IGNORE INTO extraction(extraction_id,fetch_id,canonical_url,host,label,epistemic,chef_text,restaurant_text,org_text,role_text,date_text,date_iso,tenure_from,tenure_to,
+                              span_start,span_end,quote,extractor,extractor_version,ambiguity,resolved_chef_target,resolved_restaurant_target,resolved_org_target,resolve_note,published_at,created_at)
+                              VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+                           (r['extraction_id'], doc.fetch_id, doc.canonical_url, doc.host, r['label'], r['epistemic'], r.get('chef_text'), r.get('restaurant_text'), r.get('org_text'),
+                            r.get('role_text'), r.get('date_text'), r.get('date_iso'), r.get('tenure_from'), r.get('tenure_to'), r['span_start'], r['span_end'], r['quote'],
+                            r['extractor'], r['extractor_version'], r.get('ambiguity'), r.get('resolved_chef_target'), r.get('resolved_restaurant_target'), r.get('resolved_org_target'),
+                            r.get('resolve_note'), r.get('published_at'), now))
+        conn.execute('INSERT OR IGNORE INTO article_extraction_fetch(extraction_id,fetch_id) VALUES (?,?)', (r['extraction_id'], doc.fetch_id))
+        if attempt:
+            conn.execute("UPDATE extraction SET workload='recheck' WHERE extraction_id=?", (r['extraction_id'],))
+            conn.execute('INSERT OR IGNORE INTO restaurant_recheck_job(attempt_id,job_id,fetch_id,extraction_id) VALUES (?,?,?,?)', (attempt['attempt_id'],fr['job_id'],doc.fetch_id,r['extraction_id']))
+        if pending(r):
+            conn.execute("UPDATE extraction SET epistemic='inference',asserted_by='ai_inference',pending_only=1,model_meta_json=? WHERE extraction_id=?",
+                         (r.get('model_meta_json'), r['extraction_id']))
+            queue_review(conn, 'ai_inference', 'extraction', r['extraction_id'],
+                         {'workload': workload, 'asserted_by': 'ai_inference', 'pending_only': True, 'url': doc.url, 'finding': r},
+                         dedupe_key='ai:extraction:' + r['extraction_id'])
+        new += cur.rowcount
+        labels[r['label']] = labels.get(r['label'], 0) + 1
+    return new, labels
 
 
 # ───────────── extractor health: a broken extractor must be detected, not silently produce empty output ─────────────
@@ -208,7 +273,7 @@ def _mention_contexts(conn, raw_store, gaz, fetch_id, text_ref) -> list[tuple[st
             text = None
         ws = lambda x: re.sub(r'\s+', ' ', x)  # noqa: E731
         # a side cut off by the start/end of the text is not evidence of anything (None): only full-width contexts can recur
-        _CTX_CACHE[key] = None if text is None else [
+        _CTX_CACHE[key] = None if text is None else [] if not gaz.may_mention(text) else [
             (m['target_id'], 'L' + ws(text[m['start'] - CTX_CHARS:m['end']]) if m['start'] >= CTX_CHARS else None,
              'R' + ws(text[m['start']:m['end'] + CTX_CHARS]) if m['end'] + CTX_CHARS <= len(text) else None) for m in gaz.find(text)]
     return _CTX_CACHE[key]
@@ -277,16 +342,22 @@ def host_yield_check(conn, host, raw_store=None, gaz=None, now=None, trigger_url
     return out
 
 
-def reconcile_host_yield_alerts(conn, raw_store=None, gaz=None, now=None) -> dict:
+def reconcile_host_yield_alerts(conn, raw_store=None, gaz=None, now=None, *, expired=None) -> dict:
     """Re-check every host that has open host-level yield_drop alerts (repairs the per-document alert flood written before this check existed)."""
     before = conn.execute("SELECT COUNT(*) FROM extractor_alert WHERE state='open'").fetchone()[0]
     hosts = [r['host'] for r in conn.execute("""SELECT DISTINCT host FROM extractor_alert WHERE kind='yield_drop' AND state='open'
                                                  AND (detail LIKE ? OR baseline_json LIKE '%"scope": "host"%')""", (HOST_YIELD_PREFIX + '%',))]
+    checked = 0
     for h in hosts:
+        if expired and expired():
+            break
         host_yield_check(conn, h, raw_store, gaz, now=now)
+        checked += 1
+        if expired:
+            conn.commit()
     conn.commit()
     after = conn.execute("SELECT COUNT(*) FROM extractor_alert WHERE state='open'").fetchone()[0]
-    return {'hosts': len(hosts), 'open_before': before, 'open_after': after}
+    return {'hosts': checked, 'open_before': before, 'open_after': after}
 
 
 def fetch_regression_alert(conn, doc, now=None) -> dict | None:

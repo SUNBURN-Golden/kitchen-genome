@@ -23,6 +23,16 @@ def connect(path: str = DEFAULT_DB) -> sqlite3.Connection:
     return conn
 
 
+def db_busy_error(exc) -> bool:
+    if not isinstance(exc, sqlite3.OperationalError):
+        return False
+    code = getattr(exc, 'sqlite_errorcode', None)
+    if code is not None:
+        return code & 0xff in (sqlite3.SQLITE_BUSY, sqlite3.SQLITE_LOCKED)
+    return str(exc).lower().startswith(('database is locked', 'database table is locked',
+                                       'database schema is locked', 'database is busy'))
+
+
 def _checksum(sql: str) -> str:
     return hashlib.sha256(sql.encode('utf-8')).hexdigest()[:16]
 
