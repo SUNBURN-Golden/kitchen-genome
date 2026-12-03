@@ -1365,6 +1365,20 @@
      "review_id": "rev_65abfe8e9e8e",
      "reviewed_at": "2026-11-29T22:55:00Z",
      "src": "https://celebinfluencernews.com/news/articleView.html?idxno=1644"
+    },
+    {
+     "badge": "AI 검토",
+     "chef": "박정현",
+     "date": null,
+     "extraction_id": "ext_ea6babe8c245",
+     "label": "employment_claim",
+     "label_ko": "근무",
+     "provenance": "ai_reviewed",
+     "quote": "박정현 셰프가 이끄는 뉴욕의 아토믹스는 세계 11위에 올랐고,",
+     "restaurant": "아토믹스",
+     "review_id": "rev_d2f2ca252d82",
+     "reviewed_at": "2026-12-03T22:49:45Z",
+     "src": "https://celebinfluencernews.com/news/articleList.html?sc_area=K&sc_word=%EC%98%A8%EC%A7%80%EC%9D%8C&view_type=sm"
     }
    ]
   },
@@ -18852,6 +18866,12 @@
        },
        {
         "kind": "affiliation",
+        "src": "https://celebinfluencernews.com/news/articleList.html?sc_area=K&sc_word=%EC%98%A8%EC%A7%80%EC%9D%8C&view_type=sm",
+        "quote": "박정현 셰프가 이끄는 뉴욕의 아토믹스는 세계 11위에 올랐고,",
+        "badge": "AI 검토"
+       },
+       {
+        "kind": "affiliation",
         "src": "https://celebinfluencernews.com/news/articleList.html?sc_area=K&sc_word=%EC%BD%94%EB%A6%AC%EC%95%84%ED%83%91%EC%85%B0%ED%94%84&view_type=sm",
         "quote": "박정현 셰프가 이끄는 뉴욕의 아토믹스는 세계 11위에 올랐고",
         "badge": "AI 검토"
@@ -28945,6 +28965,38 @@
     "branch_id": "brn_b5dd84749b7f",
     "chef_id": "chf_a1bc13b8aaad",
     "holder": "onjium_r"
+   },
+   "rev_d2f2ca252d82": {
+    "role_id": null,
+    "role_text": null,
+    "valid_from": null,
+    "valid_to": null,
+    "mentor_id": null,
+    "previous_branch_id": null,
+    "chef_text": "박정현",
+    "venue_text": "아토믹스",
+    "relation": "current",
+    "quote": "박정현 셰프가 이끄는 뉴욕의 아토믹스는 세계 11위에 올랐고,",
+    "city": "뉴욕",
+    "country_code": null,
+    "bilingual_venue": null,
+    "bilingual_name": null,
+    "canonical_url": "https://celebinfluencernews.com/news/articleList.html?sc_area=K&sc_word=%EC%98%A8%EC%A7%80%EC%9D%8C&view_type=sm",
+    "publisher_group": "celebinfluencernews.com",
+    "origin_group": "celebinfluencernews.com",
+    "independent_eligible": 0,
+    "source_tier": "press",
+    "published_at": null,
+    "content_hash": "65bd16925fb4866069117fc104c54a83f8433c607770665b9836f03259ccfdb0",
+    "body_fingerprint": "CO5roSh2CwzuGxSZFCSIYQh1GcP59KXYG0uhWWg8G9XRKVoJHgZ6TjieH6uk9XARIJfnV1y7IKeGGbX1I2LhzgF8JZT4/aBlLTSno/pXNG8KQeRENxBdbyMoNzzZNViLOHBvm+H0ORlNVLxVPvCHamZIQPspV2NqQ730p2AdR+2+xD3/SoR+WWvoTKTLzNHkTp6gfQg9ULDqhLyHUdDEdxDjVvF5MychWzqwqvX1Yz5g37tcZdO0JYD2ady9j2o4avMordV/bJd8y9l0b4uLKeEmcBmeoVUncl4Uy49Tc28yuOwNdVWJ92iwfpANx69AgXnLqsNmgbI2ekr3heJesE+nhg7e7jsihmGxk+frhzGtyXHWib4sxIwIiflHbAgAlHzObHZ6oPWglysSopjqJ6Wio8+x465kp2LGMkcFqBo3Ls2Hqc7VoKVrrMUdl3chr8XlKqKCr+EighXosMgQkdGqsgs1XtNGsqUaWzjItJVaRNTYteGQglONt4hdzfqkud8Yica2vBlXqSFOwAtjtzWNwnzDbmy8ycyOt7Kjyqsi1dAPz5z5ZQ36z7mvWrDV0cd59u2M1DYtd1v41SNykkZ11npUTlqr1yuIrYp/10xU98iE2MPvbI+429M43+rL3RMIpULV3tU7FLqf3wcGkKF37dPp4xM67dXPOl2g9G6hddG+9M5pOl+y9eW0qZKO+DAqs7vy+J6Icaze+STW4Im6+waY7JGe+7oNbNUo/KDirext/TXrCxSd/r7deBkF/wjwvQZ5",
+    "quote_key": "ae9d4884103eb0288c0dc4e75e414b28419ffd30d8a83f740753ed76d956a069",
+    "snapshot_checked": true,
+    "src": "https://celebinfluencernews.com/news/articleList.html?sc_area=K&sc_word=%EC%98%A8%EC%A7%80%EC%9D%8C&view_type=sm",
+    "assertion_id": "rev_d2f2ca252d82",
+    "ai_reviewed": true,
+    "branch_id": "brn_f0690a008ced",
+    "chef_id": "chf_ca3edf81a5db",
+    "holder": "atomix"
    }
   },
   "snapshot": {
@@ -35442,7 +35494,8 @@
      "rev_60fbc988bd5a",
      "rev_6120cf77ce95",
      "rev_65abfe8e9e8e",
-     "rev_8a4d223f9b41"
+     "rev_8a4d223f9b41",
+     "rev_d2f2ca252d82"
     ],
     "gate": "checking",
     "holder": "atomix",
