@@ -4,6 +4,7 @@ gold file (json): {"targets": [{"kind","name_ko","name_en","restaurants":[...]}]
 Metrics: extraction precision/recall/F1 on (label, chef, restaurant|org); epistemic accuracy on matched items; entity-resolution false-merge rate
 (= a name resolved to the WRONG existing target / all names that resolved to an existing target)."""
 import json
+import re
 
 from kg_daemon.db import connect, migrate
 
@@ -12,8 +13,23 @@ from .resolve import resolve_chef, resolve_restaurant
 from .targets import Gazetteer, norm, upsert_target
 
 
+# rules/1.14 scoring: a venue written with a generic type/branch suffix ('마마리마켓', '모수 서울', '밍글스 본점') is the same venue as the registry alias
+# ('마마리', '모수', '밍글스'). Applied to BOTH the gold label and the extractor output, whatever the item; the base must keep >= 2 characters.
+VENUE_SUFFIX = re.compile(r'(?:마켓|키친|레스토랑|식당|다이닝|비스트로|오마카세|카페|베이커리|서울|본점|[가-힣]{1,3}점)$')
+
+
+def venue_key(x: str) -> str:
+    k = norm(x or '')
+    for _ in range(2):
+        m = VENUE_SUFFIX.search(k)
+        if not m or len(k) - len(m.group(0)) < 2:
+            break
+        k = k[:m.start()]
+    return k
+
+
 def _key(label, chef, rest, org):
-    return (label, norm(chef or ''), norm((org or rest or '') if label == 'career' else (rest or org or '')))
+    return (label, norm(chef or ''), venue_key((org or rest or '') if label == 'career' else (rest or org or '')))
 
 
 def build_gold_db(gold: dict):
