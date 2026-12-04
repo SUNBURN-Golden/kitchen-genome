@@ -40,3 +40,10 @@ Two pre-existing `attempts_exhausted` article guards account for all 14 remainin
 
 - `TZ=UTC python3 -m pytest -q` passed 1,170 tests and 441 subtests with external networking disabled.
 - Python compilation, syntax checks for both shell scripts and `git diff --check origin/main` passed. The instruction, prompt version, batch size and deterministic precheck matched `origin/main`.
+
+## Final re-review
+
+- A DeepSeek circuit breaker now leaves Sol available when several concurrent primary batches fail with a fallback-eligible error. Exact-request replay guards and the schema circuit breaker still apply.
+- An expired cached result or a reservation conflict leaves the affected finding open while other batches continue. Candidates can use their own retained evidence when a linked extraction review closed without an AI decision.
+- A fresh offline copy run closed 40 rows, leaving 2,587. Daily delivery wrote 40 audit entries and rendered 26 approvals. A repeated delivery preserved both tracked files byte-for-byte, and the simulated merge cleared all 40 payloads. A volume pass closed another 2,573 rows and exercised eight concurrent turns. Daily delivery replayed that outbox in 94 seconds. `--until-empty` reported `stalled` with the same 14 guarded rows open.
+- The full offline test suite passed 1,173 tests and 441 subtests. The final diff passed `git diff --check origin/main` and both shell syntax checks.

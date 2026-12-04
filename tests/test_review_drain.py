@@ -122,10 +122,11 @@ def add_article_findings(conn, group, count, *, workload='fresh', slug=None):
     conn.commit()
 
 
-def test_unrelated_extraction_queue_does_not_hide_standalone_candidate(site):
+@pytest.mark.parametrize('reason,state', [('conflict', 'open'), ('ai_inference', 'resolved')])
+def test_extraction_without_an_ai_decision_does_not_hide_standalone_candidate(site, reason, state):
     w = site
     xid, _, _ = finding(w, FIRST)
-    w.conn.execute("UPDATE review_queue SET reason='conflict' WHERE subject_id=?", (xid,))
+    w.conn.execute('UPDATE review_queue SET reason=?, state=? WHERE subject_id=?', (reason, state, xid))
     now = review.utcnow()
     url = 'https://newsis.com/candidate'
     snapshot = w.raw.root / 'candidate.json'
@@ -146,7 +147,7 @@ def test_unrelated_extraction_queue_does_not_hide_standalone_candidate(site):
     assert (stats['approved'], stats['remaining']) == (1, 0)
     [delivery] = pending(w.conn)
     assert delivery['audit']['review_id'] == rid
-    assert w.conn.execute('SELECT state FROM review_queue WHERE subject_id=?', (xid,)).fetchone()[0] == 'open'
+    assert w.conn.execute('SELECT state FROM review_queue WHERE subject_id=?', (xid,)).fetchone()[0] == state
 
 
 def test_parallel_writes_stay_with_coordinator_and_article_guard_serializes_siblings(env):
@@ -321,6 +322,53 @@ def test_low_balance_fallback_replays_ended_sol_reservations_only(env):
     assert latest['remaining'] == 0 and turns == ['a:0', 'b:0', 'a:0']
     assert len(probes) == 3
     assert conn.execute("SELECT COUNT(*) FROM ai_request WHERE provider='sol' AND state='done'").fetchone()[0] == 2
+
+
+def test_primary_lane_breaker_leaves_the_backup_runnable(env, monkeypatch):
+    conn, seed, log, raw = env
+    for group in 'abcd':
+        add_article_findings(conn, group, 1)
+    monkeypatch.setenv('KG_GUARD_IDENTICAL_FAILURES', '2')
+    first_wave = threading.Barrier(2)
+
+    def throttled(payload, key):
+        first_wave.wait(timeout=4)
+        return 429, b''
+
+    client = deepseek.Client(Budget(meter(conn)), key='mock', balance_transport=healthy_balance,
+                             transport=throttled, fallback_provider='sol', fallback_key='mock-cli',
+                             fallback_transport=approve)
+    stats = review.review(conn, seed, log, raw, client=client, deferred=True, workers=2)
+    assert (stats['approved'], stats['remaining'], stats['stopped']) == (4, 0, None)
+    assert all(d['audit']['model_meta']['provider'] == 'sol' for d in pending(conn))
+    assert conn.execute('SELECT reason FROM guard_lane WHERE scope=? AND lane=?',
+                        (stats['run_id'], 'deepseek:' + review.TASK)).fetchone()[0] == 'identical_failures:rate_limited'
+
+
+def test_expired_cached_review_leaves_independent_articles_runnable(env):
+    conn, seed, log, raw = env
+    add_article_findings(conn, 'a', 1)
+    requests = []
+
+    def transport(payload, key):
+        requests.append(findings(payload)[0]['id'])
+        return approve(payload, key)
+
+    def run():
+        client = deepseek.Client(Budget(meter(conn)), key='mock', transport=transport,
+                                 balance_transport=healthy_balance)
+        return review.review(conn, seed, log, raw, client=client, deferred=True)
+
+    assert run()['approved'] == 1
+    with conn:
+        conn.execute("UPDATE review_queue SET state='open', resolved_at=NULL, payload_json='{}' WHERE reason='ai_inference'")
+        conn.execute("UPDATE ai_request SET state='expired', result_json=NULL")
+    add_article_findings(conn, 'b', 1)
+
+    stats = run()
+    assert (stats['approved'], stats['failed'], stats['remaining'], stats['stopped']) == (1, 1, 1, None)
+    assert requests == ['a:0', 'b:0']
+    assert [r['extraction_id'] for r in review.open_items(conn)] == ['a:0']
 
 
 @pytest.mark.parametrize('correction_reserved', [False, True])

@@ -205,7 +205,8 @@ def open_items(conn):
                               LEFT JOIN document d USING(document_id)
                               WHERE q.reason='ai_inference' AND q.subject_type='candidate_fact' AND q.state='open'
                               AND NOT EXISTS (SELECT 1 FROM review_queue x WHERE x.reason='ai_inference' AND x.subject_type='extraction'
-                                AND x.subject_id=json_extract(c.evidence_json,'$.locator.extraction_id'))""").fetchall():
+                                AND x.subject_id=json_extract(c.evidence_json,'$.locator.extraction_id')
+                                AND (x.state='open' OR json_extract(x.payload_json,'$.ai_review.decision') IS NOT NULL))""").fetchall():
         r = dict(row)
         p, ev = json.loads(r['payload_json']), json.loads(r['evidence_json'])
         f = {k: p.get(k) for k in ('chef_text','restaurant_text','org_text','role_text','date_text')}
@@ -673,6 +674,8 @@ def _run_batches(queue, client, stats, decide, checkpoint, write_phase, payload_
                 client.stopped = None
             stats['skipped_unknown_attempt'] = stats.get('skipped_unknown_attempt', 0) + len(batch)
             stats['calls'] -= 1
+        elif concurrent and not client.stopped and code in ('cached_result_purged', 'concurrent_attempt'):
+            stats['failed'] += len(batch)
         elif not (concurrent and client.stopped) and code in RETRYABLE + ('task_previously_rejected', 'truncated_json', 'incomplete_output'):
             if not concurrent:
                 client.stopped = None

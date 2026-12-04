@@ -449,6 +449,8 @@ class Client:
             raise
         except DeepSeekError as exc:
             code = failure_code(stored_error(exc))
+            if parallel:
+                code = code.removeprefix('identical_failures:')
             if not (parallel and (self.stopped or not self.fallback_available)) and self._should_fallback(code, task, instruction, data, max_tokens):
                 self.primary_paused = self.primary_paused or code
                 self.stopped = None
@@ -499,9 +501,17 @@ class Client:
         if self.stopped:
             raise DeepSeekError(self.stopped)
         guard = Guard(self.budget.conn, self.budget.meter.run_id, provider + ':' + task)
-        if guard.reason:
-            self.stopped = guard.reason
-            raise DeepSeekError(guard.reason)
+
+        def stop_lane(reason):
+            # Several primary responses can fail after another batch switched to a healthy backup.
+            can_fallback = (parallel and provider == 'deepseek' and self.fallback_available
+                            and reason.removeprefix('identical_failures:') in FALLBACK_CODES)
+            if not can_fallback:
+                self.stopped = self.stopped or reason
+            return reason
+
+        if reason := guard.reason:
+            raise DeepSeekError(stop_lane(reason))
         canonical = self.budget.lookup(self._request_key(task, self._payload(instruction, data, max_tokens, None, provider=provider)[1]))
         correction = None
         if canonical and canonical['state'] == 'failed':
@@ -517,9 +527,8 @@ class Client:
                 raise DeepSeekError('task_previously_rejected')
         attempts = 1 if correction else MAX_TASK_ATTEMPTS
         for attempt in range(attempts):
-            if parallel and (self.stopped or guard.reason):
-                self.stopped = self.stopped or guard.reason
-                raise DeepSeekError(self.stopped)
+            if parallel and (reason := self.stopped or guard.reason):
+                raise DeepSeekError(stop_lane(reason))
             if parallel and provider == self.fallback_provider and self.backup_dead:
                 raise DeepSeekError(self.backup_dead)
             try:
@@ -537,7 +546,7 @@ class Client:
                     lane_stop = guard.failure(code)
                     self.budget.conn.commit()
                     if parallel and lane_stop:
-                        self.stopped = self.stopped or lane_stop
+                        stop_lane(lane_stop)
                 if code in RETRYABLE:
                     # _once already settled the billed failure. Skip this task,
                     # but stop a broken prompt from rejecting the whole queue.
