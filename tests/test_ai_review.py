@@ -194,8 +194,6 @@ def test_pages_render_ai_badge(tmp_path):
 
 def test_main_summary_without_bundle_stats(monkeypatch, tmp_path, capsys):
     from kg_ai import review as rv
-    monkeypatch.setattr(rv, 'connect', lambda db: None)
-    monkeypatch.setattr(rv, 'migrate', lambda c: None)
     monkeypatch.setattr(rv, 'review', lambda *a, **k: {'approved': 0, 'rejected': 0, 'published': 0, 'prechecked_rejects': 0,
                                                      'calls': 0, 'stopped': None, 'skipped_no_targets': 0, 'skipped_balance': 0})
     assert rv.main(['--db', str(tmp_path / 'x.db'), '--seed', str(tmp_path / 'seed.json')]) == 0

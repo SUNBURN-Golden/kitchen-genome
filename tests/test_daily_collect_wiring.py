@@ -43,6 +43,9 @@ def test_daily_pipeline_falls_back_when_clone_path_missing(tmp_path):
     env['KG_HOME']=str(tmp_path/'nothing')
     p=subprocess.run(['bash',str(SH),str(tmp_path/'gone')],env=env,capture_output=True,text=True)
     assert p.returncode==2 and p.stdout.count('RESULT=')==1
+    clone=tmp_path/'configured'; (clone/'.git').mkdir(parents=True)
+    out=subprocess.check_output(['bash',str(SH)],env=dict(env,KG_DAILY_REPO=str(clone),KG_HOME=str(home)),text=True)
+    assert out.strip().splitlines()[-1]==f'REPO={clone}'
 
 
 @pytest.fixture
@@ -78,7 +81,8 @@ if args[:3]==['diff','--cached','--quiet']:
     sys.exit(1 if os.environ.get('TEST_CHANGE')=='1' else 0)
 ''',
       'gh':"if os.environ.get('TEST_PR_FAIL') and args[:2]==['pr','merge']: sys.exit(5)\nprint('https://example.test/pr/1')\n",
-      'timeout':'''while args and args[0].startswith('--'): args.pop(0)
+      'timeout':'''if args[:1]==['-k']: del args[:2]
+while args and args[0].startswith('--'): args.pop(0)
 args.pop(0)
 if '-m' in args and 'kg_collect' in args and os.environ.get('TEST_COLLECT_RC'): sys.exit(int(os.environ['TEST_COLLECT_RC']))
 if 'crawler/instagram_kg.py' in args and os.environ.get('TEST_IG_TIMEOUT'): sys.exit(124)
@@ -91,7 +95,10 @@ if 'kg_collect' in args:
         pathlib.Path('sources/registry.discovered.yaml').write_text('changed\\n')
         os.kill(int(os.environ['TEST_PIPELINE_PID']), getattr(signal, 'SIG'+os.environ['TEST_SIGNAL']))
     print(json.dumps({{'status':'succeeded','run_id':'fixture','ai':'enabled','cost_used':0.1,'ai_reason':os.environ.get('TEST_COLLECT_REASON','none')}}))
-elif 'kg_ai' in args: print('AI_REVIEW approved=0 rejected=0 published=0 reason='+os.environ.get('TEST_REVIEW_REASON','none')+' promotion_skips={{"no_chef":2,"temporary":1}}')
+elif 'kg_ai' in args:
+    if '--acknowledge-merged' in args: sys.exit(0 if args[-1]=='--acknowledge-merged' else 2)
+    if os.environ.get('TEST_REVIEW_EXIT'): sys.exit(int(os.environ['TEST_REVIEW_EXIT']))
+    print('AI_REVIEW approved=0 rejected=0 published=0 reason='+os.environ.get('TEST_REVIEW_REASON','none')+' promotion_skips={{"no_chef":2,"temporary":1}}')
 elif 'kg_daemon' in args: print(json.dumps({{'status':'succeeded','ai':'enabled','ai_reason':os.environ.get('TEST_DAEMON_REASON','none')}}))
 elif 'crawler/instagram_kg.py' in args:
     if '--mark-timeout' in args: print('IG_FAILED account=kitchen.genome reason=timeout')
@@ -184,6 +191,52 @@ def test_pipeline_squash_merges_verified_crawl_without_deploy_when_web_is_unchan
     assert p.stdout.strip().splitlines()[-1]=='RESULT=MERGED_NO_DEPLOY pr=https://example.test/pr/1 reason=none'
     assert 'gh pr create' in commands and 'gh pr merge' in commands and '--squash' in commands
     assert '--force' in commands and 'deploy.sh' not in commands
+
+
+def test_daily_review_budgets_delivery_only_and_merge_acknowledgment(pipeline):
+    p, commands = pipeline(TEST_CHANGE='1', KG_AI_REVIEW='0',
+                           KG_AI_REVIEW_BACKLOG_BUDGET_SEC='1300', KG_AI_REVIEW_BUDGET_SEC='350')
+    assert p.returncode == 0
+    assert 'AI_REVIEW_ACK=deferred' not in p.stdout
+    turns = [line for line in commands.splitlines() if line.startswith('timeout -k 10') and '-m kg_ai ' in line]
+    assert len(turns) == 2
+    assert turns[0].startswith('timeout -k 10 1600 ') and '--managed --workers 8 --delivery-only' in turns[0]
+    assert turns[1].startswith('timeout -k 10 470 ') and '--managed --workers 1 --delivery-only' in turns[1]
+    assert commands.index('--acknowledge-merged') < commands.index('git checkout -q -b crawl/')
+    assert commands.rindex('--acknowledge-merged') > commands.index('gh pr merge')
+
+
+def test_review_timeout_stops_before_staging(pipeline):
+    p, commands = pipeline(TEST_REVIEW_EXIT='124')
+    assert p.returncode == 124
+    assert 'RESULT=FAILED stage=ai_review_backlog' in p.stdout
+    assert 'git add' not in commands and 'git push' not in commands
+
+
+@pytest.mark.parametrize('route,opts,expected', [
+    ('codex', {}, ['--codex', '--review-first']),
+    ('deepseek', {}, ['--deepseek', '--review-first']),
+    ('codex', {'KG_AI_REVIEW': '0'}, ['--codex']),
+    ('deepseek', {'KG_DEEPSEEK': '0'}, []),
+    ('none', {}, []),
+])
+def test_hourly_wrapper_provider_and_review_options(tmp_path, route, opts, expected):
+    bin_dir = tmp_path / 'bin'
+    bin_dir.mkdir()
+    python = bin_dir / 'python3'
+    python.write_text('#!/usr/bin/env bash\nprintf "%s\\n" "$@"\n')
+    date = bin_dir / 'date'
+    date.write_text('#!/usr/bin/env bash\n[ "$TZ" = Asia/Seoul ] && echo 15:50\n')
+    for script in (python, date):
+        script.chmod(0o755)
+    db = str(tmp_path / 'fixture.db')
+    env = dict(os.environ, PATH=f'{bin_dir}:{os.environ["PATH"]}', KG_HOME=str(tmp_path),
+               KG_SERVICE_DB=db, KG_EXTRACT_AI=route, KG_DEEPSEEK='1', KG_AI_REVIEW='1')
+    env.update(opts)
+    script = ROOT / 'scripts/extract_drain.sh'
+    for args, stop in (([], ['--until', '15:50']), (['--until-empty'], ['--until-empty'])):
+        result = subprocess.check_output(['bash', str(script), *args], env=env, text=True)
+        assert result.splitlines() == ['-m', 'kg_collect', '--db', db, 'extract-drain', *stop, *expected]
 
 
 def test_pipeline_needs_deploy_when_web_changed_without_token(pipeline):

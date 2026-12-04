@@ -4,6 +4,7 @@ import time
 import urllib.error
 import urllib.request
 from decimal import Decimal
+from functools import partial
 
 BALANCE_URL = 'https://api.deepseek.com/user/balance'
 BALANCE_FLOOR_USD = Decimal('0.50')
@@ -14,12 +15,12 @@ BALANCE_TTL_SEC = 60
 PAUSES = {'balance_low', 'balance_unavailable'}
 
 
-def http_balance(key):
+def http_balance(key, timeout=BALANCE_TIMEOUT_SEC):
     from .deepseek import NoRedirect
     req = urllib.request.Request(BALANCE_URL, headers={'Authorization': 'Bearer ' + key}, method='GET')
     opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), NoRedirect())
     try:
-        with opener.open(req, timeout=BALANCE_TIMEOUT_SEC) as response:
+        with opener.open(req, timeout=timeout) as response:
             return response.status, response.read(BALANCE_MAX_BYTES + 1)
     except Exception:
         return 0, b''
@@ -61,6 +62,18 @@ class BalanceGate:
         self.reason_until = 0
 
     def check(self, key):
+        probe = self.probe(key)
+        try:
+            transport = next(probe)
+            try:
+                reply = transport()
+            except Exception:
+                reply = (0, b'')
+            probe.send(reply)
+        except StopIteration as done:
+            return done.value
+
+    def probe(self, key, deadline=None):
         if not key:
             return 'missing_key'
         if self.reason:
@@ -72,8 +85,11 @@ class BalanceGate:
             self.reason = None
         if self.clock() < self.valid_until:
             return None
+        transport = self.transport
+        if transport is http_balance and deadline is not None:
+            transport = partial(transport, timeout=min(BALANCE_TIMEOUT_SEC, max(0, deadline - self.clock())))
         try:
-            self.reason = parse_balance(*self.transport(key)) if self.transport else 'balance_unavailable'
+            self.reason = parse_balance(*(yield partial(transport, key))) if transport else 'balance_unavailable'
         except Exception:
             self.reason = 'balance_unavailable'
         if self.reason:

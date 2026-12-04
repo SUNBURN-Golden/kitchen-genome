@@ -13,6 +13,9 @@ import json
 import os
 import re
 import time
+from dataclasses import dataclass
+from functools import partial
+from typing import Callable
 from .balance import BalanceGate, http_balance
 from .article import messages as article_messages
 import urllib.error
@@ -88,6 +91,16 @@ class DeepSeekError(NonRetryable):
     pass
 
 
+class DispatchDeferred(DeepSeekError):
+    """The deadline passed before the transport was called."""
+
+
+@dataclass(frozen=True)
+class Turn:
+    run: Callable[[], tuple[int, bytes]]
+    balance: bool = False
+
+
 class ProtectedReservation(DeepSeekError):
     """The provider's exact request key is reserved and this item must wait."""
 
@@ -150,6 +163,22 @@ def http_transport(payload, key, url=URL, timeout=DEEPSEEK_TIMEOUT_SEC):
 
 def qwen_http_transport(payload, key):
     return http_transport(payload, key, url=QWEN_URL, timeout=QWEN_TIMEOUT_SEC)
+
+
+def _dispatch(transport, payload, api_key, deadline, clock):
+    remaining = deadline - clock() if deadline is not None else None
+    if remaining is not None:
+        if remaining <= 0:
+            raise DispatchDeferred('deadline')
+        if transport is http_transport:
+            return transport(payload, api_key, timeout=min(DEEPSEEK_TIMEOUT_SEC, remaining))
+        if transport is qwen_http_transport:
+            return http_transport(payload, api_key, url=QWEN_URL, timeout=min(QWEN_TIMEOUT_SEC, remaining))
+        if transport is grok_cli.grok_transport:
+            return transport(payload, api_key, timeout=min(grok_cli.GROK_TIMEOUT_SEC, remaining))
+        if transport is sol_cli.sol_transport:
+            return transport(payload, api_key, timeout=min(sol_cli.SOL_TIMEOUT_SEC, remaining))
+    return transport(payload, api_key)
 
 
 def reservation_tokens(payload, max_tokens):
@@ -242,6 +271,7 @@ class Client:
         self.last_meta = {}
         self.dispatched_providers = set()
         self.before_dispatch = None
+        self.deadline_clock = None
         self.balance = BalanceGate(balance_transport if balance_transport is not None else (http_balance if transport is http_transport else None), clock)
         self._task = None
         self._fatal_stops = {}
@@ -375,10 +405,27 @@ class Client:
 
     def call(self, task, instruction, data, validate, *, max_tokens=2048, list_key=None):
         self.dispatched_providers.clear()
+        steps = self.turns(task, instruction, data, validate, max_tokens=max_tokens, list_key=list_key)
+        try:
+            turn = next(steps)
+            while True:
+                try:
+                    reply = turn.run()
+                except Exception as exc:
+                    turn = steps.throw(exc)
+                else:
+                    turn = steps.send(reply)
+        except StopIteration as done:
+            return done.value
+
+    def turns(self, task, instruction, data, validate, *, max_tokens=2048, list_key=None, parallel=False):
+        """Advance on the connection owner; only the yielded transports may run off-thread."""
         if type(max_tokens) is not int or not 0 < max_tokens <= MAX_OUTPUT_TOKENS:
             raise DeepSeekError('input_limit')
         self.use_task(task)
         backup = self.fallback_provider
+        if parallel and self.stopped:
+            raise DeepSeekError(self.stopped)
         if (self.primary_paused in PRIMARY_TRANSIENT and self.key and self.fallback_available
                 and self.balance.clock() >= self._reprobe_at):
             # Give the primary another chance instead of staying on the backup all run.
@@ -388,34 +435,34 @@ class Client:
         provider = backup if (self.primary_paused or not self.key) and self.fallback_available else 'deepseek'
         if self.stopped:
             if not (self.fallback_available and self._fallback_stop):
-                return self._call(task, instruction, data, validate, max_tokens=max_tokens, provider=provider, list_key=list_key)
+                return (yield from self._call(task, instruction, data, validate, max_tokens=max_tokens, provider=provider, list_key=list_key, parallel=parallel))
             self.primary_paused = self.primary_paused or self.stopped
             self.stopped = None
             provider = backup
         if provider == backup:
-            return self._backup_call(task, instruction, data, validate, max_tokens, list_key)
+            return (yield from self._backup_call(task, instruction, data, validate, max_tokens, list_key, parallel))
         try:
-            return self._call(task, instruction, data, validate, max_tokens=max_tokens, provider='deepseek', list_key=list_key)
+            return (yield from self._call(task, instruction, data, validate, max_tokens=max_tokens, provider='deepseek', list_key=list_key, parallel=parallel))
         except ProtectedReservation as exc:
-            if exc.fallback_worthy and self.fallback_available:
-                return self._backup_call(task, instruction, data, validate, max_tokens, list_key)
+            if exc.fallback_worthy and self.fallback_available and not (parallel and self.stopped):
+                return (yield from self._backup_call(task, instruction, data, validate, max_tokens, list_key, parallel))
             raise
         except DeepSeekError as exc:
             code = failure_code(stored_error(exc))
-            if self._should_fallback(code, task, instruction, data, max_tokens):
+            if not (parallel and (self.stopped or not self.fallback_available)) and self._should_fallback(code, task, instruction, data, max_tokens):
                 self.primary_paused = self.primary_paused or code
                 self.stopped = None
-                return self._backup_call(task, instruction, data, validate, max_tokens, list_key)
+                return (yield from self._backup_call(task, instruction, data, validate, max_tokens, list_key, parallel))
             raise
 
-    def _backup_call(self, task, instruction, data, validate, max_tokens, list_key):
+    def _backup_call(self, task, instruction, data, validate, max_tokens, list_key, parallel):
         if not self._reprobe_at:
             self._reprobe_at = self.balance.clock() + PRIMARY_REPROBE_SEC
         try:
-            return self._call(task, instruction, data, validate, max_tokens=max_tokens, provider=self.fallback_provider, list_key=list_key)
+            return (yield from self._call(task, instruction, data, validate, max_tokens=max_tokens, provider=self.fallback_provider, list_key=list_key, parallel=parallel))
         except DeepSeekError as exc:
             code = failure_code(stored_error(exc))
-            if code not in BACKUP_DEAD_CODES or not self.key:
+            if code not in BACKUP_DEAD_CODES or not self.key or (parallel and self.stopped):
                 raise
             # Backup is exhausted: disable it for this run and go back to the primary.
             # If the primary is genuinely unavailable (e.g. balance_low) that call raises
@@ -425,7 +472,7 @@ class Client:
             self.stopped = None
             self.balance.reason = None
             try:
-                return self._call(task, instruction, data, validate, max_tokens=max_tokens, provider='deepseek', list_key=list_key)
+                return (yield from self._call(task, instruction, data, validate, max_tokens=max_tokens, provider='deepseek', list_key=list_key, parallel=parallel))
             except ProtectedReservation:
                 raise
             except DeepSeekError as again:
@@ -436,7 +483,7 @@ class Client:
                     raise DeepSeekError('task_previously_rejected') from None
                 raise
 
-    def _call(self, task, instruction, data, validate, *, max_tokens, provider, list_key=None):
+    def _call(self, task, instruction, data, validate, *, max_tokens, provider, list_key=None, parallel=False):
         if provider == 'deepseek' and not self.key:
             raise DeepSeekError('missing_key')
         if provider in BACKUPS and not (self.fallback_key and self.fallback_transport):
@@ -470,24 +517,32 @@ class Client:
                 raise DeepSeekError('task_previously_rejected')
         attempts = 1 if correction else MAX_TASK_ATTEMPTS
         for attempt in range(attempts):
+            if parallel and (self.stopped or guard.reason):
+                self.stopped = self.stopped or guard.reason
+                raise DeepSeekError(self.stopped)
+            if parallel and provider == self.fallback_provider and self.backup_dead:
+                raise DeepSeekError(self.backup_dead)
             try:
-                return self._once(task, instruction, data, validate, max_tokens=max_tokens, correction=correction, provider=provider, list_key=list_key)
+                return (yield from self._once(task, instruction, data, validate, max_tokens=max_tokens, correction=correction, provider=provider, list_key=list_key, parallel=parallel))
             except ProtectedReservation:
                 raise
             except DeepSeekError as exc:
                 code = failure_code(stored_error(exc))
                 if code in RETRYABLE and attempt + 1 < attempts:
-                    self.stopped = None
+                    if not parallel:
+                        self.stopped = None
                     correction = code
                     continue
-                if code not in NONSTOP and code != 'task_previously_rejected':
-                    guard.failure(code)
+                if code not in NONSTOP:
+                    lane_stop = guard.failure(code)
                     self.budget.conn.commit()
+                    if parallel and lane_stop:
+                        self.stopped = self.stopped or lane_stop
                 if code in RETRYABLE:
                     # _once already settled the billed failure. Skip this task,
                     # but stop a broken prompt from rejecting the whole queue.
                     self._reject_task()
-                elif code not in NONSTOP:
+                elif code not in NONSTOP and not parallel:
                     self.stopped = self.stopped or code
                 raise
 
@@ -497,7 +552,8 @@ class Client:
 
     def _reject_task(self):
         self._schema_rejections += 1
-        self.stopped = 'schema_reject_limit' if self._schema_rejections >= SCHEMA_REJECT_LIMIT else None
+        if self.stopped is None or self.stopped in RETRYABLE:
+            self.stopped = 'schema_reject_limit' if self._schema_rejections >= SCHEMA_REJECT_LIMIT else None
 
     def _reservation_conflict(self, task, key, *, before_dispatch=False):
         if task in COLLECT_EXTRACTION_TASKS:
@@ -505,7 +561,7 @@ class Client:
             return ProtectedReservation(winner['error'] if winner else None, allow_fallback=before_dispatch)
         return DeepSeekError('concurrent_attempt')
 
-    def _once(self, task, instruction, data, validate, *, max_tokens, correction, provider='deepseek', list_key=None):
+    def _once(self, task, instruction, data, validate, *, max_tokens, correction, provider='deepseek', list_key=None, parallel=False):
         messages, payload = self._payload(instruction, data, max_tokens, correction, provider=provider)
         if len(payload) > MAX_INPUT_BYTES:
             raise DeepSeekError('input_limit')
@@ -528,21 +584,34 @@ class Client:
                     and (failure_code(old['error']) in UNBILLED_REJECTIONS
                          or old['provider'] in UNMETERED_PROVIDERS and self._run_ended(old['run_id']))):
                 replace_owner = old['run_id']
-            elif task in COLLECT_EXTRACTION_TASKS:
+            elif parallel or task in COLLECT_EXTRACTION_TASKS:
                 raise ProtectedReservation(old['error'])
             else:
                 self._previous_fallback_worthy = failure_code(old['error']) not in NON_FALLBACK_CODES
                 self.stopped = PREVIOUS_ATTEMPT
                 raise DeepSeekError(self.stopped)
-        if self.deadline is not None and time.monotonic() >= self.deadline:
+        clock = self.deadline_clock or time.monotonic
+        if self.deadline is not None and clock() >= self.deadline:
             raise DeepSeekError('deadline')
         if provider == 'deepseek':
-            reason = self.balance.check(self.key)
+            if parallel:
+                probe = self.balance.probe(self.key, self.deadline)
+                try:
+                    transport = next(probe)
+                    try:
+                        reply = yield Turn(transport, balance=True)
+                    except Exception:
+                        reply = (0, b'')
+                    probe.send(reply)
+                except StopIteration as done:
+                    reason = done.value
+            else:
+                reason = self.balance.check(self.key)
             if reason:
-                self.stopped = reason
+                if not parallel:
+                    self.stopped = reason
                 raise DeepSeekError(reason)
-        remaining = self.deadline - time.monotonic() if self.deadline is not None else None
-        if remaining is not None and remaining <= 0:
+        if self.deadline is not None and clock() >= self.deadline:
             raise DeepSeekError('deadline')
         if self.before_dispatch is not None:
             self.before_dispatch(task, provider)
@@ -565,18 +634,11 @@ class Client:
             raise DeepSeekError('attempts_exhausted')
         if not registered:
             raise self._reservation_conflict(task, key, before_dispatch=True)
+        already_dispatched = provider in self.dispatched_providers
         try:
-            self.dispatched_providers.add(provider)
-            if remaining is not None and transport is http_transport:
-                status, raw = transport(payload, api_key, timeout=min(DEEPSEEK_TIMEOUT_SEC, remaining))
-            elif remaining is not None and transport is qwen_http_transport:
-                status, raw = http_transport(payload, api_key, url=QWEN_URL, timeout=min(QWEN_TIMEOUT_SEC, remaining))
-            elif remaining is not None and transport is grok_cli.grok_transport:
-                status, raw = transport(payload, api_key, timeout=min(grok_cli.GROK_TIMEOUT_SEC, remaining))
-            elif remaining is not None and transport is sol_cli.sol_transport:
-                status, raw = transport(payload, api_key, timeout=min(sol_cli.SOL_TIMEOUT_SEC, remaining))
-            else:
-                status, raw = transport(payload, api_key)
+            if not parallel:
+                self.dispatched_providers.add(provider)
+            status, raw = yield Turn(partial(_dispatch, transport, payload, api_key, self.deadline, clock))
             if status != 200:
                 if status == 429 and b'insufficient_quota' in (raw or b''):
                     raise DeepSeekError('quota_exhausted')
@@ -594,11 +656,17 @@ class Client:
             if type(cache) is not int or not 0 <= cache <= usage['prompt_tokens']:
                 raise ValueError()
             usage['prompt_cache_hit_tokens'] = cache
+        except DispatchDeferred:
+            self.budget.defer(key, task, item)
+            if not parallel and not already_dispatched:
+                self.dispatched_providers.discard(provider)
+            raise
         except Exception as exc:
             code = str(exc) if isinstance(exc, DeepSeekError) else 'invalid_response_or_usage'
             if not self.budget.fail(key, code):
                 raise self._reservation_conflict(task, key) from None
-            self.stopped = code
+            if not parallel:
+                self.stopped = code
             raise DeepSeekError(code) from None
         try:
             choice = response['choices'][0]
@@ -616,9 +684,12 @@ class Client:
         else:
             if not self.budget.settle(key, usage, result=result, item=item):
                 raise self._reservation_conflict(task, key)
+            if parallel:
+                self._meta(task, payload, json.dumps(messages, ensure_ascii=False, sort_keys=True), provider=provider)
             return result
         error = stored_error(rejected)
         if not self.budget.settle(key, usage, error=error):
             raise self._reservation_conflict(task, key)
-        self.stopped = failure_code(error)
+        if not parallel:
+            self.stopped = failure_code(error)
         raise rejected from None

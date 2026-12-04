@@ -13,6 +13,9 @@ case "${KG_EXTRACT_AI:-deepseek}" in
   none) ;;
   *) [ "${KG_DEEPSEEK:-1}" != 1 ] || AI_ARGS=(--deepseek) ;;
 esac
+if [ "${KG_AI_REVIEW:-1}" = 1 ] && [ "${#AI_ARGS[@]}" -gt 0 ]; then
+  AI_ARGS+=(--review-first)
+fi
 if [ "${1:-}" = "--until-empty" ]; then
   exec python3 -m kg_collect --db "$DB" extract-drain --until-empty "${AI_ARGS[@]}"
 fi

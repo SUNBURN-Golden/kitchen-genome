@@ -72,6 +72,15 @@ class Budget:
         m.used = c.execute('SELECT cost_used_units FROM daemon_run WHERE run_id=?', (m.run_id,)).fetchone()[0]
         return True
 
+    def defer(self, key, task, item):
+        """Undo a reservation when the caller proved that transport never started."""
+        with self.conn:
+            removed = self.conn.execute("""DELETE FROM ai_request
+                WHERE request_key=? AND run_id=? AND state='unknown' AND units=0""",
+                (key, self.meter.run_id))
+            if removed.rowcount and item:
+                Guard(self.conn, self.meter.run_id, 'model:' + task).defer(item)
+
     def fail(self, key, code):
         cur = self.conn.execute("""UPDATE ai_request SET error=?
             WHERE request_key=? AND run_id=? AND state='unknown'""", (code, key, self.meter.run_id))
