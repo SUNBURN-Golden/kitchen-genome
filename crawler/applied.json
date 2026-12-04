@@ -765,5 +765,101 @@
    "https://dailian.co.kr/news/view/1596182/SSG%EB%8B%B7%EC%BB%B4-%EB%AF%B8%EC%89%90%EB%A6%B0-%ED%8C%8C%EC%9D%B8%EB%8B%A4%EC%9D%B4%EB%8B%9D-%E2%80%98%EC%86%8C%EC%9A%B8%E2%80%99-2026",
    "https://newsis.com/view/NISX20260312_0003544667"
   ]
+ },
+ {
+  "id": "kg-dd37b44ffe5e",
+  "name": "나비",
+  "kind": "new_alumni",
+  "applied_at": "2026-12-05",
+  "day_kst": "2026-12-05",
+  "event_id": "ai-link_057500e76d3a:create",
+  "gate": "checking",
+  "sources": [
+   "https://hani.co.kr/arti/international/china/1289626.html"
+  ]
+ },
+ {
+  "id": "kg-54190a2928a7",
+  "name": "오프레",
+  "kind": "new_alumni",
+  "applied_at": "2026-12-05",
+  "day_kst": "2026-12-05",
+  "event_id": "ai-link_0e37ff42b686:create",
+  "gate": "checking",
+  "sources": [
+   "http://enewstoday.co.kr/news/articleView.html?idxno=2053931"
+  ]
+ },
+ {
+  "id": "evett_r",
+  "name": "에빗",
+  "kind": "new_alumni",
+  "applied_at": "2026-12-05",
+  "day_kst": "2026-12-05",
+  "event_id": "ai-link_62cd5eca3236:create",
+  "gate": "checking",
+  "sources": [
+   "https://v.daum.net/v/HFy6ICnbIR"
+  ]
+ },
+ {
+  "id": "kg-88e40da915a2",
+  "name": "즈관샤오관",
+  "kind": "new_alumni",
+  "applied_at": "2026-12-05",
+  "day_kst": "2026-12-05",
+  "event_id": "ai-link_6f735f57a346:create",
+  "gate": "checking",
+  "sources": [
+   "https://hani.co.kr/arti/international/china/1289626.html"
+  ]
+ },
+ {
+  "id": "kg-668cd500f456",
+  "name": "라비린스",
+  "kind": "new_alumni",
+  "applied_at": "2026-12-05",
+  "day_kst": "2026-12-05",
+  "event_id": "ai-link_8816fab583c3:create",
+  "gate": "checking",
+  "sources": [
+   "http://enewstoday.co.kr/news/articleView.html?idxno=2351604"
+  ]
+ },
+ {
+  "id": "kg-034de722189e",
+  "name": "벨롱",
+  "kind": "new_alumni",
+  "applied_at": "2026-12-05",
+  "day_kst": "2026-12-05",
+  "event_id": "ai-link_890f78d87801:create",
+  "gate": "checking",
+  "sources": [
+   "http://enewstoday.co.kr/news/articleView.html?idxno=2028510"
+  ]
+ },
+ {
+  "id": "kg-df165cd41884",
+  "name": "페스타 바이 민구",
+  "kind": "new_alumni",
+  "applied_at": "2026-12-05",
+  "day_kst": "2026-12-05",
+  "event_id": "ai-link_a892491ce6ff:create",
+  "gate": "checking",
+  "sources": [
+   "http://enewstoday.co.kr/news/articleList.html?sc_area=A&sc_word=%EA%B0%95%EB%AF%BC%EA%B5%AC+%EC%85%B0%ED%94%84&view_type=sm"
+  ]
+ },
+ {
+  "id": "kg-7d107b269803",
+  "name": "차오상차오 시청점",
+  "kind": "new_alumni",
+  "applied_at": "2026-12-05",
+  "day_kst": "2026-12-05",
+  "event_id": "ai-link_c15f9c8d7932:create",
+  "gate": "checking",
+  "sources": [
+   "https://hani.co.kr/arti/international/china/1289626.html"
+  ]
  }
 ]
