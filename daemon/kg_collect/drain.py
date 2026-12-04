@@ -26,7 +26,7 @@ KST = ZoneInfo('Asia/Seoul')
 GAPS = (('03:05', '06:50'), ('08:05', '10:50'), ('14:05', '21:50'))
 DAEMON = 'kg-extract-drain'
 # Parallel codex turns for --codex (KG_CODEX_WORKERS overrides; 1 disables the lookahead).
-CODEX_WORKERS = 8
+CODEX_WORKERS = 4
 CODEX_EXTRACT_MAX = 100000
 STAGES = ('extract', 'gaps', 'apply', 'quality')
 BACKLOG = "SELECT COUNT(*) FROM fetch_record WHERE outcome='ok' AND text_chars>0 AND extracted_at IS NULL"
