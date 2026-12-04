@@ -97,6 +97,9 @@ if 'kg_collect' in args:
     print(json.dumps({{'status':'succeeded','run_id':'fixture','ai':'enabled','cost_used':0.1,'ai_reason':os.environ.get('TEST_COLLECT_REASON','none')}}))
 elif 'kg_ai' in args:
     if '--acknowledge-merged' in args: sys.exit(0 if args[-1]=='--acknowledge-merged' else 2)
+    if os.environ.get('TEST_REVIEW_WRITE'):
+        pathlib.Path('data/seed.json').write_text('{{"partial":true}}\\n')
+        pathlib.Path('data/ai_review_log.jsonl').write_bytes(b'{{"partial"')
     if os.environ.get('TEST_REVIEW_EXIT'): sys.exit(int(os.environ['TEST_REVIEW_EXIT']))
     print('AI_REVIEW approved=0 rejected=0 published=0 reason='+os.environ.get('TEST_REVIEW_REASON','none')+' promotion_skips={{"no_chef":2,"temporary":1}}')
 elif 'kg_daemon' in args: print(json.dumps({{'status':'succeeded','ai':'enabled','ai_reason':os.environ.get('TEST_DAEMON_REASON','none')}}))
@@ -210,6 +213,7 @@ def test_review_timeout_stops_before_staging(pipeline):
     p, commands = pipeline(TEST_REVIEW_EXIT='124')
     assert p.returncode == 124
     assert 'RESULT=FAILED stage=ai_review_backlog' in p.stdout
+    assert 'git restore --source=basesha --staged --worktree -- data/seed.json data/ai_review_log.jsonl' in commands
     assert 'git add' not in commands and 'git push' not in commands
 
 
@@ -349,6 +353,8 @@ def local_pipeline(pipeline):
     (repo/'sources/registry.discovered.yaml').write_text('original\n')
     (repo/'scripts').mkdir()
     (repo/'scripts/fixture').touch()
+    (repo/'data/seed.json').write_text('{}\n')
+    (repo/'data/ai_review_log.jsonl').touch()
     (repo/'.gitignore').write_text('data_store/\n')
     git('add','.')
     git('commit','-qm','base')
@@ -399,6 +405,15 @@ def test_pipeline_failure_restores_sources_and_empty_crawl_branch(local_pipeline
     assert local_pipeline.git('branch','--list','crawl/*')==''
     assert (local_pipeline.repo/'sources/registry.discovered.yaml').read_text()=='original\n'
     assert (local_pipeline.repo/'sources/untracked.yaml').read_text()=='keep\n'
+
+
+def test_review_failure_restores_seed_and_audit_in_a_real_checkout(local_pipeline):
+    p, commands = local_pipeline(TEST_REVIEW_WRITE='1', TEST_REVIEW_EXIT='124')
+    assert p.returncode == 124 and 'stage=ai_review_backlog' in p.stdout
+    assert local_pipeline.git('status', '--porcelain', '--untracked-files=no') == ''
+    assert local_pipeline.git('branch', '--show-current') == 'main'
+    assert local_pipeline.git('branch', '--list', 'crawl/*') == ''
+    assert 'git push' not in commands and 'gh pr create' not in commands
 
 
 def test_pipeline_cleanup_failure_preserves_exit_code(local_pipeline):

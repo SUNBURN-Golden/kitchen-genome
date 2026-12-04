@@ -42,10 +42,14 @@ finish() {
   local rc=$?
   trap '' HUP INT TERM
   if [ "$rc" != 0 ] && [ "$CRAWL_CREATED" = 1 ] && [ "$PR_SUCCEEDED" = 0 ]; then
-    # Restore tracked sources only; keep any crawl commits and any other current branch.
     {
       git checkout -q -- sources || true
       if [ "$(git symbolic-ref -q --short HEAD)" = "$BR" ] && [ "$(git rev-parse HEAD)" = "$BASE_SHA" ]; then
+        # A review-stage failure can replay delivery from SQLite on the next crawl.
+        case "$STAGE" in
+          ai_review_backlog|ai_review)
+            git restore --source="$BASE_SHA" --staged --worktree -- data/seed.json data/ai_review_log.jsonl || true;;
+        esac
         to_main; git branch -D "$BR" || true
       fi
     } >/dev/null 2>&1 || true

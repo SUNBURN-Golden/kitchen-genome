@@ -50,8 +50,7 @@ CONTEXT = 160
 MAX_OCC = 3
 LABEL_KO = {'career': '경력', 'employment_claim': '근무', 'opening': '오픈', 'closure': '폐업', 'relocation': '이전',
             'rename': '이름 변경', 'menu': '메뉴', 'collab': '협업', 'mentorship_claim': '사사'}
-# Wall-time budget for one review pass. daily_pipeline.sh kills kg_ai at 600 s (exit 124), which lost the
-# summary line and the delivery/reconcile tail on 2026-11-28; stop starting new calls early and finish cleanly.
+# Stop starting calls early so delivery and reconciliation can finish before the shell timeout.
 BUDGET_SEC = float(os.environ.get('KG_AI_REVIEW_BUDGET_SEC', '480'))
 CALL_RESERVE_SEC = float(os.environ.get('KG_AI_REVIEW_CALL_RESERVE_SEC', '120'))
 BUDGET_STOPS = {'time_budget', 'deadline'}
@@ -264,23 +263,33 @@ def _annotation_targets(seed):
             if (rid := promotion._identifier(entry.get('review_id')))}
 
 
-def publish(seed, site, entry, targets=None):
+def _publish_match(site, entry):
+    venue = entry['restaurant']
+    blocked = venue and (promotion._venue_reason(venue) or promotion._venue_tail_reason(
+        entry.get('quote') or '', venue, other=entry.get('chef')))
+    return None if blocked else site.match({
+        'restaurant_text': venue, 'chef_text': entry['chef']})
+
+
+def _target(match):
+    return f'{match[0]}:{match[1]["id"]}' if match else 'unlinked'
+
+
+def publish(seed, site, entry, targets=None, *, reviewed_target=None):
     """Append the reviewed quote once per review, preserving independent proofs."""
     if targets is None:
         targets = _annotation_targets(seed)
     rid = entry['review_id']
     if rid in targets:
         return targets[rid], False
-    venue = entry['restaurant']
-    blocked = venue and (promotion._venue_reason(venue) or promotion._venue_tail_reason(
-        entry.get('quote') or '', venue, other=entry.get('chef')))
-    m = None if blocked else site.match({
-        'restaurant_text': venue, 'chef_text': entry['chef']})
-    if m:
-        target = f'{m[0]}:{m[1]["id"]}'
-        lst = m[1].setdefault('ai_reviewed', [])
+    match = _publish_match(site, entry)
+    target = _target(match)
+    # An hourly decision can outlive a change to the seed's name or alias mapping.
+    if reviewed_target is not None and reviewed_target != target:
+        match, target = None, 'unlinked'
+    if match:
+        lst = match[1].setdefault('ai_reviewed', [])
     else:
-        target = 'unlinked'
         lst = seed.setdefault('ai_reviewed_unlinked', [])
     lst.append(entry)
     targets[rid] = target
@@ -347,7 +356,7 @@ def _finish_delivery(conn, seed, seed_path, log_path, raw_dir, stats, now, *, ma
         rec = delivery['audit']
         entry = delivery.get('entry')
         if entry and review_id not in denied:
-            rec['target'], added = publish(seed, site, entry, targets)
+            rec['target'], added = publish(seed, site, entry, targets, reviewed_target=delivery.get('reviewed_target'))
             rec['published'] = added or (rec['action'], review_id) not in audit
             stats['published'] += int(added)
         pending.append((rec, review_id))
@@ -434,7 +443,10 @@ def _remaining_stats(conn, stats):
 
 def review(conn, seed_path, log_path, raw_dir, *, client=None, limit=None, budget_sec=None, clock=time.monotonic,
            workers=1, seed=None, deferred=False, managed=False, delivery_only=False, codex=False, owner='daily',
-           deadline=None, call_reserve=CALL_RESERVE_SEC, write_phase=lambda: None, checkpoint=lambda stats: None):
+           deadline=None, call_reserve=CALL_RESERVE_SEC, write_phase=lambda: None, checkpoint=lambda stats: None,
+           tail_expired=None):
+    from kg_collect.recheck import reconcile
+
     now = utcnow()
     if deadline is None:
         budget_sec = BUDGET_SEC if budget_sec is None else budget_sec
@@ -452,6 +464,8 @@ def review(conn, seed_path, log_path, raw_dir, *, client=None, limit=None, budge
     if limit:
         items = items[:limit]
     if not items:
+        write_phase()
+        reconcile(conn, expired=tail_expired)
         _remaining_stats(conn, stats)
         return stats
     site = Site(seed)
@@ -473,24 +487,32 @@ def review(conn, seed_path, log_path, raw_dir, *, client=None, limit=None, budge
         client.deadline_clock = clock
         client.before_dispatch = lambda task, provider: write_phase()
 
-    def decide(f, decision, reason, meta):
+    def decide(decisions, meta):
         write_phase()
         ts = utcnow()
-        rec = {'at': ts, 'at_kst': kst_now(), 'action': decision, 'review_id': f['review_id'], 'extraction_id': f['extraction_id'],
-               'label': f['label'], 'quote': sanitize_before_store(f['quote'] or '')[0], 'src': f['canonical_url'], 'reason': reason, 'model_meta': meta}
-        delivery = {'audit': rec}
-        if deferred or managed:
-            delivery['crawl_managed'] = True
-        if decision == 'approve':
-            delivery['entry'] = annotation(f, f['review_id'], ts)
+        at_kst = kst_now()
+        committed = []
         with write(conn):
             write_phase()
-            if not _close(conn, f['review_id'], decision, reason, meta, ts, delivery=delivery):
-                return False
-            if f.get('candidate_id'):
-                conn.execute('UPDATE candidate_fact SET resolution=? WHERE candidate_id=?', ('needs_review' if decision == 'approve' else 'rejected', f['candidate_id']))
-        stats['approved' if decision == 'approve' else 'rejected'] += 1
-        return True
+            for f, decision, reason in decisions:
+                rec = {'at': ts, 'at_kst': at_kst, 'action': decision, 'review_id': f['review_id'], 'extraction_id': f['extraction_id'],
+                       'label': f['label'], 'quote': sanitize_before_store(f['quote'] or '')[0], 'src': f['canonical_url'], 'reason': reason, 'model_meta': meta}
+                delivery = {'audit': rec}
+                if deferred or managed:
+                    delivery['crawl_managed'] = True
+                if decision == 'approve':
+                    entry = delivery['entry'] = annotation(f, f['review_id'], ts)
+                    if deferred:
+                        delivery['reviewed_target'] = _target(_publish_match(site, entry))
+                if not _close(conn, f['review_id'], decision, reason, meta, ts, delivery=delivery):
+                    continue
+                if f.get('candidate_id'):
+                    conn.execute('UPDATE candidate_fact SET resolution=? WHERE candidate_id=?',
+                                 ('needs_review' if decision == 'approve' else 'rejected', f['candidate_id']))
+                committed.append(decision)
+        stats['approved'] += committed.count('approve')
+        stats['rejected'] += committed.count('reject')
+        return len(committed)
 
     groups = {}
     sources, article_keys, targets = {}, {}, {}
@@ -534,7 +556,7 @@ def review(conn, seed_path, log_path, raw_dir, *, client=None, limit=None, budge
                 why = 'skipped_no_targets'
                 stats['skipped_no_targets'] += 1
         if why:
-            if decide(f, 'reject', why, None):
+            if decide([(f, 'reject', why)], None):
                 stats['prechecked_rejects'] += 1
             checkpoint(stats)
             continue
@@ -609,8 +631,7 @@ def review(conn, seed_path, log_path, raw_dir, *, client=None, limit=None, budge
     if not deferred:
         _finish_delivery(conn, seed, seed_path, log_path, raw_dir, stats, now, managed=managed)
     stats['candidates_closed'] += close_linked_candidates(conn, utcnow())
-    from kg_collect.recheck import reconcile
-    reconcile(conn)
+    reconcile(conn, expired=tail_expired)
     _remaining_stats(conn, stats)
     if stats['stopped'] in BUDGET_STOPS:
         accounted = ('approved', 'rejected', 'failed', 'skipped_unknown_attempt', 'quarantined')
@@ -633,11 +654,12 @@ def _run_batches(queue, client, stats, decide, checkpoint, write_phase, payload_
 
     def finish(batch, result=None, error=None):
         if error is None:
-            meta = dict(client.last_meta)
+            decisions = []
             for f in batch:
-                r = result[f['extraction_id']]
-                decide(f, r['decision'], 'model: ' + r['reason'], meta)
-                checkpoint(stats)
+                verdict = result[f['extraction_id']]
+                decisions.append((f, verdict['decision'], 'model: ' + verdict['reason']))
+            decide(decisions, dict(client.last_meta))
+            checkpoint(stats)
             return
         code = getattr(error, 'code', str(error)).split(' ')[0]
         if code == 'attempts_exhausted':
@@ -656,7 +678,7 @@ def _run_batches(queue, client, stats, decide, checkpoint, write_phase, payload_
             if len(batch) > 1:
                 split(batch)
             else:
-                decide(batch[0], 'reject', 'review_unavailable: model returned no valid review (' + code + ')', None)
+                decide([(batch[0], 'reject', 'review_unavailable: model returned no valid review (' + code + ')')], None)
         else:
             stats['stopped'] = stats['stopped'] or client.stopped or code
             if concurrent and code not in BUDGET_STOPS:
@@ -711,7 +733,7 @@ def _run_batches(queue, client, stats, decide, checkpoint, write_phase, payload_
                     if len(batch) > 1:
                         split(batch)
                     else:
-                        decide(batch[0], 'reject', 'review_unavailable: context_too_large', None)
+                        decide([(batch[0], 'reject', 'review_unavailable: context_too_large')], None)
                         checkpoint(stats)
                     continue
                 if deadline is not None and clock() + call_reserve > deadline:

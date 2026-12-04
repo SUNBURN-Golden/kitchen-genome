@@ -14,7 +14,7 @@ from kg_ai import review
 from kg_ai.deepseek import FALLBACK_CODES, NON_FALLBACK_CODES, NONSTOP, RETRYABLE
 from kg_collect import drain as collect_drain, site_publish
 from kg_collect.cycle import COLLECT_CONFIG
-from kg_daemon.db import connect, db_busy_error, migrate, new_id, utcnow
+from kg_daemon.db import connect, migrate, new_id, utcnow
 from kg_daemon.runner import Daemon
 
 WORKERS = 8
@@ -82,7 +82,6 @@ def _review_worker(db, *, owner, wall, work_until, model_until, clock, send, **o
         migrate(conn)
         if not _lease(conn, owner, wall, clock).acquire_lock():
             return {'result': {'status': 'skipped', 'reason': 'locked_collect'}}
-        send({'lease': True})
 
         def write_phase():
             collect_drain._set_busy_timeout(conn, busy_ms, work_until, clock)
@@ -94,7 +93,8 @@ def _review_worker(db, *, owner, wall, work_until, model_until, clock, send, **o
 
         try:
             stats = review.review(conn, deadline=model_until, clock=clock, owner=owner,
-                                  write_phase=write_phase, checkpoint=checkpoint, **options)
+                                  write_phase=write_phase, checkpoint=checkpoint,
+                                  tail_expired=lambda: clock() >= work_until, **options)
         except LeaseLost:
             return {'result': {'status': 'failed', 'reason': 'lease_lost'}}
         return {'stats': stats, 'result': {'status': 'succeeded', 'reason': 'none'}}

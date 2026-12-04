@@ -295,6 +295,101 @@ def test_low_balance_fallback_replays_ended_sol_reservations_only(env):
     assert conn.execute("SELECT COUNT(*) FROM ai_request WHERE provider='sol' AND state='done'").fetchone()[0] == 2
 
 
+def test_interrupted_sol_correction_reuses_its_reservation(env):
+    conn, seed, log, raw = env
+    add_article_findings(conn, 'a', 1)
+    requests = []
+
+    def backup(payload, key):
+        requests.append(payload)
+        if len(requests) == 1:
+            return response({})
+        if len(requests) == 2:
+            raise deepseek.DeepSeekError('transport_unknown')
+        return approve(payload, key)
+
+    def run():
+        client = deepseek.Client(Budget(meter(conn)), key='', fallback_provider='sol',
+                                 fallback_key='mock-cli', fallback_transport=backup)
+        return review.review(conn, seed, log, raw, client=client, deferred=True, workers=3)
+
+    assert run()['remaining'] == 1
+    assert run()['approved'] == 1
+    assert requests[0] != requests[1] == requests[2]
+    assert dict(conn.execute('SELECT state, count(*) FROM ai_request GROUP BY state')) == {'failed': 1, 'done': 1}
+
+
+def test_batch_close_failure_replays_settled_result(env, monkeypatch):
+    conn, seed, log, raw = env
+    add_article_findings(conn, 'a', 2)
+    requests = []
+
+    def transport(payload, key):
+        requests.append(payload)
+        return approve(payload, key)
+
+    def run():
+        client = deepseek.Client(Budget(meter(conn)), key='mock', transport=transport,
+                                 balance_transport=healthy_balance)
+        return review.review(conn, seed, log, raw, client=client, deferred=True, workers=3)
+
+    close = review._close
+
+    def fail_second(conn, review_id, *args, **kwargs):
+        if kwargs['delivery']['audit']['extraction_id'] == 'a:1':
+            raise RuntimeError('interrupted decision write')
+        return close(conn, review_id, *args, **kwargs)
+
+    with monkeypatch.context() as failure:
+        failure.setattr(review, '_close', fail_second)
+        with pytest.raises(RuntimeError, match='interrupted decision write'):
+            run()
+    assert review.remaining_reviews(conn) == 2 and pending(conn) == []
+    assert conn.execute('SELECT state FROM ai_request').fetchone()[0] == 'done'
+    assert run()['approved'] == 2 and len(requests) == 1
+
+
+def test_delivery_avoids_reattaching_quote_after_venue_alias_moves(env):
+    conn, seed, log, raw = env
+    add_article_findings(conn, 'a', 1)
+    client = deepseek.Client(Budget(meter(conn)), key='mock', transport=approve, balance_transport=healthy_balance)
+    assert review.review(conn, seed, log, raw, client=client, deferred=True)['approved'] == 1
+    [delivery] = pending(conn)
+    assert delivery['reviewed_target'] == 'restaurant:r1'
+    current = json.loads(seed.read_bytes())
+    original, other = current['restaurants']
+    original['name'] = '첫번째 장소'
+    other['prev_names'] = ['달빛정원']
+    seed.write_text(json.dumps(current, ensure_ascii=False))
+    review._finish_delivery(conn, current, seed, log, raw, review.empty_stats(), review.utcnow(), managed=True)
+    assert 'ai_reviewed' not in other
+    assert current['ai_reviewed_unlinked'] == [delivery['entry']]
+    assert json.loads(log.read_text())['target'] == 'unlinked'
+
+
+def test_managed_delivery_does_not_resurrect_rolled_back_annotation(env):
+    conn, seed, log, raw = env
+    add_article_findings(conn, 'a', 1)
+    client = deepseek.Client(Budget(meter(conn)), key='mock', transport=approve, balance_transport=healthy_balance)
+    assert review.review(conn, seed, log, raw, client=client, deferred=True)['approved'] == 1
+    rid = pending(conn)[0]['entry']['review_id']
+
+    def deliver():
+        current = json.loads(seed.read_bytes())
+        review._finish_delivery(conn, current, seed, log, raw, review.empty_stats(), review.utcnow(), managed=True)
+
+    deliver()
+    rollback = Path(review.ROOT) / 'scripts/ai_review_rollback.py'
+    subprocess.run([sys.executable, str(rollback), '--seed', str(seed), '--log', str(log), '--review-id', rid],
+                   check=True, capture_output=True)
+    withdrawn_files = seed.read_bytes(), log.read_bytes()
+    deliver()
+    assert (seed.read_bytes(), log.read_bytes()) == withdrawn_files and len(pending(conn)) == 1
+    assert [r['action'] for r in promotion.audit_rows(log)] == ['approve', 'rollback']
+    review.acknowledge_deliveries(conn, json.loads(seed.read_bytes()), list(promotion.audit_rows(log)))
+    assert pending(conn) == []
+
+
 def test_expired_after_reservation_undoes_only_undispatched_turn(env, monkeypatch):
     conn, seed, log, raw = env
     add_article_findings(conn, 'a', 1)
