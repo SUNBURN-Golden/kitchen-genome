@@ -347,6 +347,42 @@ class Adapters:
         self.stats['findings'] = before['findings'] + len(results)
         return results
 
+    def planned_extract_payload(self, doc, recs, gaz):
+        """Request body _extract_window() would send for a fresh single-window document, else None.
+
+        Read-only and stats-free, for a speculative prefetch (drain --codex). It mirrors the
+        gates in _extract_window(); a body that differs from the one actually sent is
+        simply never used.
+        """
+        client = self.client
+        if len(web_text(doc.text)) > 12000:
+            return None
+        text = web_text(doc.text[:12000])
+        url = getattr(doc, 'canonical_url', None) or doc.url
+        if not text or entertainment_reason(url, text):
+            return None
+        gate = eligibility(gaz, text)
+        mentions, options = gate['spans'], gate['target_ids']
+        if not options:
+            return None
+        if not recs and not gaz.conn.execute("SELECT 1 FROM gap WHERE state='open' AND target_id IN (%s) LIMIT 1" % ','.join('?' * len(options)), tuple(options)).fetchone():
+            return None
+        from .extract import needs_model
+        if recs and not any(needs_model(r) for r in recs):
+            return None
+        targets = list({m['target_id']: {k: m.get(k) for k in ('target_id', 'kind', 'name_ko', 'name_en')} for m in mentions if m.get('target_id')}.values())
+        body = {'url': url, 'published_at': doc.published_at, 'known_targets': targets,
+                'snapshot_key': getattr(doc, 'snapshot_key', None), 'source_start': getattr(doc, 'source_start', 0),
+                'workload': 'fresh', 'rule_ambiguities': sorted({r.get('ambiguity') or '' for r in recs})}
+        fitted = text_that_fits(client, EXTRACT_INSTRUCTION, body, 4096, text)
+        if fitted is None or len(fitted) < len(text) or not eligibility(gaz, fitted)['target_ids']:
+            return None
+        provider = client.fallback_provider if (client.primary_paused or not client.key) and client.fallback_available else 'deepseek'
+        _, payload = client._payload(EXTRACT_INSTRUCTION, article_data(body, fitted), 4096, None, provider=provider)
+        if client.budget.lookup(client._request_key('web-extract-2', payload)) is not None:
+            return None
+        return payload
+
     def prefilter_miss(self, doc):
         """Record the normal local web decision after the caller proves no aliases can match."""
         self.defer_reason = None

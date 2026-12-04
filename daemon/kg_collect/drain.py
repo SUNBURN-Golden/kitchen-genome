@@ -25,6 +25,9 @@ from . import cycle, lineage, site_publish
 KST = ZoneInfo('Asia/Seoul')
 GAPS = (('03:05', '06:50'), ('08:05', '10:50'), ('14:05', '21:50'))
 DAEMON = 'kg-extract-drain'
+# Parallel codex turns for --codex (KG_CODEX_WORKERS overrides; 1 disables the lookahead).
+CODEX_WORKERS = 8
+CODEX_EXTRACT_MAX = 100000
 STAGES = ('extract', 'gaps', 'apply', 'quality')
 BACKLOG = "SELECT COUNT(*) FROM fetch_record WHERE outcome='ok' AND text_chars>0 AND extracted_at IS NULL"
 EXTRACT_COUNTS = ('visited', 'docs', 'new_extractions', 'first_pass_completed', 'version_reruns_completed',
@@ -143,7 +146,106 @@ def _ai_reason(value):
     return 'other' if value else None
 
 
-def _run_worker(db, *, deepseek, limit, owner, extract_until, work_until, lock_until, busy_ms, send):
+class CodexLookahead:
+    """Plan the next documents' lineage requests and start their Codex turns early.
+
+    The serial extraction loop still sends, validates and stores every request
+    itself; it just finds the matching turn already running (kg_ai.sol.Prefetch).
+    Planning is read-only and best effort: any planning error skips the prefetch.
+    """
+
+    def __init__(self, conn, bot, prefetch, *, horizon=400):
+        self.conn, self.bot, self.prefetch, self.horizon = conn, bot, prefetch, horizon
+        self.next = 0
+        self.planned = {}
+        self.off_hosts = None
+
+    def __call__(self, rows, index, gaz, tier_of):
+        from . import recheck
+        from .cycle import job_context, load_doc
+
+        for old in [i for i in self.planned if i < index]:
+            self.prefetch.drop(self.planned.pop(old))
+        client = self.bot.ai.client if self.bot.ai else None
+        if client is None or client.status != 'enabled' or client.key or client.fallback_provider != 'sol':
+            return
+        self.next = max(self.next, index)
+        # Fill the bounded queue, not just the idle workers: the loop may then block on one
+        # slow turn while the pool keeps working through the next documents.
+        while self.next < len(rows) and self.next < index + self.horizon and self.prefetch.room():
+            row, self.next = rows[self.next], self.next + 1
+            try:
+                if recheck.active_for_fetch(self.conn, row):
+                    continue
+                doc = load_doc(self.conn, self.bot.raw, row)
+                if doc.items or not doc.text:
+                    continue
+                _job, jctx = job_context(self.conn, row)
+                tier = tier_of(doc.host)
+                payloads = []
+                web = self._web_payload(doc, gaz, tier, jctx)
+                if web is not None:
+                    payloads.append(web)
+                payloads += lineage.prefetch_payloads(self.conn, doc, gaz, tier, client, context=bool(jctx))
+            except Exception:
+                continue
+            submitted = [p for p in payloads if self.prefetch.submit(p)]
+            if submitted:
+                self.planned[self.next - 1] = submitted
+
+
+    def _web_payload(self, doc, gaz, tier, jctx):
+        from .extract import extract_text
+        from .pipeline import official_hosts
+
+        if self.off_hosts is None:
+            self.off_hosts = official_hosts(self.conn)
+        recs = extract_text(doc.text, gaz=gaz, host=doc.host, published_at=doc.published_at, tier=tier, ctx=jctx,
+                            ocr_conf=getattr(doc, 'ocr_conf', None), official_hosts=self.off_hosts,
+                            content_hash=(doc.content_hash or '') + (doc.published_at or ''))
+        return self.bot.ai.planned_extract_payload(doc, recs, gaz)
+
+
+def _use_codex():
+    """Make the logged-in codex CLI (Sol) the only model provider in this worker process."""
+    from kg_ai import sol
+
+    if not sol.available():
+        raise RuntimeError('codex CLI unavailable')
+    os.environ['KG_AI_BACKUP'] = 'sol'
+    os.environ.pop('DEEPSEEK_API_KEY', None)
+    # The per-run Sol web-extract cap assumes serial worst-case turns (one per 240 s of
+    # window). Parallel turns mostly return at once; the before-deadline check still applies.
+    os.environ.setdefault('KG_SOL_EXTRACT_MAX', str(CODEX_EXTRACT_MAX))
+
+
+def _run_worker(db, *, deepseek, limit, owner, extract_until, work_until, lock_until, busy_ms, send, codex=False):
+    prefetch = None
+    if codex:
+        from kg_ai import sol
+
+        try:
+            _use_codex()
+        except RuntimeError:
+            return {'result': {'status': 'failed', 'reason': 'codex_unavailable'}}
+        deepseek = True
+        workers = int(os.environ.get('KG_CODEX_WORKERS') or CODEX_WORKERS)
+        prefetch = sol.start_prefetch(workers) if workers > 1 else None
+    try:
+        message = _run_worker_inner(db, deepseek=deepseek, limit=limit, owner=owner, extract_until=extract_until,
+                                    work_until=work_until, lock_until=lock_until, busy_ms=busy_ms, send=send,
+                                    prefetch=prefetch)
+        if prefetch is not None:
+            message['prefetch'] = dict(prefetch.stats)
+        return message
+    finally:
+        if prefetch is not None:
+            from kg_ai import sol
+
+            sol.stop_prefetch()
+
+
+def _run_worker_inner(db, *, deepseek, limit, owner, extract_until, work_until, lock_until, busy_ms, send, prefetch):
     with closing(connect(str(db))) as conn:
         _set_busy_timeout(conn, busy_ms, work_until)
         migrate(conn)
@@ -158,6 +260,8 @@ def _run_worker(db, *, deepseek, limit, owner, extract_until, work_until, lock_u
             'prepare_extract_visit': lambda: _set_busy_timeout(conn, busy_ms, extract_until),
             'extract_maintenance_expired': lambda: bot.expired(maintenance_until),
         }
+        if prefetch is not None:
+            env['extract_lookahead'] = CodexLookahead(conn, bot, prefetch)
 
         def handle(ctx):
             send({'run_id': ctx.run_id, 'active_stage': ctx.stage})
@@ -366,7 +470,7 @@ def _recover(db, owner, deadline, clock):
     return {}
 
 
-def drain(db, until, *, limit=None, deepseek=False, daily_checkout=None):
+def drain(db, until, *, limit=None, deepseek=False, daily_checkout=None, codex=False):
     from .cli import collect_windows
 
     db = Path(db).resolve()
@@ -401,10 +505,12 @@ def drain(db, until, *, limit=None, deepseek=False, daily_checkout=None):
                     def run(send):
                         return _run_worker(db, deepseek=deepseek, limit=limit, owner=owner,
                                            extract_until=started + extract, work_until=started + work,
-                                           lock_until=lambda: wall - clock(), busy_ms=busy_ms, send=send)
+                                           lock_until=lambda: wall - clock(), busy_ms=busy_ms, send=send, codex=codex)
 
                     progress = _supervise(run, started + work, wall, clock)
                     report.update(progress.get('extract', {}))
+                    if codex:
+                        report['codex'] = progress.get('prefetch', {})
                     report.update(progress.get('result', {'status': 'failed', 'reason': 'worker_exit'}))
                     if report['status'] not in ('succeeded', 'skipped'):
                         report['counts_complete'] = False
@@ -437,3 +543,52 @@ def _append_summary(path, report):
         stream.write(f"[{report['finished_at']}] EXTRACT_DRAIN={report['status']} reason={report['reason']} "
                      f"run={report['run_id']} docs={report['docs']} first_pass={report['first_pass_completed']} "
                      f"new_extractions={report['new_extractions']} ai_docs={ai} remaining={report['remaining']}\n")
+
+
+def _next_gap(now):
+    """(start, end) of the gap containing now, else the next one (possibly tomorrow)."""
+    for day in (0, 1):
+        date = (now + dt.timedelta(days=day)).date()
+        for start, end in GAPS:
+            opens = dt.datetime.combine(date, until_time(start), KST)
+            closes = dt.datetime.combine(date, until_time(end), KST)
+            if now < closes:
+                return max(opens, now), closes
+    raise AssertionError('unreachable')
+
+
+def drain_until_empty(db, *, codex=False, deepseek=False, daily_checkout=None, log=None,
+                      sleep=time.sleep, now=seoul_now, run=None, idle_limit=6, idle_sleep=600, busy_sleep=60):
+    """Run drain() back to back, each to the end of its KST gap, until the backlog is empty.
+
+    Outside the gaps it sleeps until the next one opens, so the 07:00 daily pipeline
+    and the heavy-crawl slots keep their time. A drain skipped for a held lock retries
+    after busy_sleep. Runs that complete no document count as idle; idle_limit of them
+    in a row stops the loop (for example a Codex usage limit) instead of spinning.
+    """
+    run = run or drain
+    idle = 0
+    while True:
+        current = now()
+        start, end = _next_gap(current)
+        if start > current:
+            sleep((start - current).total_seconds() + 1)
+            continue
+        report = run(db, end.time(), codex=codex, deepseek=deepseek, daily_checkout=daily_checkout)
+        if log:
+            log(report)
+        if report.get('remaining') == 0:
+            return {'status': 'empty', 'last': report}
+        if report.get('status') == 'skipped' and str(report.get('reason', '')).startswith('locked'):
+            sleep(busy_sleep)
+            continue
+        if report.get('status') == 'skipped':
+            sleep(busy_sleep)
+            continue
+        if report.get('reason') in ('codex_unavailable', 'missing_db', 'startup_error'):
+            return {'status': 'stopped', 'last': report}
+        idle = 0 if report.get('docs') else idle + 1
+        if idle >= idle_limit:
+            return {'status': 'stalled', 'last': report}
+        if idle:
+            sleep(idle_sleep)

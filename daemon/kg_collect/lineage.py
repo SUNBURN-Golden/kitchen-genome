@@ -21,6 +21,7 @@ from .targets import name_key
 VERSION = 'career-span-1'
 PROSE = {'html', 'jsonld', 'browser', 'pdf', 'ocr'}
 WINDOW_CHARS = 6000
+MAX_TOKENS = 4096
 OVERLAP = 240
 FIELDS = ('assertion_id', 'fetch_id', 'canonical_url', 'publisher_group', 'origin_group', 'independent_eligible',
           'published_at', 'content_hash', 'quote_key', 'span_start', 'span_end', 'quote', 'extractor_version',
@@ -441,8 +442,6 @@ def _source(conn, doc, text, tier):
 
 
 def _call(adapter, doc, window, snapshot):
-    from .deepseek import article_data
-
     def validate(obj):
         if not isinstance(obj, dict) or not isinstance(obj.get('assertions'), list):
             raise TaskReject('shape_invalid')
@@ -452,9 +451,36 @@ def _call(adapter, doc, window, snapshot):
             rows.append({'row': row, 'reason': reason})
         return rows
 
-    data = article_data({'url': doc.canonical_url or doc.url, 'published_at': doc.published_at,
+    return adapter.client.call(VERSION, INSTRUCTION, _call_data(doc, window, snapshot), validate,
+                               max_tokens=MAX_TOKENS, list_key='assertions')
+
+
+def _call_data(doc, window, snapshot):
+    from .deepseek import article_data
+
+    return article_data({'url': doc.canonical_url or doc.url, 'published_at': doc.published_at,
                          'snapshot_key': snapshot, 'source_start': window.start, 'language': window.language}, window.text)
-    return adapter.client.call(VERSION, INSTRUCTION, data, validate, max_tokens=4096, list_key='assertions')
+
+
+def prefetch_payloads(conn, doc, gaz, tier, client, *, context=False, focus=()):
+    """Exact request bodies process() would send for this document, for a speculative prefetch.
+
+    Read-only. Bodies already answered in the request ledger are left out. A later
+    mismatch (for example a registry change between planning and processing) only
+    means the prefetched answer is never used.
+    """
+    plan = _plan(conn, doc, gaz, tier, context=context, focus=focus)
+    if plan is None or not plan[-1]:
+        return []
+    text, _lang, metadata, selected = plan
+    snapshot = article_key(metadata['canonical_url'], text)
+    provider = client.fallback_provider if (client.primary_paused or not client.key) and client.fallback_available else 'deepseek'
+    out = []
+    for window in selected:
+        _, payload = client._payload(INSTRUCTION, _call_data(doc, window, snapshot), MAX_TOKENS, None, provider=provider)
+        if client.budget.lookup(client._request_key(VERSION, payload)) is None:
+            out.append(payload)
+    return out
 
 
 def _review(conn, row, reason, now, **details):
@@ -584,29 +610,40 @@ def _check_conflicts(conn, row, now):
                 _review(conn, row, 'career_conflict', now, other_assertion=old['assertion_id'])
 
 
-def process(conn, doc, gaz, tier, adapter, now, *, context=False, focus=(), required=False):
-    """Return completion; transient model failures leave the existing queue resumable."""
+def _plan(conn, doc, gaz, tier, *, context=False, focus=()):
+    """None when the document needs no lineage work, else (text, lang, metadata, windows).
+
+    Read-only; an empty window list means process() records a prefilter miss.
+    """
     if not doc.text:
-        return True
+        return None
     fetch = conn.execute('SELECT * FROM fetch_record WHERE fetch_id=?', (doc.fetch_id,)).fetchone()
     if not fetch or fetch['method'] not in PROSE or fetch['outcome'] != 'ok' or not fetch['text_ref']:
-        return True
+        return None
     if conn.execute('SELECT 1 FROM career_document WHERE fetch_id=? AND extractor_version=?',
                     (doc.fetch_id, VERSION)).fetchone():
-        return True
+        return None
     text = unicodedata.normalize('NFC', doc.text)
     lang = language(text, getattr(doc, 'language', ''))
     metadata = _source(conn, doc, text, tier)
     if not metadata:
-        with conn:
-            record_prefilter_miss(conn, doc, text, lang)
-        return True
+        return text, lang, {'content_hash': digest(text)}, []
     selected = sorted(windows(text, lang, gaz, context or bool(focus) or metadata['source_tier'] == 'official'),
                       key=lambda window: (-window.score, window.start))
+    return text, lang, metadata, selected
+
+
+def process(conn, doc, gaz, tier, adapter, now, *, context=False, focus=(), required=False):
+    """Return completion; transient model failures leave the existing queue resumable."""
+    plan = _plan(conn, doc, gaz, tier, context=context, focus=focus)
+    if plan is None:
+        return True
+    text, lang, metadata, selected = plan
     if not selected:
         with conn:
             record_prefilter_miss(conn, doc, text, lang)
         return True
+    fetch = conn.execute('SELECT * FROM fetch_record WHERE fetch_id=?', (doc.fetch_id,)).fetchone()
     if adapter is None or not hasattr(adapter, 'extract_lineage'):
         return not required
     adapter.client.use_task(VERSION)

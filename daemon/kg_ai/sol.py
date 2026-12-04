@@ -19,7 +19,9 @@ import shutil
 import signal
 import subprocess
 import tempfile
+import threading
 import time
+from concurrent.futures import ThreadPoolExecutor, TimeoutError as FutureTimeout
 
 SOL_MODEL = 'gpt-6.2-sol'
 SOL_EFFORT = 'high'
@@ -188,7 +190,98 @@ def run_cli(cmd, env, cwd, timeout):
     return None, err_text
 
 
-def sol_transport(payload, key=None, timeout=SOL_TIMEOUT_SEC, runner=run_cli):
+class Prefetch:
+    """Speculative, bounded parallel `codex exec` turns for request bodies the caller will send.
+
+    Only the transport is parallel. The client still reserves, validates, stores and
+    accounts for every request in order when it reaches it; sol_transport() then
+    returns the already-running turn for the byte-identical body instead of starting
+    a new one. An answer nobody asks for is dropped, never stored.
+    """
+
+    def __init__(self, workers, *, runner=None, limit=None):
+        self.workers = max(1, int(workers))
+        self.limit = limit or self.workers * 4
+        self.runner = runner
+        self.pool = ThreadPoolExecutor(self.workers, thread_name_prefix='kg-sol-prefetch')
+        self.futures = {}
+        self.lock = threading.Lock()
+        self.stats = {'submitted': 0, 'used': 0, 'dropped': 0}
+
+    def pending(self):
+        with self.lock:
+            return sum(1 for f in self.futures.values() if not f.done())
+
+    def room(self):
+        with self.lock:
+            return len(self.futures) < self.limit
+
+    def submit(self, payload):
+        with self.lock:
+            if payload in self.futures or len(self.futures) >= self.limit:
+                return False
+            self.futures[payload] = self.pool.submit(_dispatch, payload, None, SOL_TIMEOUT_SEC, self.runner or run_cli)
+            self.stats['submitted'] += 1
+            return True
+
+    def take(self, payload):
+        with self.lock:
+            future = self.futures.pop(payload, None)
+            if future is not None:
+                self.stats['used'] += 1
+            return future
+
+    def drop(self, payloads):
+        """Forget bodies the caller has passed without sending."""
+        with self.lock:
+            for payload in payloads:
+                future = self.futures.pop(payload, None)
+                if future is not None:
+                    future.cancel()
+                    self.stats['dropped'] += 1
+
+    def discard(self, keep=()):
+        """Cancel queued turns for bodies not in keep; running ones finish and are dropped."""
+        with self.lock:
+            for payload in [p for p in self.futures if p not in keep]:
+                self.futures.pop(payload).cancel()
+                self.stats['dropped'] += 1
+
+    def close(self):
+        self.discard()
+        self.pool.shutdown(wait=False, cancel_futures=True)
+
+
+_PREFETCH = None
+
+
+def start_prefetch(workers, **kwargs):
+    global _PREFETCH
+    stop_prefetch()
+    _PREFETCH = Prefetch(workers, **kwargs)
+    return _PREFETCH
+
+
+def stop_prefetch():
+    global _PREFETCH
+    if _PREFETCH is not None:
+        _PREFETCH.close()
+    _PREFETCH = None
+
+
+def sol_transport(payload, key=None, timeout=SOL_TIMEOUT_SEC, runner=None):
+    from .deepseek import DeepSeekError
+    future = _PREFETCH.take(payload) if _PREFETCH is not None else None
+    if future is not None and not future.cancel():
+        try:
+            return future.result(timeout=max(0, timeout))
+        except FutureTimeout:
+            # Same as a live turn that missed its deadline: outcome unknown.
+            raise DeepSeekError('transport_unknown') from None
+    return _dispatch(payload, key, timeout, runner or run_cli)
+
+
+def _dispatch(payload, key, timeout, runner):
     from .deepseek import DeepSeekError
     try:
         body = json.loads(payload)

@@ -47,9 +47,14 @@ def main(argv=None) -> int:
     c.add_argument('--no-resume', action='store_true')
     c.add_argument('--no-browser', action='store_true')
     d = sub.add_parser('extract-drain', help='extract stored documents and apply eligible evidence in a KST gap')
-    d.add_argument('--until', required=True, metavar='HH:MM', help='same-day cutoff in Asia/Seoul')
+    when = d.add_mutually_exclusive_group(required=True)
+    when.add_argument('--until', metavar='HH:MM', help='same-day cutoff in Asia/Seoul')
+    when.add_argument('--until-empty', action='store_true',
+                      help='repeat to the end of each KST gap until the backlog is empty')
     d.add_argument('--limit', type=int, help='maximum candidate rows to visit in extraction order')
     d.add_argument('--deepseek', action='store_true', help='enable the daily collector model adapters')
+    d.add_argument('--codex', action='store_true',
+                   help='use only the logged-in codex CLI (gpt-6.2-sol, effort high) as the model, with parallel turns')
     d.add_argument('--daily-repo', help='checkout passed to daily_pipeline.sh (defaults to KG_DAILY_REPO or /tmp/kg)')
     sub.add_parser('status')
     sub.add_parser('scoreboard')
@@ -74,13 +79,23 @@ def main(argv=None) -> int:
     a = ap.parse_args(argv)
     if a.cmd == 'extract-drain':
         from . import drain
+        if a.limit is not None and a.limit <= 0:
+            d.error('--limit must be positive')
+        if a.until_empty:
+            if a.limit is not None:
+                d.error('--limit applies to one --until run')
+
+            def log(report):
+                print(json.dumps(report, ensure_ascii=False), flush=True)
+
+            result = drain.drain_until_empty(a.db, codex=a.codex, deepseek=a.deepseek, daily_checkout=a.daily_repo, log=log)
+            print(json.dumps({'loop': result['status']}, ensure_ascii=False), flush=True)
+            return 0 if result['status'] == 'empty' else 1
         try:
             until = drain.until_time(a.until)
         except ValueError as exc:
             d.error(str(exc))
-        if a.limit is not None and a.limit <= 0:
-            d.error('--limit must be positive')
-        report = drain.drain(a.db, until, limit=a.limit, deepseek=a.deepseek, daily_checkout=a.daily_repo)
+        report = drain.drain(a.db, until, limit=a.limit, deepseek=a.deepseek, daily_checkout=a.daily_repo, codex=a.codex)
         print(json.dumps(report, ensure_ascii=False))
         return 0 if report['status'] in ('succeeded', 'skipped', 'deferred') else 1
     conn = connect(a.db)
