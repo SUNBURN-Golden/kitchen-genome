@@ -14,6 +14,7 @@ import signal
 import socket
 import sqlite3
 import subprocess
+import threading
 import time
 from zoneinfo import ZoneInfo
 
@@ -52,15 +53,17 @@ def seoul_now():
 
 def cutoff_clock(wall_start, monotonic_start):
     adjustment = 0.0
+    lock = threading.Lock()
 
     def clock():
         nonlocal adjustment
-        elapsed = time.monotonic() - monotonic_start
-        civil_elapsed = (seoul_now() - wall_start).total_seconds()
-        # A clock correction can take time out of a slot once. A later
-        # backwards adjustment cannot give that time back.
-        adjustment = max(adjustment, civil_elapsed - elapsed)
-        return monotonic_start + elapsed + adjustment
+        with lock:
+            elapsed = time.monotonic() - monotonic_start
+            civil_elapsed = (seoul_now() - wall_start).total_seconds()
+            # A clock correction can take time out of a slot once. A later
+            # backwards adjustment cannot give that time back.
+            adjustment = max(adjustment, civil_elapsed - elapsed)
+            return monotonic_start + elapsed + adjustment
 
     return clock
 
@@ -72,7 +75,7 @@ def until_time(value):
 
 
 def window(now, until):
-    cutoff = dt.datetime.combine(now.date(), until, KST)
+    cutoff = until if isinstance(until, dt.datetime) else dt.datetime.combine(now.date(), until, KST)
     if cutoff <= now:
         return None, 'expired'
     for start, end in GAPS:
@@ -557,8 +560,38 @@ def _next_gap(now):
     raise AssertionError('unreachable')
 
 
+def drain_with_review(db, until, *, codex=False, deepseek=False, daily_checkout=None, limit=None):
+    from kg_ai import drain as review_drain
+
+    now = seoul_now()
+    cutoff, _ = window(now, until)
+    deadline = cutoff or (until if isinstance(until, dt.datetime) else dt.datetime.combine(now.date(), until, KST))
+    review = review_drain.drain(db, deadline, codex=codex, daily_checkout=daily_checkout)
+    if review['reason'] in ('locked_daily', 'locked_heavy', 'locked_collect', 'signal'):
+        report = {'status': review['status'], 'reason': review['reason']}
+    else:
+        report = drain(db, deadline, codex=codex, deepseek=deepseek, daily_checkout=daily_checkout, limit=limit)
+    # Extraction can add reviews after the review window reports its count.
+    remaining, reviewed_remaining = _queue_counts(db)
+    report.update(remaining=remaining, review_remaining=reviewed_remaining, review=review)
+    return report
+
+
+def _queue_counts(db):
+    path = Path(db).resolve()
+    try:
+        with closing(sqlite3.connect(path.as_uri() + '?mode=ro', uri=True, timeout=0.25)) as conn:
+            end = time.monotonic() + 0.5
+            conn.set_progress_handler(lambda: time.monotonic() >= end, 1000)
+            return conn.execute(f"""SELECT ({BACKLOG}),
+                (SELECT COUNT(*) FROM review_queue WHERE reason='ai_inference' AND state='open')""").fetchone()
+    except sqlite3.Error:
+        return None, None
+
+
 def drain_until_empty(db, *, codex=False, deepseek=False, daily_checkout=None, log=None,
-                      sleep=time.sleep, now=seoul_now, run=None, idle_limit=6, idle_sleep=600, busy_sleep=60):
+                      review_first=False, sleep=time.sleep, now=seoul_now, run=None,
+                      idle_limit=6, idle_sleep=600, busy_sleep=60):
     """Run drain() back to back, each to the end of its KST gap, until the backlog is empty.
 
     Outside the gaps it sleeps until the next one opens, so the 07:00 daily pipeline
@@ -566,19 +599,26 @@ def drain_until_empty(db, *, codex=False, deepseek=False, daily_checkout=None, l
     after busy_sleep. Runs that complete no document count as idle; idle_limit of them
     in a row stops the loop (for example a Codex usage limit) instead of spinning.
     """
-    run = run or drain
+    run = run or (drain_with_review if review_first else drain)
+    if review_first:
+        from kg_ai.drain import TERMINAL
+
     idle = 0
     while True:
         current = now()
         start, end = _next_gap(current)
         if start > current:
+            if review_first and _queue_counts(db) == (0, 0):
+                return {'status': 'empty', 'last': None}
             sleep((start - current).total_seconds() + 1)
             continue
-        report = run(db, end.time(), codex=codex, deepseek=deepseek, daily_checkout=daily_checkout)
+        report = run(db, end if review_first else end.time(), codex=codex, deepseek=deepseek, daily_checkout=daily_checkout)
         if log:
             log(report)
-        if report.get('remaining') == 0:
+        if report.get('remaining') == 0 and (not review_first or report.get('review_remaining') == 0):
             return {'status': 'empty', 'last': report}
+        if report.get('reason') == 'signal':
+            return {'status': 'stopped', 'last': report}
         if report.get('status') == 'skipped' and str(report.get('reason', '')).startswith('locked'):
             sleep(busy_sleep)
             continue
@@ -587,7 +627,14 @@ def drain_until_empty(db, *, codex=False, deepseek=False, daily_checkout=None, l
             continue
         if report.get('reason') in ('codex_unavailable', 'missing_db', 'startup_error'):
             return {'status': 'stopped', 'last': report}
-        idle = 0 if report.get('docs') else idle + 1
+        review = report.get('review', {})
+        if review_first and report.get('remaining') == 0:
+            if review.get('reason') in TERMINAL:
+                return {'status': 'stopped', 'last': report}
+            if review.get('reason') == 'stalled':
+                return {'status': 'stalled', 'last': report}
+        progress = report.get('docs') or any(review.get(key) for key in ('approved', 'rejected', 'candidates_closed'))
+        idle = 0 if progress else idle + 1
         if idle >= idle_limit:
             return {'status': 'stalled', 'last': report}
         if idle:

@@ -28,23 +28,28 @@ class Budget:
         if type(tokens) is not int or tokens <= 0:
             raise ValueError('invalid request size')
         with self.conn:
+            self.conn.execute('SAVEPOINT model_reservation')
             if replace_owner is not None:
                 # Replace the observed reservation atomically, including for correction keys.
                 released = self.conn.execute("""DELETE FROM ai_request
                     WHERE request_key=? AND run_id=? AND state='unknown' AND units=0""", (key, replace_owner))
                 if not released.rowcount:
+                    self.conn.execute('RELEASE model_reservation')
                     return False
             cur = self.conn.execute("""INSERT INTO ai_request(request_key,run_id,day,task,model,state,units,
                   reserved_tokens,created_at,workload,provider) VALUES (?,?,?,?,?,'unknown',0,?,?,?,?)
                   ON CONFLICT(request_key) DO NOTHING""",
                   (key, self.meter.run_id, self.day(), task, model, tokens, utcnow(), self.workload, provider))
             if not cur.rowcount:
+                self.conn.execute('RELEASE model_reservation')
                 return False
             if item:
                 guard = Guard(self.conn, self.meter.run_id, 'model:' + task)
                 if not guard.attempt(item):
-                    self.conn.execute('DELETE FROM ai_request WHERE request_key=?', (key,))
+                    self.conn.execute('ROLLBACK TO model_reservation')
+                    self.conn.execute('RELEASE model_reservation')
                     return None
+            self.conn.execute('RELEASE model_reservation')
         return True
 
     def settle(self, key, usage, result=None, error=None, *, item=None):
@@ -71,6 +76,15 @@ class Budget:
                       (m.run_id, 'refresh' if row['workload'] == 'recheck' else 'discovery', 'llm_tokens_k', units, utcnow()))
         m.used = c.execute('SELECT cost_used_units FROM daemon_run WHERE run_id=?', (m.run_id,)).fetchone()[0]
         return True
+
+    def defer(self, key, task, item):
+        """Undo a reservation when the caller proved that transport never started."""
+        with self.conn:
+            removed = self.conn.execute("""DELETE FROM ai_request
+                WHERE request_key=? AND run_id=? AND state='unknown' AND units=0""",
+                (key, self.meter.run_id))
+            if removed.rowcount and item:
+                Guard(self.conn, self.meter.run_id, 'model:' + task).defer(item)
 
     def fail(self, key, code):
         cur = self.conn.execute("""UPDATE ai_request SET error=?

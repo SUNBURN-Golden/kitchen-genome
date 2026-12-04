@@ -55,6 +55,7 @@ def main(argv=None) -> int:
     d.add_argument('--deepseek', action='store_true', help='enable the daily collector model adapters')
     d.add_argument('--codex', action='store_true',
                    help='use only the logged-in codex CLI (gpt-6.2-sol, effort high) as the model, with parallel turns')
+    d.add_argument('--review-first', action='store_true', help='review pending AI findings before extraction in the same window')
     d.add_argument('--daily-repo', help='checkout passed to daily_pipeline.sh (defaults to KG_DAILY_REPO or /tmp/kg)')
     sub.add_parser('status')
     sub.add_parser('scoreboard')
@@ -88,14 +89,16 @@ def main(argv=None) -> int:
             def log(report):
                 print(json.dumps(report, ensure_ascii=False), flush=True)
 
-            result = drain.drain_until_empty(a.db, codex=a.codex, deepseek=a.deepseek, daily_checkout=a.daily_repo, log=log)
+            result = drain.drain_until_empty(a.db, codex=a.codex, deepseek=a.deepseek, daily_checkout=a.daily_repo,
+                                             log=log, review_first=a.review_first)
             print(json.dumps({'loop': result['status']}, ensure_ascii=False), flush=True)
             return 0 if result['status'] == 'empty' else 1
         try:
             until = drain.until_time(a.until)
         except ValueError as exc:
             d.error(str(exc))
-        report = drain.drain(a.db, until, limit=a.limit, deepseek=a.deepseek, daily_checkout=a.daily_repo, codex=a.codex)
+        run = drain.drain_with_review if a.review_first else drain.drain
+        report = run(a.db, until, limit=a.limit, deepseek=a.deepseek, daily_checkout=a.daily_repo, codex=a.codex)
         print(json.dumps(report, ensure_ascii=False))
         return 0 if report['status'] in ('succeeded', 'skipped', 'deferred') else 1
     conn = connect(a.db)

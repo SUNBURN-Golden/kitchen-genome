@@ -603,9 +603,13 @@ def _promote(conn, seed, raw_dir, log, now):
                 continue
             matches = _site_matches(seed, site, gaz, _spellings(venue))
             if len(matches) == 1:
+                kind, holder = next(iter(matches.values()))
+                reviewed_target = entry.get('reviewed_target')
+                if reviewed_target is not None and reviewed_target != f'{kind[:-1]}:{holder["id"]}':
+                    continue
                 _, source_reason = _original(conn, entry, raw_dir)
                 if not source_reason:
-                    _move(seed, None, next(iter(matches.values()))[1], entry)
+                    _move(seed, None, holder, entry)
                 elif source_reason == 'tombstoned':
                     reasons[id(entry)] = source_reason
                 elif reason not in ('unsupported_label', 'no_chef', 'no_venue'):
