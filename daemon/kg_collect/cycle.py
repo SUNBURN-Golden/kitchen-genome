@@ -508,6 +508,15 @@ def extract_rows(conn, lineage_enabled, limit=None):
         cursor.close()
 
 
+def job_context(conn, f):
+    job = conn.execute('SELECT target_id, url FROM crawl_job WHERE job_id=?', (f['job_id'],)).fetchone() if f['job_id'] else None
+    jctx = None
+    if job and job['target_id']:
+        t = conn.execute('SELECT * FROM target WHERE target_id=?', (job['target_id'],)).fetchone()
+        jctx = {t['kind']: {'name_ko': t['name_ko'], 'target_id': t['target_id']}} if t and t['kind'] in ('chef', 'restaurant') else None
+    return job, jctx
+
+
 def stage_extract(ctx):
     bot: Bot = ctx.env['bot']
     conn = bot.conn
@@ -533,10 +542,13 @@ def stage_extract(ctx):
         if progress:
             progress(stats)
 
-    for f in rows:
+    lookahead = ctx.env.get('extract_lookahead')
+    for index, f in enumerate(rows):
         if bot.expired(bot.extract_deadline):
             stats['deferred_deadline'] = True
             break
+        if lookahead:
+            lookahead(rows, index, gaz, tier_of)
         if prepare_visit:
             prepare_visit()
         stats['visited'] += 1
@@ -551,11 +563,7 @@ def stage_extract(ctx):
             stats['missing_snapshots'] += 1
             report_progress()
             continue
-        job = conn.execute('SELECT target_id, url FROM crawl_job WHERE job_id=?', (f['job_id'],)).fetchone() if f['job_id'] else None
-        jctx = None
-        if job and job['target_id']:
-            t = conn.execute('SELECT * FROM target WHERE target_id=?', (job['target_id'],)).fetchone()
-            jctx = {t['kind']: {'name_ko': t['name_ko'], 'target_id': t['target_id']}} if t and t['kind'] in ('chef', 'restaurant') else None
+        job, jctx = job_context(conn, f)
         if bot.ai:
             bot.ai.defer_extract = False
         r = process_doc(conn, doc, gaz, tier=tier_of(doc.host), ctx=jctx, via=f['url'], model_hook=bot.model_hook,
