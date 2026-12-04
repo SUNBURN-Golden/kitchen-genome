@@ -204,7 +204,7 @@ def open_items(conn):
                               FROM review_queue q JOIN candidate_fact c ON c.candidate_id=q.subject_id
                               LEFT JOIN document d USING(document_id)
                               WHERE q.reason='ai_inference' AND q.subject_type='candidate_fact' AND q.state='open'
-                              AND NOT EXISTS (SELECT 1 FROM review_queue x WHERE x.subject_type='extraction'
+                              AND NOT EXISTS (SELECT 1 FROM review_queue x WHERE x.reason='ai_inference' AND x.subject_type='extraction'
                                 AND x.subject_id=json_extract(c.evidence_json,'$.locator.extraction_id'))""").fetchall():
         r = dict(row)
         p, ev = json.loads(r['payload_json']), json.loads(r['evidence_json'])
@@ -286,6 +286,7 @@ def publish(seed, site, entry, targets=None, *, reviewed_target=None):
     target = _target(match)
     # An hourly decision can outlive a change to the seed's name or alias mapping.
     if reviewed_target is not None and reviewed_target != target:
+        entry = {**entry, 'reviewed_target': reviewed_target}
         match, target = None, 'unlinked'
     if match:
         lst = match[1].setdefault('ai_reviewed', [])
@@ -628,7 +629,7 @@ def review(conn, seed_path, log_path, raw_dir, *, client=None, limit=None, budge
                  workers=workers, concurrent=concurrent, clock=clock, deadline=deadline,
                  call_reserve=call_reserve, codex=codex)
     write_phase()
-    if not deferred:
+    if not deferred and (stats['approved'] or stats['rejected']):
         _finish_delivery(conn, seed, seed_path, log_path, raw_dir, stats, now, managed=managed)
     stats['candidates_closed'] += close_linked_candidates(conn, utcnow())
     reconcile(conn, expired=tail_expired)

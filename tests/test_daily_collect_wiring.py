@@ -204,7 +204,7 @@ def test_daily_review_budgets_delivery_only_and_merge_acknowledgment(pipeline):
     turns = [line for line in commands.splitlines() if line.startswith('timeout -k 10') and '-m kg_ai ' in line]
     assert len(turns) == 2
     assert turns[0].startswith('timeout -k 10 1600 ') and '--managed --workers 8 --delivery-only' in turns[0]
-    assert turns[1].startswith('timeout -k 10 470 ') and '--managed --workers 1 --delivery-only' in turns[1]
+    assert turns[1].startswith('timeout -k 10 650 ') and '--managed --workers 1 --delivery-only' in turns[1]
     assert commands.index('--acknowledge-merged') < commands.index('git checkout -q -b crawl/')
     assert commands.rindex('--acknowledge-merged') > commands.index('gh pr merge')
 
@@ -407,9 +407,11 @@ def test_pipeline_failure_restores_sources_and_empty_crawl_branch(local_pipeline
     assert (local_pipeline.repo/'sources/untracked.yaml').read_text()=='keep\n'
 
 
-def test_review_failure_restores_seed_and_audit_in_a_real_checkout(local_pipeline):
-    p, commands = local_pipeline(TEST_REVIEW_WRITE='1', TEST_REVIEW_EXIT='124')
-    assert p.returncode == 124 and 'stage=ai_review_backlog' in p.stdout
+@pytest.mark.parametrize('failure,stage,code', [('TEST_REVIEW_EXIT', 'ai_review_backlog', 124),
+                                               ('TEST_BUILD_FAIL', 'build', 3)])
+def test_precommit_failure_restores_seed_and_audit_in_a_real_checkout(local_pipeline, failure, stage, code):
+    p, commands = local_pipeline(TEST_REVIEW_WRITE='1', **{failure: str(code)})
+    assert p.returncode == code and f'stage={stage}' in p.stdout
     assert local_pipeline.git('status', '--porcelain', '--untracked-files=no') == ''
     assert local_pipeline.git('branch', '--show-current') == 'main'
     assert local_pipeline.git('branch', '--list', 'crawl/*') == ''

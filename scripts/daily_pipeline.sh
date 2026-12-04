@@ -45,11 +45,8 @@ finish() {
     {
       git checkout -q -- sources || true
       if [ "$(git symbolic-ref -q --short HEAD)" = "$BR" ] && [ "$(git rev-parse HEAD)" = "$BASE_SHA" ]; then
-        # A review-stage failure can replay delivery from SQLite on the next crawl.
-        case "$STAGE" in
-          ai_review_backlog|ai_review)
-            git restore --source="$BASE_SHA" --staged --worktree -- data/seed.json data/ai_review_log.jsonl || true;;
-        esac
+        # Replay review delivery from SQLite after any failure before commit.
+        git restore --source="$BASE_SHA" --staged --worktree -- data/seed.json data/ai_review_log.jsonl || true
         to_main; git branch -D "$BR" || true
       fi
     } >/dev/null 2>&1 || true
@@ -116,7 +113,7 @@ assert_branch() {
 }
 ai_review() {
   if [ -f "$KG_DB" ]; then
-    local budget="$1" margin="$2" workers="$3" out rc=0
+    local budget="$1" workers="$2" out rc=0
     local args=(--managed --workers "$workers")
     if [[ ! "$budget" =~ ^[1-9][0-9]*$ ]]; then
       echo 'AI_REVIEW failed reason=invalid_budget'
@@ -125,7 +122,8 @@ ai_review() {
     if [ "${KG_DEEPSEEK:-1}" != 1 ] || [ "${KG_AI_REVIEW:-1}" != 1 ]; then
       args+=(--delivery-only)
     fi
-    out=$(KG_AI_REVIEW_BUDGET_SEC="$budget" PYTHONPATH=daemon timeout -k 10 "$((budget + margin))" \
+    # Match the delivery reserve in kg_ai.drain.daily_review for both passes.
+    out=$(KG_AI_REVIEW_BUDGET_SEC="$budget" PYTHONPATH=daemon timeout -k 10 "$((budget + 300))" \
       python3 -m kg_ai --db "$KG_DB" --seed "$REPO/data/seed.json" --log "$REPO/data/ai_review_log.jsonl" "${args[@]}" 2>/dev/null) \
       || rc=$?
     if [ "$rc" != 0 ]; then
@@ -140,7 +138,7 @@ ai_review() {
   fi
 }
 STAGE=ai_review_backlog
-ai_review "${KG_AI_REVIEW_BACKLOG_BUDGET_SEC:-1800}" 300 8
+ai_review "${KG_AI_REVIEW_BACKLOG_BUDGET_SEC:-1800}" 8
 STAGE=crawl
 python3 crawler/crawl.py
 # Web collection does not wait on Instagram. The legacy account is not invoked.
@@ -173,7 +171,7 @@ if [ "${KG_COLLECT:-1}" = 1 ] && [ -f "$KG_DB" ]; then
   record_ai_reason "$DAEMON_OUT"
 fi
 STAGE=ai_review
-ai_review "${KG_AI_REVIEW_BUDGET_SEC:-480}" 120 1
+ai_review "${KG_AI_REVIEW_BUDGET_SEC:-480}" 1
 STAGE=digest
 python3 scripts/build_weekly_digest.py --repo "$REPO"
 STAGE=apply

@@ -505,13 +505,13 @@ class Client:
         canonical = self.budget.lookup(self._request_key(task, self._payload(instruction, data, max_tokens, None, provider=provider)[1]))
         correction = None
         if canonical and canonical['state'] == 'failed':
-            # A billed canonical failure stays charged. An already reserved
-            # correction has its own key and replay decision.
+            # A billed canonical failure stays charged. Review may have been
+            # interrupted before it could reserve the separate correction key.
             code = failure_code(canonical['error'])
             if (parallel or task in COLLECT_EXTRACTION_TASKS) and code in RETRYABLE:
                 key = self._request_key(task, self._payload(instruction, data, max_tokens, code, provider=provider)[1])
                 old = self.budget.lookup(key)
-                if old and old['state'] == 'unknown':
+                if (old is None and parallel) or (old is not None and old['state'] == 'unknown'):
                     correction = code
             if correction is None:
                 raise DeepSeekError('task_previously_rejected')

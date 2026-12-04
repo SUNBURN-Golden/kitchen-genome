@@ -17,6 +17,7 @@ from kg_ai import deepseek, drain, promotion, review, sol
 from kg_ai.budget import Budget
 from kg_collect import drain as collect_drain
 from kg_collect.site_publish import daily_lock_path
+from kg_daemon.claims import queue_review
 from kg_daemon.db import connect
 from kg_daemon.seed_migration import migrate_seed
 from test_ai_promotion import FIRST, SECOND, daily, finding, jobs
@@ -119,6 +120,33 @@ def add_article_findings(conn, group, count, *, workload='fresh', slug=None):
         conn.execute('UPDATE extraction SET canonical_url=?, workload=? WHERE extraction_id=?',
                      ('https://press.test/' + (slug or group), workload, xid))
     conn.commit()
+
+
+def test_unrelated_extraction_queue_does_not_hide_standalone_candidate(site):
+    w = site
+    xid, _, _ = finding(w, FIRST)
+    w.conn.execute("UPDATE review_queue SET reason='conflict' WHERE subject_id=?", (xid,))
+    now = review.utcnow()
+    url = 'https://newsis.com/candidate'
+    snapshot = w.raw.root / 'candidate.json'
+    snapshot.write_text(json.dumps({'title': FIRST}, ensure_ascii=False), encoding='utf-8')
+    w.conn.execute("INSERT INTO source(source_id,name,kind,host,tier,created_at) VALUES "
+                   "('fixture','Fixture press','press','newsis.com','press',?)", (now,))
+    w.conn.execute("INSERT INTO document(document_id,source_id,url,canonical_url,content_hash,fetched_at,raw_ref) VALUES "
+                   "('fixture-doc','fixture',?,?,'fixture',?,?)", (url, url, now, str(snapshot)))
+    w.conn.execute("""INSERT INTO candidate_fact(candidate_id,idempotency_key,document_id,source_id,fact_type,
+                      payload_json,evidence_json,extractor,asserted_by,created_at)
+                      VALUES ('candidate','fixture','fixture-doc','fixture','employment',?,?,'fixture','ai_inference',?)""",
+                   (json.dumps({'label': 'employment_claim', 'chef_text': '민하늘', 'restaurant_text': '미토우'}),
+                    json.dumps({'quote': FIRST, 'locator': {'extraction_id': xid}}), now))
+    rid = queue_review(w.conn, 'ai_inference', 'candidate_fact', 'candidate', {}, dedupe_key='candidate')
+    w.conn.commit()
+
+    stats = drain.drain(w.db_path, collect_drain.until_time('15:50'), codex=True)
+    assert (stats['approved'], stats['remaining']) == (1, 0)
+    [delivery] = pending(w.conn)
+    assert delivery['audit']['review_id'] == rid
+    assert w.conn.execute('SELECT state FROM review_queue WHERE subject_id=?', (xid,)).fetchone()[0] == 'open'
 
 
 def test_parallel_writes_stay_with_coordinator_and_article_guard_serializes_siblings(env):
@@ -295,7 +323,8 @@ def test_low_balance_fallback_replays_ended_sol_reservations_only(env):
     assert conn.execute("SELECT COUNT(*) FROM ai_request WHERE provider='sol' AND state='done'").fetchone()[0] == 2
 
 
-def test_interrupted_sol_correction_reuses_its_reservation(env):
+@pytest.mark.parametrize('correction_reserved', [False, True])
+def test_interrupted_sol_correction_resumes(env, monkeypatch, correction_reserved):
     conn, seed, log, raw = env
     add_article_findings(conn, 'a', 1)
     requests = []
@@ -304,7 +333,7 @@ def test_interrupted_sol_correction_reuses_its_reservation(env):
         requests.append(payload)
         if len(requests) == 1:
             return response({})
-        if len(requests) == 2:
+        if len(requests) == 2 and correction_reserved:
             raise deepseek.DeepSeekError('transport_unknown')
         return approve(payload, key)
 
@@ -313,10 +342,55 @@ def test_interrupted_sol_correction_reuses_its_reservation(env):
                                  fallback_key='mock-cli', fallback_transport=backup)
         return review.review(conn, seed, log, raw, client=client, deferred=True, workers=3)
 
-    assert run()['remaining'] == 1
+    if correction_reserved:
+        assert run()['remaining'] == 1
+    else:
+        settle = Budget.settle
+
+        def stop_after_settle(*args, **kwargs):
+            assert settle(*args, **kwargs)
+            raise RuntimeError('interrupted before correction reservation')
+
+        with monkeypatch.context() as interrupted:
+            interrupted.setattr(Budget, 'settle', stop_after_settle)
+            with pytest.raises(RuntimeError, match='interrupted before correction reservation'):
+                run()
+        assert review.remaining_reviews(conn) == 1
     assert run()['approved'] == 1
-    assert requests[0] != requests[1] == requests[2]
+    assert len(requests) == 2 + int(correction_reserved)
+    assert requests[0] != requests[1] == requests[-1]
     assert dict(conn.execute('SELECT state, count(*) FROM ai_request GROUP BY state')) == {'failed': 1, 'done': 1}
+
+
+def test_exhausted_replay_preserves_previous_sol_reservation(env, monkeypatch):
+    conn, seed, log, raw = env
+    add_article_findings(conn, 'a', 1)
+    monkeypatch.setenv('KG_GUARD_MAX_ATTEMPTS', '1')
+    requests = []
+
+    def transport(payload, _):
+        requests.append(payload)
+        raise deepseek.DeepSeekError('transport_unknown')
+
+    def run(*, deferred=True):
+        client = deepseek.Client(Budget(meter(conn)), key='', fallback_provider='sol',
+                                 fallback_key='mock-cli', fallback_transport=transport)
+        return review.review(conn, seed, log, raw, client=client, deferred=deferred, managed=not deferred)
+
+    assert run()['remaining'] == 1
+    previous = conn.execute('SELECT * FROM ai_request').fetchone()
+    deliver = review._finish_delivery
+    deliveries = []
+
+    def count_delivery(*args, **kwargs):
+        deliveries.append(True)
+        deliver(*args, **kwargs)
+
+    monkeypatch.setattr(review, '_finish_delivery', count_delivery)
+    result = run(deferred=False)
+    assert (result['remaining'], result['quarantined'], len(requests)) == (1, 1, 1)
+    assert list(conn.execute('SELECT * FROM ai_request')) == [previous]
+    assert len(deliveries) == 1
 
 
 def test_batch_close_failure_replays_settled_result(env, monkeypatch):
@@ -351,7 +425,9 @@ def test_batch_close_failure_replays_settled_result(env, monkeypatch):
 
 def test_delivery_avoids_reattaching_quote_after_venue_alias_moves(env):
     conn, seed, log, raw = env
-    add_article_findings(conn, 'a', 1)
+    quote = '달빛정원은 특별 메뉴를 소개한다.'
+    (Path(raw) / 'h/t.txt').write_text(quote, encoding='utf-8')
+    add(conn, 'a', 'menu', quote, rest='달빛정원')
     client = deepseek.Client(Budget(meter(conn)), key='mock', transport=approve, balance_transport=healthy_balance)
     assert review.review(conn, seed, log, raw, client=client, deferred=True)['approved'] == 1
     [delivery] = pending(conn)
@@ -360,11 +436,19 @@ def test_delivery_avoids_reattaching_quote_after_venue_alias_moves(env):
     original, other = current['restaurants']
     original['name'] = '첫번째 장소'
     other['prev_names'] = ['달빛정원']
+    current[promotion.KEY] = {'supports': {}}  # Exercise the venue-only sweep.
+    conn.execute("UPDATE target SET attrs_json=json_remove(attrs_json,'$.seed_id') WHERE name_ko=?", ('달빛정원',))
+    conn.commit()
     seed.write_text(json.dumps(current, ensure_ascii=False))
     review._finish_delivery(conn, current, seed, log, raw, review.empty_stats(), review.utcnow(), managed=True)
     assert 'ai_reviewed' not in other
-    assert current['ai_reviewed_unlinked'] == [delivery['entry']]
+    assert current['ai_reviewed_unlinked'] == [{**delivery['entry'], 'reviewed_target': 'restaurant:r1'}]
     assert json.loads(log.read_text())['target'] == 'unlinked'
+    review.acknowledge_deliveries(conn, current, list(promotion.audit_rows(log)))
+    assert pending(conn) == []
+    files = seed.read_bytes(), log.read_bytes()
+    review._finish_delivery(conn, current, seed, log, raw, review.empty_stats(), review.utcnow(), managed=True)
+    assert (seed.read_bytes(), log.read_bytes()) == files
 
 
 def test_managed_delivery_does_not_resurrect_rolled_back_annotation(env):

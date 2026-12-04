@@ -18,6 +18,7 @@ from kg_daemon.db import connect, migrate, new_id, utcnow
 from kg_daemon.runner import Daemon
 
 WORKERS = 8
+DAILY_DELIVERY_SEC = 300
 LOCK_NAME = COLLECT_CONFIG['lock_name']
 STOP_REASONS = set(FALLBACK_CODES + NON_FALLBACK_CODES + RETRYABLE) | NONSTOP | {
     'time_budget', 'codex_unavailable', 'schema_reject_limit', 'lease_lost',
@@ -249,10 +250,9 @@ def drain_until_empty(db, *, sleep=time.sleep, now=None, run=None, **options):
 def daily_review(db, seed_path, log_path, raw_dir, *, budget, workers, delivery_only, limit=None):
     """Caller holds the daily seed lock, including while the supervisor reaps providers."""
     started = time.monotonic()
-    # Give delivery its own time outside the model budget. The shell timeout is
-    # slightly longer than this supervisor's hard wall.
-    margin = 300 if workers > 1 else 120
-    wall = started + budget + margin - 5
+    # Match the delivery reserve in daily_pipeline.sh. Both stages can replay a
+    # full outbox. The shell timeout is slightly longer than this hard wall.
+    wall = started + budget + DAILY_DELIVERY_SEC - 5
     return _supervised_review(
         Path(db).resolve(), wall=wall, work_until=wall - 5, model_until=started + budget,
         clock=time.monotonic, seed_path=seed_path, log_path=log_path, raw_dir=raw_dir,
