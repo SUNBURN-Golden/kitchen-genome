@@ -176,7 +176,7 @@ PYTHONPATH=daemon python3 -m kg_collect --db data_store/kg_service.db gold data_
 
 ## 일일 추출기 지표 (2026-11-29)
 
-일일 `COLLECT_METRICS`의 **기본** 추출기 점수(`accuracy.korean_rules`, role=`test`)는 2026-12-03부터 held-out v10이다(아래 Phase 11). 2026-12-02에는 held-out v9였다(Phase 10). 2026-11-30~12-01에는 held-out v8이었다(Phase 9). 2026-11-29~30에는 held-out v7이었다. `tests/fixtures/gold_heldout_v7.json`, 26문장, 2026-11-28T00Z 이후 수집 문서에서 뽑아 추출기를 돌리기 전에 라벨을 달았다. 서비스 DB 레지스트리 채점 기준 현재 **P 0.615 / R 0.400 / F1 0.485**.
+일일 `COLLECT_METRICS`의 **기본** 추출기 점수(`accuracy.korean_rules`, role=`test`)는 2026-12-04부터 held-out v11이다(아래 Phase 12). 2026-12-03에는 held-out v10이었다(Phase 11). 2026-12-02에는 held-out v9였다(Phase 10). 2026-11-30~12-01에는 held-out v8이었다(Phase 9). 2026-11-29~30에는 held-out v7이었다. `tests/fixtures/gold_heldout_v7.json`, 26문장, 2026-11-28T00Z 이후 수집 문서에서 뽑아 추출기를 돌리기 전에 라벨을 달았다. 서비스 DB 레지스트리 채점 기준 현재 **P 0.615 / R 0.400 / F1 0.485**.
 
 규칙을 만들 때 쓴 합성 골드 28문장(`tests/fixtures/gold_synthetic.json`, P 1.0 / R 0.9 / F1 0.947)은 `accuracy.korean_rules_dev`(role=`dev`)로만 병기한다. 이 점수는 일일 지표의 대표값이 아니다. 위의 Phase 2 스코어보드 표에 적힌 합성 골드 점수는 그때의 실측 기록이며, 같은 파일을 쓴 dev 점수다.
 
@@ -249,4 +249,29 @@ v10 점수가 낮은 원인(측정 후 오류 범주만 열람했고 규칙에�
 
 ```sh
 PYTHONPATH=daemon python3 -m kg_collect --db data_store/kg_service.db gold tests/fixtures/gold_heldout_v10.json --registry
+```
+
+## Phase 12 (2026-12-04): rules/1.14 — surnames, lecture/product collab, 'R의 X 셰프' lists, venue-suffix scoring
+
+2026-12-03T00Z 이후 수집한 셰프 언급 문서 68개(이전 골드 fetch_id 제외, 중복 제거)를 읽기 전에 `sha1(fetch_id)` 홀짝으로 나눴다. 설계용 절반(39개)에서만 미스를 읽었다. 규칙은 지어낸 문장(`tests/test_extract_rules_114.py`)으로 검증했고 held-out 문장은 규칙에 쓰지 않았다.
+
+- (a) 성씨 목록에 후·팽·감·갈·계·궁·담·묵·옹·판·풍·피 추가(`후덕죽`처럼 미등록 이름의 탐지).
+- (b) collab 단서에 `특강`·`초청 강연`·`마스터/쿠킹/원데이 클래스`·`메뉴/레시피 개발`·`X 디너/행사에는 … 참여`·`자선/연말 디너` 추가, 제품 협업 `셰프와 함께 개발한/만든/선보인` 추가.
+- (c) 한 문장에 `R의 X 셰프` 쌍이 둘 이상이면 레지스트리에 없는 R도 employment_claim으로 추출(단일 쌍은 그대로 미추출, `대학/협회/호텔…`류 R 제외). 쉼표·`R의`로 이어진 셰프 목록은 셰프마다 chef-only collab. 셰프 여럿이 각자 업장을 가진 문장에서는 가까운 업장을 협업 상대로 붙이지 않는다.
+- (d) 점수 계산(`gold.py`)에서 업장명 끝의 일반 접미사(`마켓·키친·레스토랑·식당·다이닝·…점·서울`)를 골드와 추출 양쪽에서 똑같이 떼고 비교한다(`마마리` = `마마리마켓`). 기본 2자 이상 유지. 개별 문항 예외 없음.
+
+새 held-out v11(`tests/fixtures/gold_heldout_v11.json`, 26문장, 정답 23)은 설계에 쓰지 않은 절반(29문서)에서 문서당 한 문장씩 뽑아 추출기 실행 전에 라벨을 달았고 일일 기본 지표(role=`test`)로 등록했다.
+
+| 평가셋 (--registry) | rules/1.13 (before) | rules/1.14 (after) |
+|---|---|---|
+| **held-out v11** (새 기본, 정답 23) | P 0.500 / R 0.304 / F1 0.378 | **P 0.611 / R 0.478 / F1 0.537** |
+| held-out v10 | P 0.083 / R 0.062 / F1 0.071 | P 0.429 / R 0.375 / F1 0.400 |
+| held-out v9 | P 0.583 / R 0.318 / F1 0.412 | 변화 없음 |
+| held-out v8 | P 0.850 / R 0.472 / F1 0.607 | P 0.889 / R 0.667 / F1 0.762 |
+| held-out v7 (F1) | 0.611 | 변화 없음 |
+| gold_real | P 0.657 / R 0.676 / F1 0.667 | P 0.750 / R 0.794 / F1 0.771 |
+| synthetic (dev) | P 1.0 / R 0.9 / F1 0.947 | 변화 없음 |
+
+```sh
+PYTHONPATH=daemon python3 -m kg_collect --db data_store/kg_service.db gold tests/fixtures/gold_heldout_v11.json --registry
 ```

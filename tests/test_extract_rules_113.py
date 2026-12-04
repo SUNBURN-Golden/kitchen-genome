@@ -22,7 +22,7 @@ def recs(text):
 
 
 def test_version():
-    assert EXTRACTOR_VERSION == 'rules/1.13'
+    assert EXTRACTOR_VERSION == 'rules/1.14'
 
 
 @pytest.mark.parametrize('text,n', [
