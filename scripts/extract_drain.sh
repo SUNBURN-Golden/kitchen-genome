@@ -6,6 +6,8 @@ set -euo pipefail
 export KG_HOME="${KG_HOME:-/workspace/kitchen-genome}"
 cd "$KG_HOME"
 export PYTHONPATH=daemon
+# cron PATH is /usr/bin:/bin; the codex CLI lives in ~/.local/bin and needs node from /usr/local/bin.
+export PATH="$HOME/.local/bin:/usr/local/bin:$PATH"
 DB="${KG_SERVICE_DB:-$KG_HOME/data_store/kg_service.db}"
 AI_ARGS=()
 case "${KG_EXTRACT_AI:-deepseek}" in

@@ -36,8 +36,22 @@ _AUTH = ('not logged in', 'not authenticated', 'unauthorized', 'login required',
          'please log in', 'authentication', 'auth required')
 
 
+# cron starts jobs with PATH=/usr/bin:/bin, which hides the npm-installed CLI in
+# ~/.local/bin and the node interpreter its shebang needs in /usr/local/bin.
+_USER_BIN_DIRS = ('~/.local/bin', '/usr/local/bin', '~/.npm-global/bin')
+
+
+def _search_path(path=None):
+    dirs = [d for d in (path if path is not None else os.environ.get('PATH', '')).split(os.pathsep) if d]
+    for d in _USER_BIN_DIRS:
+        d = os.path.expanduser(d)
+        if d not in dirs:
+            dirs.append(d)
+    return os.pathsep.join(dirs)
+
+
 def cli_path():
-    return shutil.which(os.environ.get('KG_SOL_CLI', SOL_CLI))
+    return shutil.which(os.environ.get('KG_SOL_CLI', SOL_CLI), path=_search_path())
 
 
 def available():
@@ -49,6 +63,11 @@ def child_env(env=None):
     for k in list(out):
         if k in _STRIP or k.startswith('OPENAI_') or k.startswith('CODEX_API') or k.startswith('CHATGPT_'):
             out.pop(k, None)
+    exe = cli_path()
+    path = _search_path(out.get('PATH', ''))
+    if exe and os.path.dirname(exe) not in path.split(os.pathsep):
+        path = os.path.dirname(exe) + os.pathsep + path
+    out['PATH'] = path
     return out
 
 
