@@ -275,3 +275,27 @@ PYTHONPATH=daemon python3 -m kg_collect --db data_store/kg_service.db gold tests
 ```sh
 PYTHONPATH=daemon python3 -m kg_collect --db data_store/kg_service.db gold tests/fixtures/gold_heldout_v11.json --registry
 ```
+
+## Phase 13 (2026-12-05): held-out v12 as the daily primary; rules/1.15 candidate measured and held back
+
+2026-12-04T00Z 이후 수집한 셰프 언급 문서 156개(이전 골드 fetch_id 제외, content_hash 중복 제거)를 읽기 전에 `sha1(fetch_id)` 홀짝으로 나눴다. 설계용 절반(83개)에서만 미스를 읽었다.
+
+새 held-out v12(`tests/fixtures/gold_heldout_v12.json`, 56문장, 정답 44)는 설계에 쓰지 않은 절반(73문서)에서 문서당 한 문장씩(seed 20261205, 레지스트리 언급 우선 42/56, 이전 골드·설계 절반과 25자 창 공유 문장 제외) 뽑아 추출기 실행 전에 라벨을 달았고 일일 기본 지표(role=`test`)로 등록했다. v11은 참고 셋으로 남긴다.
+
+설계 절반에서 고른 일반 규칙 후보 rules/1.15 — (a) collab 단서 `손잡은/손잡아/손을 잡았…`, (b) opening 관형형 `오픈한`, (c) `레스토랑 ‘R’의 X (오너) 셰프`(따옴표·업장 유형 명사가 있는 미등록 단일 쌍) → employment_claim — 는 held-out에서 개선이 없어(아래 표) 병합하지 않았다. 버전을 올리면 rules/1.14 문서 8,454건이 다시 추출 대기열에 들어가는데, 측정 이득이 0인 상태에서 그 비용을 쓸 이유가 없다(PR은 초안으로 남김).
+
+| 평가셋 (--registry) | rules/1.14 (현행) | rules/1.15 후보 |
+|---|---|---|
+| **held-out v12** (새 기본, 정답 44) | P 0.625 / R 0.455 / F1 0.526 | 변화 없음 |
+| held-out v11 | P 0.611 / R 0.478 / F1 0.537 | 변화 없음 |
+| held-out v10 | P 0.357 / R 0.312 / F1 0.333 | 변화 없음 |
+| held-out v9 | P 0.533 / R 0.364 / F1 0.432 | 변화 없음 |
+| held-out v8 | P 0.893 / R 0.694 / F1 0.781 | 변화 없음 |
+| gold_real | P 0.750 / R 0.794 / F1 0.771 | P 0.711 / R 0.794 / F1 0.750 (`‘알렌’의 서현민 셰프와 협업` employment_claim 2건; gold_real은 이전 규약) |
+| synthetic (dev) | P 1.0 / R 0.9 / F1 0.947 | 변화 없음 |
+
+v12 미스 범주(측정 후 범주만 열람, 규칙에는 미반영 — 다음 회차에 새 설계 절반에서 재확인할 것): 이벤트 문장에서 셰프 단독 collab 대신 주최 업장을 협업 상대로 붙임, 따옴표 별칭(`‘반찬셰프’`)·`스타`·`우승자`를 업장으로 읽음, 괄호 영문 병기(`‘R(English)’`)에서 영문을 org로 사용, 따옴표 없는 미등록 `R의 X 셰프` 단일 쌍, 사진 캡션의 `R의 X 셰프`.
+
+```sh
+PYTHONPATH=daemon python3 -m kg_collect --db data_store/kg_service.db gold tests/fixtures/gold_heldout_v12.json --registry
+```
