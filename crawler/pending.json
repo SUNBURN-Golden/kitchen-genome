@@ -115,6 +115,44 @@
   "first_seen": "2026-10-21"
  },
  {
+  "id": "kg-2a9eff889429",
+  "name": "모노로그",
+  "kind": "chef_move",
+  "new_name": null,
+  "field": null,
+  "value": null,
+  "reliable_hosts": [
+   "startupn.kr"
+  ],
+  "sources": [
+   "https://www.startupn.kr/news/articleView.html?idxno=60234"
+  ],
+  "dates": [
+   "2026-10-16"
+  ],
+  "note": null,
+  "first_seen": "2026-12-06"
+ },
+ {
+  "id": "kg-7ea9974ec2c1",
+  "name": "무브먼트",
+  "kind": "opening",
+  "new_name": null,
+  "field": null,
+  "value": null,
+  "reliable_hosts": [
+   "segye.com"
+  ],
+  "sources": [
+   "https://www.segye.com/newsView/20261202508116"
+  ],
+  "dates": [
+   "2026-12-02"
+  ],
+  "note": null,
+  "first_seen": "2026-12-06"
+ },
+ {
   "id": "kg-87c8ba2adfb7",
   "name": "베누",
   "kind": "chef_move",
@@ -132,25 +170,6 @@
   ],
   "note": null,
   "first_seen": "2026-12-03"
- },
- {
-  "id": "kg-93ed3e97316c",
-  "name": "Nobu",
-  "kind": "closure",
-  "new_name": null,
-  "field": null,
-  "value": null,
-  "reliable_hosts": [
-   "msn.com"
-  ],
-  "sources": [
-   "https://www.msn.com/en-us/news/other/global-sushi-giant-nobu-sets-closing-date-for-houston-restaurant/ar-AA2iOzyX"
-  ],
-  "dates": [
-   "2026-12-03"
-  ],
-  "note": null,
-  "first_seen": "2026-12-05"
  },
  {
   "id": "kg-b5dfdcb370e6",
@@ -172,25 +191,6 @@
   "first_seen": "2026-12-02"
  },
  {
-  "id": "kg-dc7deb51f2f7",
-  "name": "하네",
-  "kind": "opening",
-  "new_name": null,
-  "field": null,
-  "value": null,
-  "reliable_hosts": [
-   "xportsnews.com"
-  ],
-  "sources": [
-   "https://www.xportsnews.com/article/2222017"
-  ],
-  "dates": [
-   "2026-11-22"
-  ],
-  "note": null,
-  "first_seen": "2026-12-05"
- },
- {
   "id": "oct19",
   "name": "10월 19일",
   "kind": "field",
@@ -210,24 +210,5 @@
   ],
   "note": null,
   "first_seen": "2026-10-21"
- },
- {
-  "id": "odre",
-  "name": "오드레",
-  "kind": "site_down",
-  "new_name": null,
-  "field": null,
-  "value": null,
-  "reliable_hosts": [
-   "odrenyc.com"
-  ],
-  "sources": [
-   "https://odrenyc.com/homepage"
-  ],
-  "dates": [
-   "2026-12-05"
-  ],
-  "note": null,
-  "first_seen": "2026-11-22"
  }
 ]

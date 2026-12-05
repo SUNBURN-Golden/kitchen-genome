@@ -861,5 +861,480 @@
   "sources": [
    "https://hani.co.kr/arti/international/china/1289626.html"
   ]
+ },
+ {
+  "id": "kg-93ed3e97316c",
+  "name": "Nobu",
+  "kind": "closure",
+  "new_name": null,
+  "field": null,
+  "value": null,
+  "reliable_hosts": [
+   "bizjournals.com",
+   "msn.com"
+  ],
+  "sources": [
+   "https://www.msn.com/en-us/money/general/global-sushi-giant-nobu-sets-closing-date-for-houston-restaurant/ar-AA2iOzyX",
+   "https://www.bizjournals.com/houston/news/2026/12/04/nobu-signals-plans-to-close-galleria-restaurant.html"
+  ],
+  "dates": [
+   "2026-12-03",
+   "2026-12-04"
+  ],
+  "note": null,
+  "applied_at": "2026-12-06"
+ },
+ {
+  "id": "kg-c4f2013eeaca",
+  "name": "마스크",
+  "kind": "new_alumni",
+  "applied_at": "2026-12-06",
+  "day_kst": "2026-12-06",
+  "event_id": "ai-link_17c22b7ec7db:create",
+  "gate": "checking",
+  "sources": [
+   "https://hotelrestaurant.co.kr/news/articleList.html?sc_area=K&sc_word=%EB%A0%88%EC%8A%A4%ED%86%A0%EB%9E%91&view_type=sm"
+  ]
+ },
+ {
+  "id": "kg-89aa3612820a",
+  "name": "무가리츠(Mugaritz)",
+  "kind": "new_alumni",
+  "applied_at": "2026-12-06",
+  "day_kst": "2026-12-06",
+  "event_id": "ai-link_194baeae5c98:create",
+  "gate": "checking",
+  "sources": [
+   "https://hankookilbo.com/news/article/A2026042117210005726"
+  ]
+ },
+ {
+  "id": "kg-ec2dd57c0b79",
+  "name": "곰탕랩",
+  "kind": "new_alumni",
+  "applied_at": "2026-12-06",
+  "day_kst": "2026-12-06",
+  "event_id": "ai-link_1aee171b3914:create",
+  "gate": "checking",
+  "sources": [
+   "https://biz.heraldcorp.com/article/10626532"
+  ]
+ },
+ {
+  "id": "kg-8dfd546797d7",
+  "name": "쿤쏨차이",
+  "kind": "new_alumni",
+  "applied_at": "2026-12-06",
+  "day_kst": "2026-12-06",
+  "event_id": "ai-link_1ce7479f3620:create",
+  "gate": "checking",
+  "sources": [
+   "https://etoday.co.kr/news/view/1806142?trc=search_list_etoday_news"
+  ]
+ },
+ {
+  "id": "kg-32fe793746f9",
+  "name": "비스트로 드 욘트빌",
+  "kind": "new_alumni",
+  "applied_at": "2026-12-06",
+  "day_kst": "2026-12-06",
+  "event_id": "ai-link_38fc21466d27:create",
+  "gate": "checking",
+  "sources": [
+   "https://hotelrestaurant.co.kr/news/articleList.html?sc_area=K&sc_word=%EB%8B%A4%EC%9D%B4%EB%8B%9D&view_type=sm"
+  ]
+ },
+ {
+  "id": "kg-410cb53e28e8",
+  "name": "테판",
+  "kind": "new_alumni",
+  "applied_at": "2026-12-06",
+  "day_kst": "2026-12-06",
+  "event_id": "ai-link_3de429eabffb:create",
+  "gate": "checking",
+  "sources": [
+   "https://newstap.co.kr/news/articleView.html?idxno=328616"
+  ]
+ },
+ {
+  "id": "kg-ab1a60e9223e",
+  "name": "두레유",
+  "kind": "new_alumni",
+  "applied_at": "2026-12-06",
+  "day_kst": "2026-12-06",
+  "event_id": "ai-link_4b629033b934:create",
+  "gate": "checking",
+  "sources": [
+   "https://etoday.co.kr/news/view/1806142?trc=search_list_etoday_news"
+  ]
+ },
+ {
+  "id": "mingles_r",
+  "name": "밍글스",
+  "kind": "new_alumni",
+  "applied_at": "2026-12-06",
+  "day_kst": "2026-12-06",
+  "event_id": "ai-link_4eff4bd26aee:create",
+  "gate": "checking",
+  "sources": [
+   "https://news.nate.com/search?q=%EB%B0%8D%EA%B8%80%EC%8A%A4"
+  ]
+ },
+ {
+  "id": "kg-c21c4586782c",
+  "name": "백랑",
+  "kind": "new_alumni",
+  "applied_at": "2026-12-06",
+  "day_kst": "2026-12-06",
+  "event_id": "ai-link_500569b315d0:create",
+  "gate": "checking",
+  "sources": [
+   "https://hankookilbo.com/news/article/A2025123015280001533"
+  ]
+ },
+ {
+  "id": "evett_r",
+  "name": "에빗",
+  "kind": "new_alumni",
+  "applied_at": "2026-12-06",
+  "day_kst": "2026-12-06",
+  "event_id": "ai-link_5555d49e68f1:create",
+  "gate": "checking",
+  "sources": [
+   "http://enewstoday.co.kr/news/articleView.html?idxno=2078598",
+   "https://enewstoday.co.kr/news/articleView.html?idxno=2078598",
+   "https://gangnam.go.kr/gangnamlife/2026/html/vol375/sub01_06.html"
+  ]
+ },
+ {
+  "id": "kg-d0db0fd69fad",
+  "name": "에비스 BLACOWS",
+  "kind": "new_alumni",
+  "applied_at": "2026-12-06",
+  "day_kst": "2026-12-06",
+  "event_id": "ai-link_56dd4eb1c512:create",
+  "gate": "checking",
+  "sources": [
+   "https://famtimes.co.kr/news/articleView.html?idxno=702643"
+  ]
+ },
+ {
+  "id": "kg-4cc982b63f90",
+  "name": "컷 싱가포르",
+  "kind": "new_alumni",
+  "applied_at": "2026-12-06",
+  "day_kst": "2026-12-06",
+  "event_id": "ai-link_5f2c030215ec:create",
+  "gate": "checking",
+  "sources": [
+   "https://shinailbo.co.kr/news/articleList.html?sc_area=K&sc_word=%EC%8A%A4%ED%83%80%EC%85%B0%ED%94%84&view_type=sm",
+   "https://shinailbo.co.kr/news/articleView.html?idxno=1432811"
+  ]
+ },
+ {
+  "id": "kg-83c503a444d7",
+  "name": "만레사브레드",
+  "kind": "new_alumni",
+  "applied_at": "2026-12-06",
+  "day_kst": "2026-12-06",
+  "event_id": "ai-link_638649fa86fa:create",
+  "gate": "checking",
+  "sources": [
+   "https://cjnews.cj.net/cj%ed%94%84%eb%a0%88%ec%8b%9c%ec%9b%a8%ec%9d%b4-%ec%99%b8%ec%8b%9d-%ea%b3%a0%ea%b0%9d%ec%82%ac%ec%97%90-%eb%af%b8%ec%89%90%eb%a6%b0-%eb%a0%88%ec%8a%a4%ed%86%a0%eb%9e%91-%eb%85%b8%ed%95%98%ec%9a%b0"
+  ]
+ },
+ {
+  "id": "kg-afa93508340d",
+  "name": "오마쥬",
+  "kind": "new_alumni",
+  "applied_at": "2026-12-06",
+  "day_kst": "2026-12-06",
+  "event_id": "ai-link_6797fbd05567:create",
+  "gate": "checking",
+  "sources": [
+   "https://naewoeilbo.com/news/articleView.html?idxno=2355277"
+  ]
+ },
+ {
+  "id": "kg-9490d592d14c",
+  "name": "탕코트",
+  "kind": "new_alumni",
+  "applied_at": "2026-12-06",
+  "day_kst": "2026-12-06",
+  "event_id": "ai-link_6d3aa0b96a30:create",
+  "gate": "checking",
+  "sources": [
+   "https://sportsseoul.com/news/read/1592438"
+  ]
+ },
+ {
+  "id": "kg-bc99e5b0abca",
+  "name": "물랑",
+  "kind": "new_alumni",
+  "applied_at": "2026-12-06",
+  "day_kst": "2026-12-06",
+  "event_id": "ai-link_6f6946494f98:create",
+  "gate": "checking",
+  "sources": [
+   "https://daily.hankooki.com/news/articleView.html?idxno=1199146"
+  ]
+ },
+ {
+  "id": "kg-b557062d29db",
+  "name": "고디바(GODIVA)",
+  "kind": "new_alumni",
+  "applied_at": "2026-12-06",
+  "day_kst": "2026-12-06",
+  "event_id": "ai-link_899eab97f3f9:create",
+  "gate": "checking",
+  "sources": [
+   "https://shinailbo.co.kr/news/articleView.html?idxno=1432811"
+  ]
+ },
+ {
+  "id": "kg-0c7f5c9bb988",
+  "name": "유유안",
+  "kind": "new_alumni",
+  "applied_at": "2026-12-06",
+  "day_kst": "2026-12-06",
+  "event_id": "ai-link_8b236f795447:create",
+  "gate": "checking",
+  "sources": [
+   "https://yna.co.kr/view/AKR20261013026351030"
+  ]
+ },
+ {
+  "id": "kg-6b87159d31ff",
+  "name": "팔선",
+  "kind": "new_alumni",
+  "applied_at": "2026-12-06",
+  "day_kst": "2026-12-06",
+  "event_id": "ai-link_8d72b6977413:create",
+  "gate": "checking",
+  "sources": [
+   "https://etoday.co.kr/news/view/2481204"
+  ]
+ },
+ {
+  "id": "kg-bbc4a469a4cf",
+  "name": "롱테일",
+  "kind": "new_alumni",
+  "applied_at": "2026-12-06",
+  "day_kst": "2026-12-06",
+  "event_id": "ai-link_92ecaebb7a59:create",
+  "gate": "checking",
+  "sources": [
+   "https://etoday.co.kr/news/view/1806142?trc=search_list_etoday_news"
+  ]
+ },
+ {
+  "id": "kg-55305d645fb5",
+  "name": "Noksu",
+  "kind": "new_alumni",
+  "applied_at": "2026-12-06",
+  "day_kst": "2026-12-06",
+  "event_id": "ai-link_936b74c1e72c:create",
+  "gate": "checking",
+  "sources": [
+   "https://sankyungilbo.com/news/articleView.html?idxno=533092"
+  ]
+ },
+ {
+  "id": "kg-62850db07021",
+  "name": "산다이",
+  "kind": "new_alumni",
+  "applied_at": "2026-12-06",
+  "day_kst": "2026-12-06",
+  "event_id": "ai-link_9ebc2a556e2d:create",
+  "gate": "checking",
+  "sources": [
+   "https://shinailbo.co.kr/news/articleView.html?idxno=1726966"
+  ]
+ },
+ {
+  "id": "kg-474d6e466ffc",
+  "name": "새라새",
+  "kind": "new_alumni",
+  "applied_at": "2026-12-06",
+  "day_kst": "2026-12-06",
+  "event_id": "ai-link_a40cb3fded5e:create",
+  "gate": "checking",
+  "sources": [
+   "http://enewstoday.co.kr/news/articleList.html?sc_area=A&sc_word=%ED%8C%8C%EC%9D%B8%EB%8B%A4%EC%9D%B4%EB%8B%9D&view_type=sm",
+   "http://enewstoday.co.kr/news/articleView.html?idxno=2467602",
+   "https://enewstoday.co.kr/news/articleList.html?sc_area=A&sc_word=%ED%8C%8C%EC%9D%B8%EB%8B%A4%EC%9D%B4%EB%8B%9D&view_type=sm",
+   "https://enewstoday.co.kr/news/articleView.html?idxno=2467602"
+  ]
+ },
+ {
+  "id": "kg-7ea9974ec2c1",
+  "name": "무브먼트",
+  "kind": "new_alumni",
+  "applied_at": "2026-12-06",
+  "day_kst": "2026-12-06",
+  "event_id": "ai-link_b47f47d7fc3c:create",
+  "gate": "checking",
+  "sources": [
+   "https://hankookilbo.com/news/article/A2025110411090005951"
+  ]
+ },
+ {
+  "id": "gaon",
+  "name": "가온",
+  "kind": "new_alumni",
+  "applied_at": "2026-12-06",
+  "day_kst": "2026-12-06",
+  "event_id": "ai-link_d6601f3d917e:create",
+  "gate": "checking",
+  "sources": [
+   "https://famtimes.co.kr/news/articleView.html?idxno=70892"
+  ]
+ },
+ {
+  "id": "kg-b30b28094aa6",
+  "name": "샘표 우리맛 연구중심",
+  "kind": "new_alumni",
+  "applied_at": "2026-12-06",
+  "day_kst": "2026-12-06",
+  "event_id": "ai-link_d89f1e163804:create",
+  "gate": "checking",
+  "sources": [
+   "https://mk.co.kr/news/culture/10830129"
+  ]
+ },
+ {
+  "id": "kg-ae1f061f1a99",
+  "name": "더 플라잉 호그",
+  "kind": "new_alumni",
+  "applied_at": "2026-12-06",
+  "day_kst": "2026-12-06",
+  "event_id": "ai-link_dacd58809715:create",
+  "gate": "checking",
+  "sources": [
+   "https://digitalchosun.dizzo.com/site/data/html_dir/2026/09/07/2026090780197.html"
+  ]
+ },
+ {
+  "id": "kg-6be58ac749d8",
+  "name": "수퍼판",
+  "kind": "new_alumni",
+  "applied_at": "2026-12-06",
+  "day_kst": "2026-12-06",
+  "event_id": "ai-link_ec22d04a8b5d:create",
+  "gate": "checking",
+  "sources": [
+   "https://shinailbo.co.kr/news/articleView.html?idxno=1726966"
+  ]
+ },
+ {
+  "id": "kg-2a9eff889429",
+  "name": "모노로그",
+  "kind": "new_alumni",
+  "applied_at": "2026-12-06",
+  "day_kst": "2026-12-06",
+  "event_id": "ai-link_ed9b2add961e:create",
+  "gate": "checking",
+  "sources": [
+   "https://shinsegaegroupnewsroom.com/shinsegae-property-starfield-avenue-grand-seoul"
+  ]
+ },
+ {
+  "id": "sushicho",
+  "name": "스시조",
+  "kind": "new_alumni",
+  "applied_at": "2026-12-06",
+  "day_kst": "2026-12-06",
+  "event_id": "ai-link_f2f368aabd5c:create",
+  "gate": "checking",
+  "sources": [
+   "https://shinsegaegroupnewsroom.com/shinsegae-hotel-chefs-gion-sasaki"
+  ]
+ },
+ {
+  "id": "goum",
+  "name": "고움",
+  "kind": "new_alumni",
+  "applied_at": "2026-12-06",
+  "day_kst": "2026-12-06",
+  "event_id": "ai-link_f6db97cf756a:create",
+  "gate": "checking",
+  "sources": [
+   "https://lawissue.co.kr/view.php?ud=202607241159353546204ead0791_12"
+  ]
+ },
+ {
+  "id": "kg-5d959142b638",
+  "name": "팔레드 신",
+  "kind": "new_alumni",
+  "applied_at": "2026-12-06",
+  "day_kst": "2026-12-06",
+  "event_id": "ai-link_f7ecf2d01f47:create",
+  "gate": "checking",
+  "sources": [
+   "https://shinsegaegroupnewsroom.com/palaisdechine-kangminchul-collaboration"
+  ]
+ },
+ {
+  "id": "layeon_r",
+  "name": "라연",
+  "kind": "upgrade_alumni",
+  "applied_at": "2026-12-06",
+  "day_kst": "2026-12-06",
+  "event_id": "ai-link_7579d6e5c68f:verify:2026-12-06",
+  "gate": "verified",
+  "sources": [
+   "http://shinailbo.co.kr/news/articleView.html?idxno=1966960",
+   "https://biz.heraldcorp.com/article/10872514",
+   "https://biz.newdaily.co.kr/site/data/html/2025/11/25/2025112500044.html",
+   "https://biz.newdaily.co.kr/site/data/html/2026/03/26/2026032600082.html",
+   "https://biz.newdaily.co.kr/site/data/html/2026/11/24/2026112450037.html",
+   "https://biztribune.co.kr/news/articleView.html?idxno=363096",
+   "https://cnbnews.com/news/articleView.html?idxno=1024985",
+   "https://dailypop.kr/news/articleView.html?idxno=104946",
+   "https://edaily.co.kr/News/Read?newsId=02548566645649000",
+   "https://edaily.co.kr/News/Read?newsId=04332886645387256",
+   "https://enewstoday.co.kr/news/articleView.html?idxno=2359559",
+   "https://fnnews.com/news/202611240934027586",
+   "https://fnnews.com/news/202611240947485315",
+   "https://hankyung.com/article/202610137639g",
+   "https://inews24.com/view/2029837",
+   "https://insightkorea.co.kr/news/articleView.html?idxno=259582",
+   "https://mt.co.kr/index.php/culture/2026/11/24/2026112409362388392",
+   "https://naewoeilbo.com/news/articleView.html?idxno=2461847",
+   "https://news.nate.com/view/20260806n32907",
+   "https://news.nate.com/view/20261124n29958",
+   "https://newsis.com/view/NISX20261124_0003880399",
+   "https://newstap.co.kr/news/articleView.html?idxno=334072",
+   "https://newsworks.co.kr/news/articleList.html?sc_area=K&sc_word=%EB%9D%BC%EC%97%B0&view_type=sm",
+   "https://newsworks.co.kr/news/articleView.html?idxno=856530",
+   "https://newsworks.co.kr/news/articleView.html?idxno=904189",
+   "https://sedaily.com/article/20118414",
+   "https://shinailbo.co.kr/news/articleView.html?idxno=1966960",
+   "https://specialtimes.co.kr/news/articleView.html?idxno=489377",
+   "https://straightnews.co.kr/news/articleView.html?idxno=221253",
+   "https://straightnews.co.kr/news/articleView.html?idxno=284828",
+   "https://ziksir.com/news/articleView.html?idxno=154442"
+  ]
+ },
+ {
+  "id": "soigne_r",
+  "name": "스와니예",
+  "kind": "upgrade_alumni",
+  "applied_at": "2026-12-06",
+  "day_kst": "2026-12-06",
+  "event_id": "ai-link_d5d3e5ead446:verify:2026-12-06",
+  "gate": "verified",
+  "sources": [
+   "https://aboda.kr/entry/%ed%9d%91%eb%b0%b1%ec%9a%94%eb%a6%ac%ec%82%ac2-%eb%b0%b1%ec%88%98%ec%a0%80-%ec%85%b0%ed%94%84-%eb%9d%bc%ec%9d%b8%ec%97%85-%ec%b4%9d%ec%a0%95%eb%a6%ac-%eb%84%b7%ed%94%8c%eb%a6%ad%ec%8a%a4-%ea%b3%b5",
+   "https://ajunews.com/view/20251213155309150",
+   "https://ajunews.com/view/20251213155753151",
+   "https://digitalchosun.dizzo.com/site/data/html_dir/2026/09/07/2026090780197.html",
+   "https://foodnews.co.kr/news/articleView.html?idxno=120656",
+   "https://marieclairekorea.com/culture/2026/03/2026-michelin-guide-seoul-busan",
+   "https://marieclairekorea.com/culture/lifestyle/2025/11/netflix-13",
+   "https://newsis.com/view/NISX20260312_0003544667",
+   "https://shinailbo.co.kr/news/articleView.html?idxno=1696619",
+   "https://sports.khan.co.kr/article/202610231757003"
+  ]
  }
 ]
