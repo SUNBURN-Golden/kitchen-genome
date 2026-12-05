@@ -169,10 +169,10 @@ includes HTML documents, proxy and direct traffic, provider/model usage and
 versioned cost estimates, followed by per-chef and per-career-link cost using
 first transitions. Zero denominators show `n/a`. Unpriced or missing usage
 shows `unknown`. The primary Korean-rule metric (`accuracy.korean_rules`,
-role=`test`) is the held-out v11 set in `tests/fixtures/gold_heldout_v11.json`
-(26 sentence units from documents fetched 2026-12-03T00Z or later that were not
-in the half of that crawl read while choosing rules/1.14, labelled before any
-extractor run; v10 stays a reference set). It is scored with the production registry when the service
+role=`test`) is the held-out v12 set in `tests/fixtures/gold_heldout_v12.json`
+(56 sentence units from documents fetched 2026-12-04T00Z or later that were not
+in the half of that crawl read while choosing rules/1.15, labelled before any
+extractor run; v11 and v10 stay reference sets). It is scored with the production registry when the service
 DB is passed in. The 28-sentence synthetic example set in
 `tests/fixtures/gold_synthetic.json` is reported only as the secondary
 `accuracy.korean_rules_dev` (role=`dev`) score and is not the daily headline

@@ -24,12 +24,12 @@ CHEF_STOP = {'총괄', '헤드', '오너', '수석', '스타', '미쉐린', '미
 SENT_SPLIT = re.compile(r'(?<=[.!?。])\s+|\n+|(?<=[가-힣]다\.)(?=[가-힣‘“\'"\[(0-9])')
 
 PATTERNS = {
-    'collab': re.compile(r'게스트\s?(?:셰프|쉐프|다이닝|디너)|콜라보|협업|초청|내한|원\s?나이트|투\s?나이트|스페셜\s?디너|합작|함께\s?선보|공동\s?개발|손잡고|손을\s?잡고|(?:갈라|와인|페어링|마리아주|스페셜|특별)\s?(?:디너|만찬|런치)|(?:디너|만찬|행사|이벤트)\s?(?:를\s?|을\s?)?(?:개최|진행|연다|열어|선보)|(?:디너|만찬|행사|이벤트|특강|클래스)에(?:는|도)?\s.{0,60}?참여|(?:자선|연말)\s?(?:디너|만찬)|특강|특별\s?강연|초청\s?강연|마스터\s?클래스|쿠킹\s?클래스|원데이\s?클래스|메뉴\s?개발|레시피\s?개발|자문\s?셰프'),
+    'collab': re.compile(r'게스트\s?(?:셰프|쉐프|다이닝|디너)|콜라보|협업|초청|내한|원\s?나이트|투\s?나이트|스페셜\s?디너|합작|함께\s?선보|공동\s?개발|손\s?(?:을\s?)?잡(?:고|은|아|았|는)|(?:갈라|와인|페어링|마리아주|스페셜|특별)\s?(?:디너|만찬|런치)|(?:디너|만찬|행사|이벤트)\s?(?:를\s?|을\s?)?(?:개최|진행|연다|열어|선보)|(?:디너|만찬|행사|이벤트|특강|클래스)에(?:는|도)?\s.{0,60}?참여|(?:자선|연말)\s?(?:디너|만찬)|특강|특별\s?강연|초청\s?강연|마스터\s?클래스|쿠킹\s?클래스|원데이\s?클래스|메뉴\s?개발|레시피\s?개발|자문\s?셰프'),
     'co_worker': re.compile(r'함께\s?(?:일했|근무|일한)|같이\s?(?:일했|근무)|동료|동기로|호흡을\s?맞춰|한솥밥'),
     'mentor': re.compile(r'사사|스승|제자|밑에서\s?(?:배웠|수련|배운)|가르침|멘토'),
     'career': re.compile(r'출신|에서\s?(?:(?:20\d{2}\s?년?\s?(?:부터|[~\-–])\s?(?:20\d{2}\s?년?|현재|지금)(?:까지)?\s?)?)(?:' + ROLE_RE + r'로?\s?)?(?:\d{1,2}\s?년(?:간|동안)?\s?)?(?:근무|일했|일한|경력|수련|근속|지냈|재직|배웠)|를\s?거쳐|을\s?거쳐|에서\s?' + ROLE_RE + r'(?:로|를)?\s?(?:맡|지냈|역임|활약|일)|경력을\s?(?:쌓|가진)|출신으로'),
     'employment': re.compile(r'(?:총괄|헤드|오너|수|수석)\s?(?:셰프|쉐프)(?:로|를)?\s?(?:부임|합류|영입|선임|취임|맡|이끌|활약|있|일하)|총괄(?:한다|하고\s?있|했|하며|하는|하고|해\s?온|해왔)|(?:이끌며|이끌어\s?온|이끌어왔|맡으며|맡아\s?온|맡아왔|운영하며|운영하는|운영\s?중인|운영하고\s?있)|(?:으)?로\s?(?:옮겼|이직했|이적했)|(?:이끌고\s?있|이끄는|맡고\s?있|합류했|합류한|부임했|영입했|영입된|선임됐)|(?<=[가-힣A-Za-z’\'”])의\s(?:총괄|헤드|오너|수|수석)?\s?(?:셰프|쉐프)'),
-    'opening': re.compile(r'(?:그랜드\s?|가\s?|재\s?|신규\s?)?오픈(?:했|한다|할|하며|해|예정|을\s?앞|[\s,.…·!?’”\'"」』)\]]|$)|개업|문을\s?(?:연|열|열었)|[을를]\s?열었|개점|론칭'),
+    'opening': re.compile(r'(?:그랜드\s?|가\s?|재\s?|신규\s?)?오픈(?:했|한다|한(?=[\s,.…·’”\'"])|할|하며|해|예정|을\s?앞|[\s,.…·!?’”\'"」』)\]]|$)|개업|문을\s?(?:연|열|열었)|[을를]\s?열었|개점|론칭'),
     'relocation': re.compile(r'이전\s?(?:오픈|개점|했|한다|할|예정)?|옮겨|옮긴다|새\s?둥지|자리를\s?옮|확장\s?이전|이사'),
     'closure': re.compile(r'폐업|폐점|문을\s?닫|영업\s?종료|영업을\s?종료|운영\s?종료|마지막\s?영업|영업을\s?마무리|영업을\s?마치|영업\s?마감|휴업|운영을\s?종료'),
     'rename': re.compile(r'리브랜딩|상호를\s?변경|이름을\s?(?:바꿨|바꿔|바꾸|변경)|새\s?이름|간판을\s?(?:바꿔|교체)|으로\s?재탄생'),
@@ -261,6 +261,9 @@ POSS_PAST = re.compile(r'\s?(?:출신|였|이었|에서|시절)')
 LIST_CHEF_GAP = re.compile(r'^(?:\s?(?:(?:오너|총괄|헤드|수석)\s?)?(?:셰프|쉐프))?[’\'"”」』]?\s?(?:,|，|·|와|과|및|그리고)\s?(?:[‘\'"“「『]?[가-힣A-Za-z0-9&]{1,10}[’\'"”」』]?의\s)?$')
 # 'R의 X 셰프' where R is not in the registry; used only when the sentence carries two or more such pairs.
 UNREG_POSS = re.compile(r'(?<![가-힣A-Za-z0-9])([가-힣A-Za-z0-9&]{2,12})의\s([가-힣]{2,4})\s?(?:(?:오너|총괄|헤드|수석)\s?)?(?:셰프|쉐프)(?!\s?(?:컬렉션|클래스|들))')
+# rules/1.15 — venue-type noun + quoted venue + '의' + name + title ('레스토랑 ‘주052’의 신용준 오너 셰프'): the quotes and the venue noun make even an
+# unregistered single pair a stated current affiliation (the title-first order '‘R’의 오너 셰프 X' was already read).
+QUOTED_POSS_NAME = re.compile(r'(?:한식당|양식당|일식당|중식당|레스토랑|식당|다이닝|비스트로|오마카세|파인\s?다이닝)\s*[‘\'“"]([^’\'”"]{2,30})[’\'”"]\s?의\s([가-힣]{2,4})\s?(?:(?:오너|총괄|헤드|수석)\s?)?(?:셰프|쉐프)(?!\s?(?:컬렉션|클래스|들))')
 GENERIC_VENUE_HEAD = re.compile(r'(?:대학|대학교|학교|협회|재단|위원회|연합|조합|공사|공단|학과|센터|호텔|그룹|기업|업계|업체|정부|시청|구청|도청|본사|회사|[가-힣]{1,3}[시군구도])$')
 
 
@@ -603,7 +606,7 @@ def extract_text(text: str, *, gaz, host: str, published_at: str | None = None, 
                 venue = clean_venue(m[1] or m[2])
                 if venue and confirmed_closure(orig, venue):
                     assertions.append(dict(label='closure', chef=None, rest=venue, role=None))
-        if not assertions and not any(hits.values()) and not APPOINT.search(sent) and not side and not ((chefs or new_chefs) and POSSESSIVE_VENUE.search(sent)) and not len(UNREG_POSS.findall(sent)) >= 2 and not (popup and POPUP_RAN.search(sent)) and not (chefs and rests and re.search(r'[A-Za-z]{3}', orig)):
+        if not assertions and not any(hits.values()) and not APPOINT.search(sent) and not side and not ((chefs or new_chefs) and POSSESSIVE_VENUE.search(sent)) and not len(UNREG_POSS.findall(sent)) >= 2 and not QUOTED_POSS_NAME.search(sent) and not (popup and POPUP_RAN.search(sent)) and not (chefs and rests and re.search(r'[A-Za-z]{3}', orig)):
             continue
         base_unverified = bool(HEARSAY.search(sent)) or tier in ('social_lead', 'search_lead') or (ocr_conf is not None and ocr_conf < 60)
         negated = bool(NEGATION.search(sent))
@@ -745,6 +748,14 @@ def extract_text(text: str, *, gaz, host: str, published_at: str | None = None, 
                     continue
                 if not any(o['span_start'] == off and o['label'] == 'employment_claim' and o['chef_text'] == nm for o in out):
                     mk('employment_claim', chef=nm, rest=venue, anchor=m.start(2), extra={'possessive_affiliation': True, 'unregistered_venue': True})
+        for m in QUOTED_POSS_NAME.finditer(sent):
+            venue, nm = clean_venue(m.group(1)), clean_name(m.group(2))
+            if (not venue or nm != m.group(2) or nm[0] not in SURNAMES or nm in CHEF_STOP or reject_reason('restaurant', venue)
+                    or any(r['start'] <= m.start(1) < r['end'] for r in rests)          # registered venue: the 'R의' rule above owns it
+                    or re.search(r'(?:^|\s)(?:전|前)\s?$', sent[max(0, m.start() - 3):m.start()]) or POSS_PAST.match(sent, m.end())):
+                continue
+            if not any(o['span_start'] == off and o['label'] == 'employment_claim' and o['chef_text'] == nm for o in out):
+                mk('employment_claim', chef=nm, rest=venue, anchor=m.start(2), extra={'possessive_affiliation': True, 'unregistered_venue': True})
         if not is_collab and not negated and not future:
             for c in chefs + new_chefs:
                 pm = POSSESSIVE_VENUE.match(sent, c['end'])
