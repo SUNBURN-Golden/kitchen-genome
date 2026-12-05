@@ -545,3 +545,21 @@ def test_collect_cli_replay_still_requires_an_item_attempt(conn, monkeypatch):
         later.call(WEB, 'JSON', data, lambda x: x)
     assert conn.execute("SELECT reason FROM review_queue").fetchone()[0] == 'guard_attempts_exhausted'
     assert later.stopped is None and later.budget.meter.used == 0
+
+
+def test_cli_found_under_cron_path(monkeypatch, tmp_path):
+    # cron runs with PATH=/usr/bin:/bin; the npm CLI lives in ~/.local/bin (2026-12-05 drains).
+    bindir = tmp_path / '.local' / 'bin'
+    bindir.mkdir(parents=True)
+    exe = bindir / 'codex'
+    exe.write_text('#!/bin/sh\n')
+    exe.chmod(0o755)
+    monkeypatch.setenv('HOME', str(tmp_path))
+    monkeypatch.setenv('PATH', '/usr/bin:/bin')
+    monkeypatch.delenv('KG_SOL_CLI', raising=False)
+    # The autouse fixture stubs cli_path(); exercise the lookup it wraps.
+    import shutil
+    assert shutil.which('codex', path=sol._search_path()) == str(exe)
+    path = sol.child_env()['PATH'].split(':')
+    assert path[:2] == ['/usr/bin', '/bin']
+    assert str(bindir) in path and '/usr/local/bin' in path
