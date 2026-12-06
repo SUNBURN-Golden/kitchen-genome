@@ -452,3 +452,57 @@ def test_crash_reason_carries_the_error_message_and_traceback(world, capsys):
     assert rep['outcome'] == 'halted' and rep['reason'] == 'crash:ValueError'
     assert 'disk image is malformed' in rep['crash']
     assert 'Traceback' in capsys.readouterr().err
+
+
+def test_max_depth_rejects_deeper_frontier_entries(world):
+    hc, _ = _crawler(world, default_routes)
+    assert hc.add('https://press.test/at-cap', 'article', 3, 0.9)
+    assert not hc.add('https://press.test/too-deep', 'article', 4, 0.9)
+    hc.caps['max_depth'] = 1
+    assert hc.add('https://press.test/d1', 'article', 1, 0.9)
+    assert not hc.add('https://press.test/d2', 'article', 2, 0.9)
+
+
+def test_marketplace_exclude_hosts_never_enter_the_frontier(world):
+    hc, _ = _crawler(world, default_routes)
+    for url in (
+        'https://www.scribd.com/document/1',
+        'https://www.amazon.com/dp/B0TEST',
+        'https://aax-us-east-retail-direct.amazon.com/x',
+        'https://nextdoor.com/p/1',
+        'https://www.eventbrite.com/e/1',
+        'https://www.eventbrite.ca/e/1',
+    ):
+        assert not hc.add(url, 'article', 1, 0.9)
+    assert hc.add('https://sf.eater.com/article/1', 'article', 1, 0.9)
+
+
+def test_run_cap_halt_reasons(world):
+    hc, _ = _crawler(world, default_routes, max_run_bytes_in=10, max_run_candidates=5, max_run_content=3)
+
+    class Traffic:
+        def snapshot(self):
+            return {'bytes_in': 0}
+
+    hc.traffic = Traffic()
+    assert hc._run_cap_halt() is None
+
+    class Full:
+        def snapshot(self):
+            return {'bytes_in': 10}
+
+    hc.traffic = Full()
+    assert hc._run_cap_halt() == 'run_bytes'
+    hc.caps['max_run_bytes_in'] = 0
+    hc.stats['candidates_new'] = 5
+    assert hc._run_cap_halt() == 'run_candidates'
+    hc.stats['candidates_new'] = 0
+    hc.stats['content_handoff'] = 3
+    assert hc._run_cap_halt() == 'run_content'
+
+
+def test_run_stops_when_content_handoff_hits_the_cap(world):
+    hc, _ = _crawler(world, default_routes, max_run_content=1, max_concurrency=1)
+    rep = hc.run(world[2]() + 3 * 3600, block='test')
+    assert rep['reason'] == 'run_content' and rep['outcome'] == 'stopped'
+    assert 1 <= rep['stats']['content_handoff'] <= 2

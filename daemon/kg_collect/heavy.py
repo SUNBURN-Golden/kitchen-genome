@@ -78,6 +78,9 @@ def load_cfg(path=SOURCES_PATH) -> dict:
     caps = cfg['caps']
     caps['max_concurrency'] = max(1, int(caps.get('max_concurrency', 6)))
     caps['model_workers'] = max(1, int(caps.get('model_workers', 4)))
+    caps['max_depth'] = int(caps.get('max_depth', 3))
+    for key in ('max_run_bytes_in', 'max_run_candidates', 'max_run_content'):
+        caps[key] = int(caps.get(key) or 0)
     return cfg
 
 
@@ -195,6 +198,8 @@ class HeavyCrawler:
             return False
         if not url.startswith(('http://', 'https://')) or excluded(url, self.cfg):
             return False
+        if depth > int(self.caps.get('max_depth', 3)):
+            return False
         canonical = canonicalize_url(url)
         if self.q.execute('SELECT 1 FROM frontier WHERE canonical_url=?', (canonical,)).fetchone():
             return False
@@ -238,6 +243,17 @@ class HeavyCrawler:
 
     def backlog(self) -> int:
         return self.q.execute("SELECT COUNT(*) FROM frontier WHERE state='queued' AND next_due<=?", (self.clock(),)).fetchone()[0]
+
+    def _run_cap_halt(self) -> str | None:
+        """Stop a block before a link explosion fills the raw store. 0 / missing caps are disabled."""
+        snap = self.traffic.snapshot()
+        if (limit := int(self.caps.get('max_run_bytes_in') or 0)) and snap.get('bytes_in', 0) >= limit:
+            return 'run_bytes'
+        if (limit := int(self.caps.get('max_run_candidates') or 0)) and self.stats.get('candidates_new', 0) >= limit:
+            return 'run_candidates'
+        if (limit := int(self.caps.get('max_run_content') or 0)) and self.stats.get('content_handoff', 0) >= limit:
+            return 'run_content'
+        return None
 
     def _global_work(self, task):
         with contextlib.closing(connect(self.service_db)) as conn:
@@ -503,6 +519,8 @@ class HeavyCrawler:
                         if halt is None and now >= stop_at:
                             halt = 'deadline'
                         if halt is None:
+                            halt = self._run_cap_halt()
+                        if halt is None:
                             free = self.caps['max_concurrency'] - len(inflight)
                             if free > 0:
                                 busy = {t['host'] for t in inflight.values()}
@@ -620,7 +638,10 @@ class HeavyCrawler:
         reason = halt or 'idle'
         if halt and halt.startswith('crash:'):
             return self._end(rep, 'halted', halt)
-        return self._end(rep, 'stopped' if reason in ('deadline', 'queue_empty', 'nothing_ready', 'idle', 'sigterm') else 'halted', reason)
+        return self._end(rep, 'stopped' if reason in (
+            'deadline', 'queue_empty', 'nothing_ready', 'idle', 'sigterm',
+            'run_bytes', 'run_candidates', 'run_content',
+        ) else 'halted', reason)
 
     def global_backlog(self):
         return global_queue.due(self.svc, self.clock()) if self.roster_config else 0
