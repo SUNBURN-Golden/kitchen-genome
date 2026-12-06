@@ -24,7 +24,8 @@ from kg_daemon.db import connect, db_busy_error, migrate, new_id, utcnow
 from . import cycle, lineage, site_publish
 
 KST = ZoneInfo('Asia/Seoul')
-GAPS = (('03:05', '06:50'), ('08:05', '10:50'), ('14:05', '21:50'))
+# The daily run starts at 07:00 KST. Heavy crawls start at 00:00, 11:00 and 22:00.
+GAPS = (('01:05', '06:50'), ('08:05', '10:50'), ('12:05', '21:50'), ('23:05', '23:50'))
 DAEMON = 'kg-extract-drain'
 # Parallel codex turns for --codex (KG_CODEX_WORKERS overrides; 1 disables the lookahead).
 CODEX_WORKERS = 4
@@ -96,14 +97,17 @@ def daily_repo(home, configured):
     raise FileNotFoundError('daily checkout')
 
 
-def _lock(stack, path):
-    lock = stack.enter_context(path.open('a'))
+def _try_lock(lock):
     try:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
     except BlockingIOError:
         return False
     # Closing the last copy releases this lock. The worker retains its copy after fork.
     return True
+
+
+def _lock(stack, path):
+    return _try_lock(stack.enter_context(path.open('a')))
 
 
 def _set_busy_timeout(conn, max_ms, deadline, clock=time.monotonic):
@@ -601,7 +605,7 @@ def drain_until_empty(db, *, codex=False, deepseek=False, daily_checkout=None, l
     """
     run = run or (drain_with_review if review_first else drain)
     if review_first:
-        from kg_ai.drain import TERMINAL
+        from kg_ai.drain import NO_PROGRESS, TERMINAL
 
     idle = 0
     while True:
@@ -631,7 +635,7 @@ def drain_until_empty(db, *, codex=False, deepseek=False, daily_checkout=None, l
         if review_first and report.get('remaining') == 0:
             if review.get('reason') in TERMINAL:
                 return {'status': 'stopped', 'last': report}
-            if review.get('reason') == 'stalled':
+            if review.get('reason') in NO_PROGRESS:
                 return {'status': 'stalled', 'last': report}
         progress = report.get('docs') or any(review.get(key) for key in ('approved', 'rejected', 'candidates_closed'))
         idle = 0 if progress else idle + 1

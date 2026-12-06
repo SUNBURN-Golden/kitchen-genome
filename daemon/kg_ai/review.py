@@ -25,7 +25,7 @@ import sys
 import time
 import unicodedata
 
-from kg_ai import promotion
+from kg_ai import promotion, review_retry
 from kg_ai.article import article_key, source, digest
 from kg_ai.balance import PAUSES
 from kg_collect.entertainment import entertainment_reason
@@ -42,7 +42,7 @@ if _CRAWLER not in sys.path:
     sys.path.insert(0, _CRAWLER)
 from privacy_filter import sanitize_before_store  # noqa: E402
 
-TASK = 'ai-review-2'
+TASK = review_retry.TASK
 DAEMON = 'kg-ai-review'
 BADGE = 'AI 검토'
 MAX_BATCH = 8
@@ -664,8 +664,12 @@ def _run_batches(queue, client, stats, decide, checkpoint, write_phase, payload_
             checkpoint(stats)
             return
         code = getattr(error, 'code', str(error)).split(' ')[0]
-        if code == 'attempts_exhausted':
+        if code in ('attempts_exhausted', review_retry.BACKOFF, review_retry.EXHAUSTED):
             stats['quarantined'] = stats.get('quarantined', 0) + len(batch)
+            if code == review_retry.BACKOFF:
+                stats['retry_backoff'] = stats.get('retry_backoff', 0) + len(batch)
+            elif code == review_retry.EXHAUSTED:
+                stats['retry_exhausted'] = stats.get('retry_exhausted', 0) + len(batch)
         elif client.stopped == 'schema_reject_limit':
             stats['stopped'] = client.stopped
             stats['failed'] += len(batch)

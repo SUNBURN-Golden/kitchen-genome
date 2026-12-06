@@ -15,7 +15,7 @@ from kg_collect import cycle, discover, global_queue as queue, heavy, michelin
 from kg_collect.deepseek import Adapters
 from kg_collect.net import PoliteNet, Response, UA
 from kg_collect.rawstore import RawStore
-from kg_daemon.db import connect, migrate
+from kg_daemon.db import SCHEMA_DIR, connect, migrate
 from test_deepseek_client import response
 from tests_balance_fake import healthy_balance
 
@@ -442,7 +442,7 @@ def test_concurrent_schema_upgrade_applies_each_migration_once(tmp_path):
     with ThreadPoolExecutor(max_workers=2) as workers:
         results = list(workers.map(start, range(2)))
     versions = [version for result in results for version in result]
-    assert len(versions) == len(set(versions)) == 18
+    assert sorted(versions) == sorted(migration.name for migration in Path(SCHEMA_DIR).glob('*.sql'))
     with closing(connect(path)) as conn:
         assert conn.execute('PRAGMA integrity_check').fetchone()[0] == 'ok'
 

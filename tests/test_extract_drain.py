@@ -271,7 +271,9 @@ def test_apply_records_status_evidence(world, capsys):
 
 
 @pytest.mark.parametrize('now,until,cutoff,reason', [
-    ('03:04', '03:50', None, 'outside_window'),
+    ('01:04', '01:50', None, 'outside_window'),
+    ('01:05', '01:50', '01:50', None),
+    ('02:05', '02:50', '02:50', None),
     ('03:05', '12:50', '06:50', None),
     ('06:49', '07:50', '06:50', None),
     ('06:50', '07:50', None, 'outside_window'),
@@ -280,10 +282,14 @@ def test_apply_records_status_evidence(world, capsys):
     ('08:05', '08:50', '08:50', None),
     ('10:49', '11:50', '10:50', None),
     ('11:00', '11:50', None, 'outside_window'),
-    ('14:04', '15:50', None, 'outside_window'),
+    ('12:04', '12:50', None, 'outside_window'),
+    ('12:05', '12:50', '12:50', None),
+    ('13:05', '13:50', '13:50', None),
     ('14:05', '14:05', None, 'expired'),
     ('21:45', '22:50', '21:50', None),
     ('22:00', '22:50', None, 'outside_window'),
+    ('23:05', '23:50', '23:50', None),
+    ('23:50', '23:59', None, 'outside_window'),
 ])
 def test_window_clamps_to_kst_gaps(now, until, cutoff, reason):
     now = datetime.combine(datetime(2026, 12, 3), drain.until_time(now), drain.KST)

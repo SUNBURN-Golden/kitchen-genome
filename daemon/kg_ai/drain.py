@@ -9,8 +9,9 @@ import re
 import sqlite3
 import subprocess
 import time
+from time import sleep
 
-from kg_ai import review
+from kg_ai import review, review_retry
 from kg_ai.deepseek import FALLBACK_CODES, NON_FALLBACK_CODES, NONSTOP, RETRYABLE
 from kg_collect import drain as collect_drain, site_publish
 from kg_collect.cycle import COLLECT_CONFIG
@@ -19,11 +20,14 @@ from kg_daemon.runner import Daemon
 
 WORKERS = 8
 DAILY_DELIVERY_SEC = 300
+DAILY_LOCK_RETRY_SEC = 5
 LOCK_NAME = COLLECT_CONFIG['lock_name']
 STOP_REASONS = set(FALLBACK_CODES + NON_FALLBACK_CODES + RETRYABLE) | NONSTOP | {
     'time_budget', 'codex_unavailable', 'schema_reject_limit', 'lease_lost',
 }
-TERMINAL = {'missing_db', 'startup_error', 'seed_unavailable', 'codex_unavailable', 'missing_key', 'log_error'}
+TERMINAL = {'missing_db', 'startup_error', 'seed_unavailable', 'codex_unavailable', 'missing_key', 'log_error',
+            review_retry.EXHAUSTED}
+NO_PROGRESS = {'stalled', review_retry.BACKOFF}
 
 
 class LeaseLost(Exception):
@@ -74,6 +78,18 @@ def read_remaining(db, *, timeout=0.5):
 def _git_file(repo, revision, path, timeout):
     return subprocess.run(['git', 'show', f'{revision}:{path}'], cwd=repo, capture_output=True,
                           check=True, timeout=timeout).stdout
+
+
+def _wait_daily_lock(lock, deadline, clock):
+    # Keep the same open file through the worker's cleanup once flock succeeds.
+    while not collect_drain._try_lock(lock):
+        remaining = deadline - clock()
+        if remaining <= 0:
+            return False
+        sleep(min(DAILY_LOCK_RETRY_SEC, remaining))
+        if clock() >= deadline:
+            return False
+    return True
 
 
 def _review_worker(db, *, owner, wall, work_until, model_until, clock, send, **options):
@@ -137,7 +153,8 @@ def summary(report):
         return 'unknown' if value is None else str(value)
 
     fields = ('considered', 'eligible', 'calls', 'approved', 'rejected', 'prechecked', 'failed', 'remaining',
-              'skipped_unknown_attempt', 'quarantined', 'deadline_deferred', 'candidates_closed', 'run_id', 'counts_complete',
+              'skipped_unknown_attempt', 'quarantined', 'retry_backoff', 'retry_exhausted', 'deadline_deferred',
+              'candidates_closed', 'run_id', 'counts_complete',
               'elapsed_seconds', 'finished_at')
     return (f"REVIEW_DRAIN={report['status']} reason={report['reason']} "
             + ' '.join(f'{key}={field(key)}' for key in fields))
@@ -154,12 +171,14 @@ def drain(db, until, *, codex=False, workers=WORKERS, limit=None, seed_path=None
         wall = started + (cutoff - now).total_seconds()
         work_until = wall - min(5, (wall - started) / 4)
         model_until = work_until - min(30, (work_until - started) / 5)
+        reserve = min(review.CALL_RESERVE_SEC, max(1, (model_until - started) / 5))
         try:
             with ExitStack() as locks:
                 home = Path(os.environ.get('KG_HOME') or '/workspace/kitchen-genome')
                 repo = collect_drain.daily_repo(home, daily_checkout or os.environ.get('KG_DAILY_REPO'))
                 lock_path = site_publish.daily_lock_path(repo, timeout=max(0.01, min(5, work_until - clock())))
-                if not collect_drain._lock(locks, lock_path):
+                daily_lock = locks.enter_context(lock_path.open('a'))
+                if not _wait_daily_lock(daily_lock, model_until - reserve, clock):
                     report['reason'] = 'locked_daily'
                 elif not collect_drain._lock(locks, home / 'data_store' / 'heavy_crawl.lock'):
                     report['reason'] = 'locked_heavy'
@@ -172,7 +191,6 @@ def drain(db, until, *, codex=False, workers=WORKERS, limit=None, seed_path=None
                     except (OSError, ValueError, subprocess.SubprocessError):
                         report.update(status='failed', reason='seed_unavailable')
                     else:
-                        reserve = min(review.CALL_RESERVE_SEC, max(1, (model_until - started) / 5))
                         progress = _supervised_review(
                             db, wall=wall, work_until=work_until, model_until=model_until, clock=clock,
                             seed=seed, seed_path=None, log_path=None, raw_dir=str(raw_dir or db.parent / 'raw'),
@@ -193,11 +211,13 @@ def drain(db, until, *, codex=False, workers=WORKERS, limit=None, seed_path=None
         elif limit and stats['considered'] == limit:
             report['reason'] = 'limit'
         elif stats['approved'] + stats['rejected'] + stats['candidates_closed'] == 0:
-            report.update(status='deferred', reason='stalled')
+            reason = (review_retry.BACKOFF if stats.get('retry_backoff') else
+                      review_retry.EXHAUSTED if stats.get('retry_exhausted') else 'stalled')
+            report.update(status='deferred', reason=reason)
         else:
             report['reason'] = 'queue_exhausted'
     report.update({key: stats.get(key, 0) for key in ('considered', 'eligible', 'calls', 'approved', 'rejected',
-                                                     'failed', 'skipped_unknown_attempt', 'quarantined',
+                                                     'failed', 'skipped_unknown_attempt', 'quarantined', 'retry_backoff', 'retry_exhausted',
                                                      'deadline_deferred', 'candidates_closed')})
     report.update(remaining=remaining, prechecked=stats['prechecked_rejects'], run_id=stats.get('run_id'),
                   counts_complete=remaining is not None and report['status'] != 'interrupted'
@@ -235,7 +255,7 @@ def drain_until_empty(db, *, sleep=time.sleep, now=None, run=None, **options):
         if report['remaining'] == 0:
             return 0
         reason = report['reason']
-        if reason in TERMINAL or reason == 'stalled':
+        if reason in TERMINAL or reason in NO_PROGRESS:
             return 1
         if reason.startswith('locked_'):
             sleep(60)
