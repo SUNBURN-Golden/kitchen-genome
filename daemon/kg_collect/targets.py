@@ -11,6 +11,11 @@ from kg_daemon.ontology import seed_country, sync_seed_geography
 PLACEHOLDER = re.compile(r'이름 미기재|미확인|미기재')
 CHEF_SPLIT = re.compile(r'\s*(?:[·&+/]|\s및\s)\s*')
 PAREN = re.compile(r'\([^)]*\)')
+# 2-3 letter Latin aliases (restaurant "ON", "SAN") otherwise match English "on" / "San Francisco".
+SHORT_LATIN_CONTEXT = re.compile(
+    r'레스토랑|셰프|쉐프|오마카세|다이닝|미쉐린|미슐랭|bakery|bistro|eatery|restaurant|chef|dining',
+    re.I,
+)
 
 
 def norm(s: str) -> str:
@@ -208,6 +213,10 @@ class Gazetteer:
                         continue
                 if any(not (e <= a or s >= b) for a, b in taken):
                     continue
+                if not korean and len(alias) < 4:
+                    window = low[max(0, s - 48):min(len(low), e + 48)]
+                    if not SHORT_LATIN_CONTEXT.search(window):
+                        continue
                 taken.append((s, e))
                 for ent in self.by_alias[alias]:
                     out.append({**ent, 'start': s, 'end': e, 'surface': low[s:e]})

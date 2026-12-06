@@ -61,3 +61,48 @@ def test_feed_links_and_pagination():
     h = '<html><head><link rel="alternate" type="application/rss+xml" href="/rss.xml"></head><body><a rel="next" href="/p2">next</a></body></html>'
     assert htmlx.feed_links(h, 'https://a.test/x') == ['https://a.test/rss.xml']
     assert htmlx.parse_html(h + '<p>' + 'x' * 10 + '</p>', 'https://a.test/p1')['next_url'] == 'https://a.test/p2'
+
+
+def test_rawstore_reads_gzip_when_plain_file_is_absent(tmp_path):
+    import gzip
+
+    store = RawStore(str(tmp_path))
+    rel, digest = store.put('h.test', b'hello-raw', 'txt')
+    path = tmp_path / rel
+    gz = path.parent / (path.name + '.gz')
+    gz.write_bytes(gzip.compress(path.read_bytes()))
+    path.unlink()
+    assert store.read(rel) == b'hello-raw' and store.read_text(rel) == 'hello-raw'
+    assert store.put('h.test', b'hello-raw', 'txt') == (rel, digest)
+    assert not path.exists() and gz.exists()
+
+
+def test_short_latin_aliases_need_nearby_food_context(tmp_path):
+    from kg_daemon.db import connect, migrate
+    from kg_collect.targets import Gazetteer, eligibility
+
+    conn = connect(str(tmp_path / 'svc.db'))
+    migrate(conn)
+    now = '2026-12-06T00:00:00Z'
+    rows = [
+        ('tgt_on', '온', 'ON', 'ON'),
+        ('tgt_san', '산', 'SAN', 'SAN'),
+        ('tgt_mb', '만레사브레드', 'Manresa Bread', 'Manresa Bread'),
+    ]
+    for tid, ko, en, alias in rows:
+        conn.execute(
+            "INSERT INTO target(target_id,kind,name_ko,name_en,origin,discovered_via,discovered_at,status,attrs_json) "
+            "VALUES (?,'restaurant',?,?,'seed','seed',?,'active','{}')",
+            (tid, ko, en, now),
+        )
+        conn.execute("INSERT INTO target_alias(target_id,alias,lang) VALUES (?,?, 'en')", (tid, alias))
+    conn.commit()
+    gaz = Gazetteer(conn)
+    on_page = 'Click here to stay on the second floor of The Orchard Garden Hotel in San Francisco.'
+    assert eligibility(gaz, on_page)['target_ids'] == []
+    assert gaz.find('based on the review') == []
+    assert gaz.find('San Francisco hotels') == []
+    assert {m['target_id'] for m in gaz.find('Chef review of ON in Seoul')} == {'tgt_on'}
+    assert {m['target_id'] for m in gaz.find('restaurant SAN tasting menu')} == {'tgt_san'}
+    assert {m['target_id'] for m in gaz.find('A morning at Manresa Bread in Los Gatos')} == {'tgt_mb'}
+    assert eligibility(gaz, 'Manresa Bread opened a new bakery cafe.')['target_ids'] == ['tgt_mb']

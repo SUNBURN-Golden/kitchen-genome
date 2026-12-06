@@ -1,13 +1,17 @@
 # Heavy continuous collector (kg_collect.heavy). Human-edited; the bot never rewrites this file.
 # Owner approval 2026-11-11 10:33 KST: run in blocks 00:00-03:00 and 11:00-14:00 KST (22:00-24:00 only when the backlog needs it),
 # Request access follows the shared host policy. HTTP only, with zecbot or box egress.
-version: "2026-11-11.1"
+version: "2026-12-06.1"
 
 caps:
   max_concurrency: 6            # requests in flight (= domains in flight; one request per domain at a time)
   model_workers: 4              # shared extraction/model slots across the executor's drainers (G3 design default)
   relevance_floor: 0.3
   lookback_days: 365
+  max_depth: 3                  # follow discovered links this far (seed/search/feed/guide are depth 0)
+  max_run_bytes_in: 400000000   # halt a block after this many inbound payload bytes
+  max_run_candidates: 4000      # halt a block after this many new frontier URLs
+  max_run_content: 2000         # halt a block after this many extract handoffs
   backlog_for_optional_block: 1     # the 22:00 block runs only when at least this many URLs are due
 
 search:
@@ -57,3 +61,11 @@ exclude_hosts:   # never fetched by this collector
   - twitter.com
   - catchtable.co.kr
   - catchtable.net
+  - scribd.com                  # document farm; related-doc walks fill the raw store
+  - amazon.com                  # product / ad pages, including aax-*.amazon.com
+  - nextdoor.com
+  - eventbrite.com
+  - eventbrite.ca
+  - eventbrite.ie
+  - eventbrite.com.mx
+  - eventbrite.co.uk
