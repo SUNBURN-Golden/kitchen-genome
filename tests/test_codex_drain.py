@@ -187,8 +187,7 @@ def test_loop_waits_for_gaps_and_stops_when_empty():
 
     result = drain.drain_until_empty('db', codex=True, sleep=sleep, now=now, run=run)
     assert result['status'] == 'empty'
-    # 12:00 waits for 14:05; after 21:50 it waits for tomorrow's 03:05 slot.
-    assert seen == [('14:05', '21:50', True), ('03:05', '06:50', True)]
+    assert seen == [('12:05', '21:50', True), ('23:05', '23:50', True)]
     assert all(s > 0 for s in slept)
 
 

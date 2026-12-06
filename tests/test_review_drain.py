@@ -13,7 +13,7 @@ import time
 
 import pytest
 
-from kg_ai import deepseek, drain, promotion, review, sol
+from kg_ai import deepseek, drain, promotion, review, review_retry, sol
 from kg_ai.budget import Budget
 from kg_collect import drain as collect_drain
 from kg_collect.site_publish import daily_lock_path
@@ -69,7 +69,17 @@ def test_cli_drain_replays_into_daily_crawl_and_acks_only_merged_output(site, mo
     _, rid_a, _ = finding(w, FIRST, role='헤드 셰프')
     _, rid_b, _ = finding(w, SECOND, host='newsis.com')
     before = w.seed_path.read_bytes(), w.log.read_bytes()
-    assert review.main(['--db', str(w.db_path), 'review-drain', '--until', '15:50', '--codex']) == 0
+    # The daily run releases the real flock after hourly admission first checks it.
+    with daily_lock_path(w.repo).open('a') as lock, monkeypatch.context() as waiting:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+
+        def release_daily(delay):
+            assert delay == drain.DAILY_LOCK_RETRY_SEC
+            assert not list(w.conn.execute('SELECT run_id FROM daemon_run WHERE daemon=?', (review.DAEMON,)))
+            fcntl.flock(lock, fcntl.LOCK_UN)
+
+        waiting.setattr(drain, 'sleep', release_daily)
+        assert review.main(['--db', str(w.db_path), 'review-drain', '--until', '15:50', '--codex']) == 0
     output = capsys.readouterr().out
     assert output.startswith('REVIEW_DRAIN=succeeded reason=empty ')
     assert 'approved=2 rejected=0 prechecked=0 failed=0 remaining=0' in output
@@ -240,6 +250,16 @@ def test_contended_locks_skip_without_review(site, monkeypatch, held):
     if held == 'daily':
         monkeypatch.setattr(collect_drain, 'seoul_now', lambda: datetime(2026, 12, 5, 8, 5, tzinfo=collect_drain.KST))
         cutoff = collect_drain.until_time('08:50')
+        elapsed = 0
+        waits = []
+
+        def sleep(delay):
+            nonlocal elapsed
+            elapsed += delay
+            waits.append(delay)
+
+        monkeypatch.setattr(collect_drain, 'cutoff_clock', lambda wall, start: lambda: start + elapsed)
+        monkeypatch.setattr(drain, 'sleep', sleep)
     monkeypatch.setattr(sol, 'sol_transport', lambda *a, **k: pytest.fail('model should never run'))
     if held == 'collect':
         w.conn.execute("INSERT INTO run_lock VALUES ('kg-collect','fixture','2026-12-01','2099-01-01')")
@@ -252,6 +272,9 @@ def test_contended_locks_skip_without_review(site, monkeypatch, held):
             result = drain.drain(w.db_path, cutoff, codex=True)
     assert (result['status'], result['reason'], result['remaining']) == ('skipped', 'locked_' + held, 1)
     assert not list(w.conn.execute('SELECT run_id FROM daemon_run WHERE daemon=?', (review.DAEMON,)))
+    if held == 'daily':
+        assert len(waits) > 1 and max(waits) == drain.DAILY_LOCK_RETRY_SEC
+        assert elapsed == 45 * 60 - 5 - 30 - review.CALL_RESERVE_SEC
 
 
 def test_db_busy_defers_and_retries_without_dispatch(site, monkeypatch):
@@ -439,6 +462,104 @@ def test_exhausted_replay_preserves_previous_sol_reservation(env, monkeypatch):
     assert (result['remaining'], result['quarantined'], len(requests)) == (1, 1, 1)
     assert list(conn.execute('SELECT * FROM ai_request')) == [previous]
     assert len(deliveries) == 1
+
+
+@pytest.mark.parametrize('recovers', (True, False))
+def test_legacy_exhaustion_retries_with_backoff(site, monkeypatch, recovers):
+    w = site
+    finding(w, FIRST)
+    monkeypatch.setenv('KG_GUARD_MAX_ATTEMPTS', '1')
+    now = '2026-12-06T06:00:00Z'
+    monkeypatch.setattr(review_retry, 'utcnow', lambda: now)
+    calls = w.db_path.parent / 'review-transport-calls'
+
+    def transport(payload, key, **kwargs):
+        with calls.open('a') as stream:
+            stream.write('call\n')
+        if recovers and now == '2026-12-06T06:00:00Z' and len(calls.read_text().splitlines()) == 2:
+            return approve(payload, key)
+        raise deepseek.DeepSeekError('transport_unknown')
+
+    def run():
+        return drain.drain(w.db_path, collect_drain.until_time('15:50'), codex=True)
+
+    def alert():
+        return w.conn.execute("SELECT state, payload_json FROM review_queue WHERE reason='guard_attempts_exhausted'").fetchone()
+
+    monkeypatch.setattr(sol, 'sol_transport', transport)
+    assert run()['remaining'] == 1
+    item = w.conn.execute('SELECT item_key FROM guard_item WHERE lane=?', (review_retry.LANE,)).fetchone()[0]
+    with w.conn:
+        queue_review(w.conn, 'guard_attempts_exhausted', 'ai_request', item, {'task': review.TASK},
+                     dedupe_key='guard-ai:' + item, now='2026-12-06T04:00:00Z')
+    r = run()  # The existing guard has already been cooled for two hours.
+    assert len(calls.read_text().splitlines()) == 2
+    if recovers:
+        assert (r['approved'], r['remaining'], len(pending(w.conn))) == (1, 0, 1)
+        assert alert()['state'] == 'resolved'
+        assert w.conn.execute('SELECT 1 FROM guard_item WHERE lane=?', (review_retry.LANE,)).fetchone() is None
+        return
+
+    for early, due, dispatches in [('2026-12-06T09:59:59Z', '2026-12-06T10:00:00Z', 2),
+                                   ('2026-12-07T09:59:59Z', '2026-12-07T10:00:00Z', 3)]:
+        now = early
+        r = run()
+        assert (r['reason'], r['retry_backoff'], r['remaining']) == (review_retry.BACKOFF, 1, 1)
+        assert len(calls.read_text().splitlines()) == dispatches
+        now = due
+        assert run()['remaining'] == 1
+        assert len(calls.read_text().splitlines()) == dispatches + 1
+
+    r = run()
+    assert (r['reason'], r['retry_exhausted'], r['remaining']) == (review_retry.EXHAUSTED, 1, 1)
+    assert len(calls.read_text().splitlines()) == 4 and pending(w.conn) == []
+    payload = json.loads(alert()['payload_json'])
+    assert (payload['retry_attempts'], payload['retry_at'], payload['retry_reason']) == (3, None, review_retry.EXHAUSTED)
+
+
+def test_due_retry_does_not_replay_unknown_metered_reservation(env, monkeypatch):
+    conn, seed, log, raw = env
+    add_article_findings(conn, 'a', 1)
+    monkeypatch.setenv('KG_GUARD_MAX_ATTEMPTS', '1')
+    now = '2026-12-06T05:00:00Z'
+    monkeypatch.setattr(review_retry, 'utcnow', lambda: now)
+
+    def transport(*args):
+        raise deepseek.DeepSeekError('transport_unknown')
+
+    def run(send):
+        client = deepseek.Client(Budget(meter(conn)), key='mock', transport=send, balance_transport=healthy_balance)
+        return review.review(conn, seed, log, raw, client=client, deferred=True)
+
+    assert run(transport)['remaining'] == 1
+    request = conn.execute('SELECT * FROM ai_request').fetchone()
+
+    def never(*args):
+        pytest.fail('ambiguous metered reservation replayed')
+
+    assert run(never)['retry_backoff'] == 1
+    now = '2026-12-06T06:00:00Z'
+    assert run(never)['skipped_unknown_attempt'] == 1
+    assert list(conn.execute('SELECT * FROM ai_request')) == [request]
+    assert conn.execute('SELECT review_retry_attempts FROM guard_item WHERE lane=?', (review_retry.LANE,)).fetchone()[0] == 0
+
+
+def test_retry_refunds_a_reservation_that_never_dispatched(env, monkeypatch):
+    conn, *_ = env
+    now = '2026-12-06T06:00:00Z'
+    monkeypatch.setattr(review_retry, 'utcnow', lambda: now)
+    with conn:
+        conn.execute("""INSERT INTO guard_item(lane,item_key,attempts,reason,review_retry_attempts,review_retry_at)
+            VALUES (?,'article',5,'attempts_exhausted',2,?)""", (review_retry.LANE, now))
+    budget = Budget(meter(conn))
+    assert budget.reserve('request', review.TASK, 'test', 10, provider='sol', item='article')
+    assert conn.execute('SELECT reason FROM guard_item WHERE lane=?', (review_retry.LANE,)).fetchone()[0] == review_retry.EXHAUSTED
+    budget.defer('request', review.TASK, 'article')
+    row = conn.execute('SELECT attempts,review_retry_attempts,review_retry_at FROM guard_item WHERE lane=?',
+                       (review_retry.LANE,)).fetchone()
+    assert tuple(row) == (5, 2, now)
+    assert budget.lookup('request') is None
+    assert budget.reserve('request', review.TASK, 'test', 10, provider='sol', item='article')
 
 
 def test_batch_close_failure_replays_settled_result(env, monkeypatch):

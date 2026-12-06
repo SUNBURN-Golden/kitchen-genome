@@ -2,6 +2,7 @@
 import datetime as dt
 import json
 from zoneinfo import ZoneInfo
+from kg_ai import review_retry
 from kg_collect.guard import Guard
 from kg_daemon.db import utcnow
 
@@ -45,7 +46,7 @@ class Budget:
                 return False
             if item:
                 guard = Guard(self.conn, self.meter.run_id, 'model:' + task)
-                if not guard.attempt(item):
+                if not guard.attempt(item) and not (task == review_retry.TASK and review_retry.claim(self.conn, item)):
                     self.conn.execute('ROLLBACK TO model_reservation')
                     self.conn.execute('RELEASE model_reservation')
                     return None
@@ -69,6 +70,8 @@ class Budget:
             if item and error is None:
                 Guard(c, m.run_id, row['provider'] + ':' + row['task']).progress(key)
                 Guard(c, m.run_id, 'model:' + row['task']).complete(item)
+                if row['task'] == review_retry.TASK:
+                    review_retry.recovered(c, item)
             c.execute('INSERT INTO cost_ledger(run_id,stage,kind,units,at) VALUES (?,?,?,?,?)',
                       (m.run_id, m.stage or '?', 'llm_tokens_k', units, utcnow()))
             c.execute('UPDATE daemon_run SET cost_used_units=cost_used_units+? WHERE run_id=?', (units, m.run_id))
@@ -84,7 +87,8 @@ class Budget:
                 WHERE request_key=? AND run_id=? AND state='unknown' AND units=0""",
                 (key, self.meter.run_id))
             if removed.rowcount and item:
-                Guard(self.conn, self.meter.run_id, 'model:' + task).defer(item)
+                if task != review_retry.TASK or not review_retry.refund(self.conn, item):
+                    Guard(self.conn, self.meter.run_id, 'model:' + task).defer(item)
 
     def fail(self, key, code):
         cur = self.conn.execute("""UPDATE ai_request SET error=?

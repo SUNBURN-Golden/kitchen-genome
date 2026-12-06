@@ -23,6 +23,7 @@ import urllib.request
 from kg_daemon.runner import NonRetryable
 from kg_collect.guard import Guard
 from . import grok as grok_cli
+from . import review_retry
 from . import sol as sol_cli
 
 URL = 'https://api.deepseek.com/chat/completions'
@@ -79,7 +80,8 @@ SCHEMA_CODES = (
 )
 RETRYABLE = ('json_blank', 'invalid_task_json') + SCHEMA_CODES
 # These leave the client enabled: one document is skipped, other requests may continue.
-NONSTOP = {'cached_result_purged', 'task_previously_rejected', 'missing_key', 'input_limit', 'concurrent_attempt', 'attempts_exhausted', 'deadline'}
+NONSTOP = {'cached_result_purged', 'task_previously_rejected', 'missing_key', 'input_limit', 'concurrent_attempt',
+           'attempts_exhausted', 'deadline', review_retry.BACKOFF, review_retry.EXHAUSTED}
 # Definite primary rejections: the provider refused the request or answered invalidly.
 # A stored one of these never routes to the backup on a later attempt.
 NON_FALLBACK_CODES = ('missing_key',
@@ -576,6 +578,11 @@ class Client:
             raise DeepSeekError('input_limit')
         key = self._request_key(task, payload)
         self._meta(task, payload, json.dumps(messages, ensure_ascii=False, sort_keys=True), provider=provider)
+        article = data.get('_article') if isinstance(data, dict) else None
+        if article and article.get('article_key'):
+            item = self._request_key(task, f"{article['article_key']}:{data.get('source_start', 0)}".encode())
+        else:
+            item = self._request_key(task, self._payload(instruction, data, max_tokens, None)[1])
         old = self.budget.lookup(key)
         replace_owner = None
         if old:
@@ -588,6 +595,11 @@ class Client:
                 raise DeepSeekError('cached_result_purged')
             if old['state'] == 'failed':
                 raise DeepSeekError('task_previously_rejected')
+        if task == review_retry.TASK:
+            guard = Guard(self.budget.conn, self.budget.meter.run_id, review_retry.LANE)
+            if reason := review_retry.blocked_reason(guard, item):
+                raise DeepSeekError(reason)
+        if old:
             if (old['state'] == 'unknown' and old['units'] == 0
                     and old['run_id'] != self.budget.meter.run_id
                     and (failure_code(old['error']) in UNBILLED_REJECTIONS
@@ -629,11 +641,6 @@ class Client:
         transport = self.fallback_transport if backup else self.transport
         model = self.fallback_model if backup else self.model
         bound = reservation_tokens(payload, max_tokens)
-        article = data.get('_article') if isinstance(data, dict) else None
-        if article and article.get('article_key'):
-            item = self._request_key(task, f"{article['article_key']}:{data.get('source_start', 0)}".encode())
-        else:
-            item = self._request_key(task, self._payload(instruction, data, max_tokens, None)[1])
         registered = self.budget.reserve(key, task, model, bound, provider=provider, item=item, replace_owner=replace_owner)
         if registered is None:
             from kg_daemon.claims import queue_review
