@@ -1336,5 +1336,332 @@
    "https://shinailbo.co.kr/news/articleView.html?idxno=1696619",
    "https://sports.khan.co.kr/article/202610231757003"
   ]
+ },
+ {
+  "id": "kg-e8f495638387",
+  "name": "금룡",
+  "kind": "new_alumni",
+  "applied_at": "2026-12-08",
+  "day_kst": "2026-12-08",
+  "event_id": "ai-link_023706c80cab:create",
+  "gate": "checking",
+  "sources": [
+   "https://yeojunews.co.kr/news/articleList.html?sc_sub_section_code=S2N53&view_type=sm"
+  ]
+ },
+ {
+  "id": "kg-559ae0cfeb0f",
+  "name": "the Spot La Jolla",
+  "kind": "new_alumni",
+  "applied_at": "2026-12-08",
+  "day_kst": "2026-12-08",
+  "event_id": "ai-link_08a1c5e79794:create",
+  "gate": "checking",
+  "sources": [
+   "https://sandiego.eater.com/openings/60751/hot-san-diego-restaurant-openings-july-2025"
+  ]
+ },
+ {
+  "id": "kg-686632d05465",
+  "name": "Chez Panisse",
+  "kind": "new_alumni",
+  "applied_at": "2026-12-08",
+  "day_kst": "2026-12-08",
+  "event_id": "ai-link_0e895676a55e:create",
+  "gate": "checking",
+  "sources": [
+   "https://sf.eater.com/dining-report/213758/sailing-goat-review"
+  ]
+ },
+ {
+  "id": "kg-26cf83e2e865",
+  "name": "Hapa Ramen",
+  "kind": "new_alumni",
+  "applied_at": "2026-12-08",
+  "day_kst": "2026-12-08",
+  "event_id": "ai-link_1c0312cd6497:create",
+  "gate": "checking",
+  "sources": [
+   "https://sf.eater.com/maps/anthony-bourdain-parts-unknown-san-francisco-restaurants"
+  ]
+ },
+ {
+  "id": "kg-38a8208809d4",
+  "name": "Angler",
+  "kind": "new_alumni",
+  "applied_at": "2026-12-08",
+  "day_kst": "2026-12-08",
+  "event_id": "ai-link_2791976c252f:create",
+  "gate": "checking",
+  "sources": [
+   "https://sf.eater.com/maps/best-hotel-restaurants-san-francisco"
+  ]
+ },
+ {
+  "id": "kg-70509fd491b8",
+  "name": "Salesforce",
+  "kind": "new_alumni",
+  "applied_at": "2026-12-08",
+  "day_kst": "2026-12-08",
+  "event_id": "ai-link_27cc7ed9a255:create",
+  "gate": "checking",
+  "sources": [
+   "https://sf.eater.com/2022/11/11/23453492/tuck-beckstoffer-lawsuit"
+  ]
+ },
+ {
+  "id": "kg-f7d8186c6bf1",
+  "name": "Ichi",
+  "kind": "new_alumni",
+  "applied_at": "2026-12-08",
+  "day_kst": "2026-12-08",
+  "event_id": "ai-link_28e5bd268745:create",
+  "gate": "checking",
+  "sources": [
+   "https://sf.eater.com/maps/best-sushi-restaurants-omakase-san-francisco"
+  ]
+ },
+ {
+  "id": "kg-b483d7ef759f",
+  "name": "청와대",
+  "kind": "new_alumni",
+  "applied_at": "2026-12-08",
+  "day_kst": "2026-12-08",
+  "event_id": "ai-link_3920951d80ff:create",
+  "gate": "checking",
+  "sources": [
+   "https://fnnews.com/news/202512280630229240"
+  ]
+ },
+ {
+  "id": "kg-d3afc16f7519",
+  "name": "Sushi Tadokoro",
+  "kind": "new_alumni",
+  "applied_at": "2026-12-08",
+  "day_kst": "2026-12-08",
+  "event_id": "ai-link_4128f1fd92b4:create",
+  "gate": "checking",
+  "sources": [
+   "https://sandiego.eater.com/maps/38-best-restaurants-san-diego-california",
+   "https://sandiego.eater.com/maps/best-restaurants-convoy-street-kearny-mesa"
+  ]
+ },
+ {
+  "id": "kg-48ad68d31c5c",
+  "name": "Mattina",
+  "kind": "new_alumni",
+  "applied_at": "2026-12-08",
+  "day_kst": "2026-12-08",
+  "event_id": "ai-link_478134f9c66b:create",
+  "gate": "checking",
+  "sources": [
+   "https://sf.eater.com/maps/best-italian-restaurants-san-francisco"
+  ]
+ },
+ {
+  "id": "kg-6c874515171c",
+  "name": "Incanto",
+  "kind": "new_alumni",
+  "applied_at": "2026-12-08",
+  "day_kst": "2026-12-08",
+  "event_id": "ai-link_4bf388b11e6c:create",
+  "gate": "checking",
+  "sources": [
+   "https://sf.eater.com/maps/chris-cosentinos-favorite-san-francisco-offal-dishes"
+  ]
+ },
+ {
+  "id": "kg-25028d4f3191",
+  "name": "Pizza News School",
+  "kind": "new_alumni",
+  "applied_at": "2026-12-08",
+  "day_kst": "2026-12-08",
+  "event_id": "ai-link_558ee3b6c7ef:create",
+  "gate": "checking",
+  "sources": [
+   "https://sandiego.eater.com/2025/5/27/60412/hot-san-diego-restaurant-openings-june-2025"
+  ]
+ },
+ {
+  "id": "kg-6da65dcc2b81",
+  "name": "Western Pacific",
+  "kind": "new_alumni",
+  "applied_at": "2026-12-08",
+  "day_kst": "2026-12-08",
+  "event_id": "ai-link_55b4c9809ce6:create",
+  "gate": "checking",
+  "sources": [
+   "https://sf.eater.com/2019/3/4/18250121/amazon-go-third-location-market-street-san-francisco"
+  ]
+ },
+ {
+  "id": "kg-c44beec0f3b8",
+  "name": "Proper Hospitality",
+  "kind": "new_alumni",
+  "applied_at": "2026-12-08",
+  "day_kst": "2026-12-08",
+  "event_id": "ai-link_69633d2211e3:create",
+  "gate": "checking",
+  "sources": [
+   "https://austin.eater.com/2023/8/4/23820146/bojangles-san-antonio-opening-hotel-emma-new-chef"
+  ]
+ },
+ {
+  "id": "kg-860775272338",
+  "name": "Dalida",
+  "kind": "new_alumni",
+  "applied_at": "2026-12-08",
+  "day_kst": "2026-12-08",
+  "event_id": "ai-link_7f9ccfe4fe9a:create",
+  "gate": "checking",
+  "sources": [
+   "https://sf.eater.com/dining-report/209481/dalida-review"
+  ]
+ },
+ {
+  "id": "kg-175b7166f8bc",
+  "name": "French Laundry",
+  "kind": "new_alumni",
+  "applied_at": "2026-12-08",
+  "day_kst": "2026-12-08",
+  "event_id": "ai-link_8493473d85d9:create",
+  "gate": "checking",
+  "sources": [
+   "https://sf.eater.com/maps/best-korean-restaurants-korean-bbq-san-francisco"
+  ]
+ },
+ {
+  "id": "kg-a319f3962c22",
+  "name": "카페 8",
+  "kind": "new_alumni",
+  "applied_at": "2026-12-08",
+  "day_kst": "2026-12-08",
+  "event_id": "ai-link_a23ef546fe3a:create",
+  "gate": "checking",
+  "sources": [
+   "https://meconomynews.com/news/articleList.html?sc_area=K&sc_word=%EB%AF%B8%EC%89%90%EB%A6%B0&view_type=sm",
+   "https://meconomynews.com/news/articleList.html?sc_area=K&sc_word=%EC%85%B0%ED%94%84&view_type=sm"
+  ]
+ },
+ {
+  "id": "kg-c823dfa7537b",
+  "name": "Delfina",
+  "kind": "new_alumni",
+  "applied_at": "2026-12-08",
+  "day_kst": "2026-12-08",
+  "event_id": "ai-link_bd6fa6fd8d41:create",
+  "gate": "checking",
+  "sources": [
+   "https://sf.eater.com/2024/2/1/24057522/gumbo-social-san-francisco-dontaye-ball"
+  ]
+ },
+ {
+  "id": "kg-95e31cc465af",
+  "name": "네이버후드(Neighborhood)",
+  "kind": "new_alumni",
+  "applied_at": "2026-12-08",
+  "day_kst": "2026-12-08",
+  "event_id": "ai-link_beec8342607a:create",
+  "gate": "checking",
+  "sources": [
+   "http://sisacast.kr/news/articleView.html?idxno=94147"
+  ]
+ },
+ {
+  "id": "kg-a9135ca0ca3c",
+  "name": "Musket Room",
+  "kind": "new_alumni",
+  "applied_at": "2026-12-08",
+  "day_kst": "2026-12-08",
+  "event_id": "ai-link_c31ea7340a54:create",
+  "gate": "checking",
+  "sources": [
+   "https://cntraveler.com/story/women-chefs-on-the-meals-theyre-traveling-for-in-2027"
+  ]
+ },
+ {
+  "id": "kg-81124afe95de",
+  "name": "롤라스",
+  "kind": "new_alumni",
+  "applied_at": "2026-12-08",
+  "day_kst": "2026-12-08",
+  "event_id": "ai-link_cedefa5baab9:create",
+  "gate": "checking",
+  "sources": [
+   "http://sisacast.kr/news/articleView.html?idxno=84050",
+   "https://meconomynews.com/news/articleView.html?idxno=121891"
+  ]
+ },
+ {
+  "id": "kg-42bf2e0af311",
+  "name": "Lunette",
+  "kind": "new_alumni",
+  "applied_at": "2026-12-08",
+  "day_kst": "2026-12-08",
+  "event_id": "ai-link_d9478c10b500:create",
+  "gate": "checking",
+  "sources": [
+   "https://cntraveler.com/video/watch/where-the-chefs-eat-where-you-should-eat-in-san-francisco-according-to-a-pro-chef"
+  ]
+ },
+ {
+  "id": "kg-d85f59c85c44",
+  "name": "윙(Wing)",
+  "kind": "new_alumni",
+  "applied_at": "2026-12-08",
+  "day_kst": "2026-12-08",
+  "event_id": "ai-link_db0e60293d3c:create",
+  "gate": "checking",
+  "sources": [
+   "https://enter.etoday.co.kr/news/view/295344"
+  ]
+ },
+ {
+  "id": "kg-f432d3829fb7",
+  "name": "일판",
+  "kind": "new_alumni",
+  "applied_at": "2026-12-08",
+  "day_kst": "2026-12-08",
+  "event_id": "ai-link_e3d2ed792106:create",
+  "gate": "checking",
+  "sources": [
+   "https://sportsworldi.com/view/20261023513025"
+  ]
+ },
+ {
+  "id": "kg-3e705d824142",
+  "name": "Firestone Walker Brewing",
+  "kind": "new_alumni",
+  "applied_at": "2026-12-08",
+  "day_kst": "2026-12-08",
+  "event_id": "ai-link_e9db7abe5c2e:create",
+  "gate": "checking",
+  "sources": [
+   "https://sandiegobeer.news/san-luis-obispo-brewery-guide"
+  ]
+ },
+ {
+  "id": "kg-57d3c1e26c6b",
+  "name": "PABU Izakaya",
+  "kind": "new_alumni",
+  "applied_at": "2026-12-08",
+  "day_kst": "2026-12-08",
+  "event_id": "ai-link_f6b27474b988:create",
+  "gate": "checking",
+  "sources": [
+   "https://sf.eater.com/2024/4/12/24128148/kaiyo-new-restaurant-bar-nikkei-san-francisco"
+  ]
+ },
+ {
+  "id": "kg-7dc18dd8b4eb",
+  "name": "The Surf Lodge",
+  "kind": "new_alumni",
+  "applied_at": "2026-12-08",
+  "day_kst": "2026-12-08",
+  "event_id": "ai-link_fee5dd9b45d8:create",
+  "gate": "checking",
+  "sources": [
+   "https://sandiego.eater.com/2018/9/27/17910072/top-chefs-sam-talbot-and-yotam-ottolenghi-coming-to-san-diego"
+  ]
  }
 ]
