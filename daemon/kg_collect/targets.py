@@ -18,6 +18,18 @@ SHORT_LATIN_CONTEXT = re.compile(
 )
 
 
+# Phrases that are never a venue: TV-show titles and rating/descriptor wording the extractor once read as restaurant names
+# ('흑백요리사2' from the Netflix show, '스타 레스토랑' from '미쉐린 3스타 레스토랑'). Exact-match only.
+BLOCKED_VENUE = re.compile(
+    r'(?:흑백\s*요리사\s*\d*'
+    r'|(?:(?:미쉐린|미슐랭)\s*)?\d?\s*스타\s*레스토랑'
+    r'|(?:많은|유명|여러|다양한|일부|유명한|인기|미쉐린|미슐랭)\s*레스토랑)', re.I)
+
+
+def blocked_venue(name: str | None) -> bool:
+    return BLOCKED_VENUE.fullmatch((name or '').strip()) is not None
+
+
 def norm(s: str) -> str:
     s = unicodedata.normalize('NFKC', s or '').lower()
     return re.sub(r'[\s\-\'’`.·]+', '', s)
@@ -168,6 +180,8 @@ class Gazetteer:
                                 WHERE t.kind IN ({','.join('?' * len(kinds))}) AND t.status<>'rejected'""", kinds).fetchall()
         self.folded_aliases: dict[str, list[dict]] = {}
         for r in rows:
+            if r['kind'] == 'restaurant' and (blocked_venue(r['alias']) or blocked_venue(r['name_ko'])):
+                continue                      # never a venue, even if an old run registered it as active
             self.folded_aliases.setdefault(name_key(r['alias']), []).append(dict(r))
             self.by_alias.setdefault(norm(r['alias']), []).append(dict(r))
         self.keys = sorted(self.by_alias, key=len, reverse=True)

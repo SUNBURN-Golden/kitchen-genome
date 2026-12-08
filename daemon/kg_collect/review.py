@@ -11,7 +11,7 @@ import json
 import re
 
 from kg_daemon.db import stable_id, utcnow
-from .targets import norm
+from .targets import blocked_venue, norm
 
 ACRONYM = re.compile(r'^(?:[A-Z]\.?){2,6}$')
 INSTITUTION = re.compile(r'학교|대학|아카데미|academy|institute|school|university|college|cordon\s*bleu|꼬르동|츠지|호텔|hotel|그룹|group|협회|association|방송|넷플릭스|netflix|'
@@ -35,6 +35,8 @@ def reject_reason(kind: str, name: str | None) -> str | None:
     n = name.strip()
     if norm(n) in NAME_STOP:
         return 'generic_name'
+    if kind == 'restaurant' and blocked_venue(n):
+        return 'not_a_venue_blocklist'
     if ACRONYM.match(n):
         return 'acronym_not_a_venue'
     if INSTITUTION.search(n):
