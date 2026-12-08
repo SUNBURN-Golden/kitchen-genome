@@ -8,6 +8,8 @@ set -uo pipefail
 KG_HOME="${KG_HOME:-/workspace/kitchen-genome}"
 cd "$KG_HOME" || exit 1
 export PATH="$HOME/.local/bin:/usr/local/bin:$PATH"
+# cron has no DEEPSEEK_API_KEY; load it from the cron env file used by scripts/devpipe (never echoed).
+[ -n "${DEEPSEEK_API_KEY:-}" ] || { [ -f "$HOME/.config/pitchboard/env" ] && . "$HOME/.config/pitchboard/env"; }
 mode="${1:-scheduled}"
 DAY=$(TZ=Asia/Seoul date +%Y%m%d)
 LOG="$KG_HOME/data_store/logs/daily_pipeline_cron_$DAY.log"
