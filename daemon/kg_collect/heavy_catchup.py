@@ -64,7 +64,7 @@ NEXT_SLOT_MARGIN_SEC = 10 * 60      # stop an out-of-window catch-up before the 
 def scheduled_slots(now: dt.datetime):
     """Scheduled slot starts (KST) over yesterday and today, oldest first."""
     out = []
-    for d in (-1, 0):
+    for d in (-1, 0, 1):
         day = now + dt.timedelta(days=d)
         for block, start, until, optional in BLOCKS:
             out.append((_hm(day, start), block, until, optional))

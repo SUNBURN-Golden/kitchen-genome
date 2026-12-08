@@ -45,6 +45,7 @@ def test_grace_and_nearly_over_and_outside(tmp_path):
     assert h.decide(ts('2026-12-08 02:50'), q).startswith('SKIP block_nearly_over')
     # Outside block windows a fully missed slot is now caught up (one catch-up per missed slot).
     assert h.decide(ts('2026-12-08 09:40'), q) == 'RUN 10:50 catchup 202612080000'
+    assert h.decide(ts('2026-12-08 23:58'), q) == 'RUN 23:59 evening --optional'
     assert h.decide(ts('2026-12-08 23:59'), q) == 'SKIP next_slot_soon block=evening'
 
 
