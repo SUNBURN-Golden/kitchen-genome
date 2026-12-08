@@ -169,7 +169,7 @@ includes HTML documents, proxy and direct traffic, provider/model usage and
 versioned cost estimates, followed by per-chef and per-career-link cost using
 first transitions. Zero denominators show `n/a`. Unpriced or missing usage
 shows `unknown`. The primary Korean-rule metric (`accuracy.korean_rules`,
-role=`test`) is the held-out v12 set in `tests/fixtures/gold_heldout_v12.json`
+role=`test`) is the held-out v13 set in `tests/fixtures/gold_heldout_v13.json`
 (56 sentence units from documents fetched 2026-12-04T00Z or later that were not
 in the half of that crawl read for the rules/1.15 candidate, labelled before any
 extractor run; v11 and v10 stay reference sets). It is scored with the production registry when the service

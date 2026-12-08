@@ -299,3 +299,30 @@ v12 미스 범주(측정 후 범주만 열람, 규칙에는 미반영 — 다음
 ```sh
 PYTHONPATH=daemon python3 -m kg_collect --db data_store/kg_service.db gold tests/fixtures/gold_heldout_v12.json --registry
 ```
+
+## Phase 14 (2026-12-08): rules/1.15 — 셰프 본인 업장은 협업 상대가 아니다 / 따옴표 수식어는 업장이 아니다; held-out v13을 일일 기본으로
+
+2026-12-05T01Z 이후 수집한 셰프 언급 문서 215개(이전 골드 fetch_id 제외, content_hash 중복 제거)를 읽기 전에 `sha1(fetch_id)` 홀짝으로 나눴다(짝수=설계 114, 홀수=held-out 101). 설계 절반에서만 미스를 읽었다.
+
+설계 절반에서 반복된 미스(일반 규칙으로 반영, 테스트 문장은 모두 창작):
+- (a) `R의 X 셰프와 협업` / `‘R’의 오너 셰프 X와` / `‘R’ X 오너 셰프와 갈라 디너`: R은 X의 소속(employment_claim)인데 collab 상대 업장으로 붙었다(`밍글스의 강민구 셰프 등과 협업`, `‘에빗’의 오너 셰프`, `‘밍글스’ 강민구 오너 셰프와 갈라 디너`). 이제 employment_claim(X, R) + 셰프 단독 collab. 주최 업장이 따로 쓰인 경우(`‘R’이 X 셰프와`, `‘R’, X 셰프와`, `R에서`)는 그대로 collab 업장.
+- (b) 셰프 앞 따옴표 수식어(`‘미슐랭 2스타’`, `‘중식의 살아있는 전설’`)를 업장으로 읽음 → `EPITHET`으로 제외.
+
+held-out v13(`tests/fixtures/gold_heldout_v13.json`, 60문장, 정답 44)은 held-out 절반에서 문서당 한 문장씩(seed 20261208, 레지스트리 언급 우선, 이전 골드·설계 절반과 25자 창 공유 문장 제외) 뽑아 추출기 실행 전에 라벨을 달았고(라벨 파일 sha1 고정 후 측정) 일일 기본 지표(role=`test`)로 등록했다.
+
+| 평가셋 (--registry) | rules/1.14 | rules/1.15 |
+|---|---|---|
+| **held-out v13** (새 기본, 정답 44) | P 0.485 / R 0.364 / F1 0.416 | P 0.515 / R 0.386 / F1 0.442 |
+| held-out v12 | P 0.625 / R 0.455 / F1 0.526 | P 0.688 / R 0.500 / F1 0.579 |
+| held-out v11 | P 0.611 / R 0.478 / F1 0.537 | P 0.722 / R 0.565 / F1 0.634 |
+| held-out v10 | P 0.357 / R 0.312 / F1 0.333 | 변화 없음 |
+| held-out v9 | P 0.583 / R 0.318 / F1 0.412 | P 0.750 / R 0.409 / F1 0.529 |
+| held-out v8 | P 0.893 / R 0.694 / F1 0.781 | 변화 없음 |
+| gold_real (이전 규약: 본인 업장을 collab 상대로 라벨) | P 0.722 / R 0.765 / F1 0.743 | P 0.694 / R 0.735 / F1 0.714 |
+| synthetic (dev, registry 없이) | P 1.0 / R 0.9 / F1 0.947 | 변화 없음 |
+
+설계 절반에서 남은 미스(이번 규칙 미반영): 외국인 이름 절단(`이시가와`→`이시가`, `조셉 리저우드`→`조셉`), 레지스트리의 잡음 업장 대상(`스타 레스토랑`, `흑백요리사2`가 active restaurant로 등록돼 collab 상대로 잡힘).
+
+```sh
+PYTHONPATH=daemon python3 -m kg_collect --db data_store/kg_service.db gold tests/fixtures/gold_heldout_v13.json --registry
+```

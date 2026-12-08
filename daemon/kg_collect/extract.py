@@ -257,6 +257,34 @@ POSS_TITLE = re.compile(r'\s?(?:(?:오너|총괄|헤드|수석)\s?)?(?:셰프|�
 POSS_PAST = re.compile(r'\s?(?:출신|였|이었|에서|시절)')
 
 
+# rules/1.15 — the chef's OWN venue is not the collaboration partner. In 'R의 X 셰프와 협업' / '‘R’의 오너 셰프 X와' / '‘R’ X 오너 셰프와 갈라 디너'
+# R is where X works (an employment claim), and the brand/hotel/host is the counterpart: the collab record stays chef-only.
+# A host venue named on its own ('R에서', '‘R’, X 셰프와', 'R X 셰프' with no owner title) is untouched.
+OWN_VENUE_GAP = re.compile(r'^[’\'"”」』]?(?:\s?\([^)]{1,30}\))?[’\'"”」』]?\s?(?:(?P<poss>의)\s?(?:(?:오너|총괄|헤드|수석)\s?(?:셰프|쉐프)\s?[‘\'"“]?)?)?$')
+OWN_TITLE_AFTER = re.compile(r'[’\'"”]?(?:\s?\([^)]{1,40}\))?[’\'"”]?\s?(?:(?P<owner>(?:오너|총괄|헤드|수석)\s?)?(?:셰프|쉐프))')
+# rules/1.15 — a quoted epithet in front of a chef ('‘미슐랭 2스타’ X 셰프', '‘중식의 살아있는 전설’ X 셰프') is a title, not a venue.
+EPITHET = re.compile(r'^(?:미쉐린|미슐랭)|(?:스타|전설|레전드|대가|거장|명장|장인|대부|대모|마스터|요리사|우승자?|셰프|쉐프)\s?\d*$')
+
+
+def own_venue_chef(sent: str, venue: str, chefs: list):
+    """The chef in `chefs` whose own venue `venue` is ('R의 X 셰프', 'R의 오너 셰프 X', 'R X 오너 셰프'), else None."""
+    if not venue:
+        return None
+    for vm in re.finditer(re.escape(venue), sent):
+        for c in chefs:
+            if c['start'] < vm.end():
+                continue
+            g = OWN_VENUE_GAP.match(sent[vm.end():c['start']])
+            if not g:
+                continue
+            t = OWN_TITLE_AFTER.match(sent, c['end'])
+            if g.group('poss') and (t or re.search(r'(?:셰프|쉐프)', sent[vm.end():c['start']])):
+                return c
+            if not g.group('poss') and t and t.group('owner') and re.search(r'[’\'"”」』]', sent[vm.end():c['start']] or sent[vm.end() - 1:vm.end() + 1]):
+                return c                  # '‘R’ X 오너 셰프': quoted venue + explicit owner/head title
+    return None
+
+
 # rules/1.14 — chefs listed together in one event/product sentence ('A 셰프, R의 B 셰프, C 셰프가 참여'): every listed chef is a participant.
 LIST_CHEF_GAP = re.compile(r'^(?:\s?(?:(?:오너|총괄|헤드|수석)\s?)?(?:셰프|쉐프))?[’\'"”」』]?\s?(?:,|，|·|와|과|및|그리고)\s?(?:[‘\'"“「『]?[가-힣A-Za-z0-9&]{1,10}[’\'"”」』]?의\s)?$')
 # 'R의 X 셰프' where R is not in the registry; used only when the sentence carries two or more such pairs.
@@ -667,15 +695,25 @@ def extract_text(text: str, *, gaz, host: str, published_at: str | None = None, 
         scv = BARE_SUBJECT_VENUE.search(sent) if is_collab and not rests else None
         if is_collab:
             qcv = None if rests else QUOTED_VENUE.search(sent)      # 'X 2스타 레스토랑 ‘R’의 Y 셰프와 협업': an unregistered quoted venue is still the partner restaurant
+            if qcv and EPITHET.search(qcv.group(1).strip()):
+                qcv = None
             if not rests and not qcv:
-                qcv = next((m for m in QUOTED_NAME.finditer(sent) if any(m.end() <= c['start'] and SIDE_GAP.match(sent[m.end():c['start']]) for c in chefs + new_chefs)), None)
+                qcv = next((m for m in QUOTED_NAME.finditer(sent) if not EPITHET.search(m.group(1).strip())
+                            and any(m.end() <= c['start'] and SIDE_GAP.match(sent[m.end():c['start']]) for c in chefs + new_chefs)), None)
             collab_rest = surface_at(rests, hits['collab'].start(), sent) if rests else (clean_venue(qcv.group(1)) if qcv else (clean_venue(scv.group(1)) if scv else None))
             # Need a chef and/or a real venue name; '레스토랑 출범이' / bare type nouns are not partners.
             lc = listed_chefs(sent, chefs + new_chefs, hits['collab'].start())
             if lc and len(rests) > 1:
                 collab_rest = None          # rules/1.14: several chefs, each with their own venue — the nearest venue is not the event partner
+            collab_chef = surface_at(list(chefs) + list(new_chefs), hits['collab'].start(), sent)
+            owner = own_venue_chef(sent, collab_rest, chefs + new_chefs) if collab_rest and collab_chef else None
+            if owner and owner['surface'] == collab_chef:
+                registered = any(r['surface'] == collab_rest for r in rests)
+                mk('employment_claim', chef=collab_chef, rest=collab_rest, anchor=owner['start'],
+                   ambiguity=None if registered else 'org_name_unverified', extra={'possessive_affiliation': True, 'own_venue_in_collab': True})
+                collab_rest = None          # rules/1.15: the chef's own venue is not the partner
             if chef_names or collab_rest:
-                mk('collab', chef=surface_at(list(chefs) + list(new_chefs), hits['collab'].start(), sent), rest=collab_rest, anchor=hits['collab'].start(),
+                mk('collab', chef=collab_chef, rest=collab_rest, anchor=hits['collab'].start(),
                    extra={'collab_kind': 'guest_event'})
                 for nm in shared_title_names(sent, chefs + new_chefs, hits['collab'].start(), gaz):
                     if not any(o['span_start'] == off and o['label'] == 'collab' and o['chef_text'] == nm for o in out):
