@@ -77,6 +77,29 @@ def test_rawstore_reads_gzip_when_plain_file_is_absent(tmp_path):
     assert not path.exists() and gz.exists()
 
 
+def test_raw_path_helpers_read_gzip_sibling(tmp_path):
+    import gzip
+    from kg_collect.rawstore import raw_exists, read_raw_bytes, read_raw_text
+
+    plain = tmp_path / 'doc.json'
+    assert not raw_exists(plain)
+    (tmp_path / 'doc.json.gz').write_bytes(gzip.compress('{"title":"김치"}'.encode()))
+    assert raw_exists(plain)
+    assert read_raw_bytes(plain) == '{"title":"김치"}'.encode()
+    plain.write_text('{"title":"plain"}', encoding='utf-8')
+    assert read_raw_text(plain) == '{"title":"plain"}'
+
+
+def test_review_source_text_reads_gzip_sibling(tmp_path):
+    import gzip
+    from kg_ai.review import source_text
+
+    (tmp_path / 'h.test').mkdir()
+    (tmp_path / 'h.test' / 'a.txt.gz').write_bytes(gzip.compress('Chef Kim opened Seoul'.encode()))
+    text, full = source_text(str(tmp_path), 'h.test/a.txt')
+    assert full == 'Chef Kim opened Seoul' and text == 'Chef Kim opened Seoul'
+
+
 def test_short_latin_aliases_need_nearby_food_context(tmp_path):
     from kg_daemon.db import connect, migrate
     from kg_collect.targets import Gazetteer, eligibility

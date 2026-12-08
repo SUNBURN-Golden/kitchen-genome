@@ -19,13 +19,7 @@ class RawStore:
 
     def _locate(self, rel: str) -> tuple[str, bool]:
         """Return (path, compressed). Prefer the uncompressed file if both exist."""
-        path = self._plain_path(rel)
-        if os.path.exists(path):
-            return path, False
-        gz = path + '.gz'
-        if os.path.exists(gz):
-            return gz, True
-        return path, False
+        return locate_raw(self._plain_path(rel))
 
     def put(self, host: str, data: bytes, ext: str) -> tuple[str, str]:
         h = self.sha(data)
@@ -57,3 +51,35 @@ class RawStore:
 
     def read_text(self, rel: str) -> str:
         return self.read(rel).decode('utf-8')
+
+
+def locate_raw(path) -> tuple[str, bool]:
+    """Return (path, compressed) for a stored raw file path, falling back to its sibling ``.gz``.
+
+    Prefer the uncompressed file if both exist.
+    """
+    path = os.fspath(path)
+    if os.path.exists(path):
+        return path, False
+    gz = path + '.gz'
+    if os.path.exists(gz):
+        return gz, True
+    return path, False
+
+
+def raw_exists(path) -> bool:
+    """True if the raw file or its transparent ``.gz`` sibling exists."""
+    located, _ = locate_raw(path)
+    return os.path.exists(located)
+
+
+def read_raw_bytes(path) -> bytes:
+    """Read a raw file by path, transparently decompressing a sibling ``.gz`` (raises OSError if missing)."""
+    located, compressed = locate_raw(path)
+    with open(located, 'rb') as f:
+        data = f.read()
+    return gzip.decompress(data) if compressed else data
+
+
+def read_raw_text(path, encoding: str = 'utf-8', errors: str = 'strict') -> str:
+    return read_raw_bytes(path).decode(encoding, errors)
