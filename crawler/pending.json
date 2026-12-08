@@ -1,101 +1,5 @@
 [
  {
-  "id": "belong",
-  "name": "빌롱",
-  "kind": "chef_move",
-  "new_name": null,
-  "field": null,
-  "value": null,
-  "reliable_hosts": [
-   "enewstoday.co.kr",
-   "foodbank.co.kr",
-   "nanumy.co.kr",
-   "nbntv.kr",
-   "news.nate.com"
-  ],
-  "sources": [
-   "https://www.enewstoday.co.kr/news/articleView.html?idxno=2476673",
-   "https://www.foodbank.co.kr/news/articleView.html?idxno=68603",
-   "https://www.nanumy.co.kr/news/articleView.html?idxno=4010357",
-   "https://www.nbntv.kr/news/articleView.html?idxno=340904",
-   "https://news.nate.com/view/20261005n09125"
-  ],
-  "dates": [
-   "2026-10-02",
-   "2026-10-02",
-   "2026-10-02",
-   "2026-10-02",
-   "2026-10-05"
-  ],
-  "note": null,
-  "first_seen": "2026-11-22"
- },
- {
-  "id": "belong",
-  "name": "빌롱",
-  "kind": "opening",
-  "new_name": null,
-  "field": null,
-  "value": null,
-  "reliable_hosts": [
-   "consumuch.com",
-   "enewstoday.co.kr",
-   "foodbank.co.kr",
-   "khan.co.kr",
-   "mt.co.kr",
-   "nanumy.co.kr",
-   "nbntv.kr",
-   "news.nate.com",
-   "ttlnews.com",
-   "womentimes.co.kr"
-  ],
-  "sources": [
-   "https://www.consumuch.com/news/articleView.html?idxno=79171",
-   "https://www.enewstoday.co.kr/news/articleView.html?idxno=2476673",
-   "https://www.foodbank.co.kr/news/articleView.html?idxno=68603",
-   "https://www.khan.co.kr/article/202610021459001",
-   "https://www.mt.co.kr/living/2026/10/02/2026100209382599397",
-   "https://www.nanumy.co.kr/news/articleView.html?idxno=4010357",
-   "https://www.nbntv.kr/news/articleView.html?idxno=340904",
-   "https://www.ttlnews.com/news/articleView.html?idxno=3148831",
-   "https://www.womentimes.co.kr/news/articleView.html?idxno=106760",
-   "https://news.nate.com/view/20261005n09125"
-  ],
-  "dates": [
-   "2026-10-02",
-   "2026-10-02",
-   "2026-10-02",
-   "2026-10-02",
-   "2026-10-02",
-   "2026-10-02",
-   "2026-10-02",
-   "2026-10-02",
-   "2026-10-02",
-   "2026-10-05"
-  ],
-  "note": null,
-  "first_seen": "2026-11-22"
- },
- {
-  "id": "belong",
-  "name": "빌롱",
-  "kind": "rename",
-  "new_name": null,
-  "field": null,
-  "value": null,
-  "reliable_hosts": [
-   "womentimes.co.kr"
-  ],
-  "sources": [
-   "https://www.womentimes.co.kr/news/articleView.html?idxno=106760"
-  ],
-  "dates": [
-   "2026-10-02"
-  ],
-  "note": null,
-  "first_seen": "2026-11-22"
- },
- {
   "id": "finz",
   "name": "핀즈",
   "kind": "closure",
@@ -113,25 +17,6 @@
   ],
   "note": "성수 매장 폐업 정황은 리뷰 플랫폼·블로그뿐. 공공 인허가 자료는 '영업/정상'(2025-12-15 갱신), 잠실 롯데백화점 분점 언급도 있어 브랜드 전체 폐업인지 불명",
   "first_seen": "2026-10-21"
- },
- {
-  "id": "kg-12a3ac0f1a10",
-  "name": "코아",
-  "kind": "relocation",
-  "new_name": null,
-  "field": null,
-  "value": null,
-  "reliable_hosts": [
-   "msn.com"
-  ],
-  "sources": [
-   "https://www.msn.com/ko-kr/news/other/%EC%84%BC%EC%8A%A4%EC%A0%9C%EB%A1%9C-%EC%BD%94%EC%95%84%EB%A1%9C%EC%A7%81-%EB%89%B4%EC%8B%9C%EC%8A%A4%EC%99%80-%EA%B8%B0%EC%88%A0%ED%98%91%EB%A0%A5-%EC%8A%A4%ED%8B%B8%EB%A7%81%ED%81%AC-ai-%EC%82%AC%EC%97%85%ED%99%94-%EC%B6%94%EC%A7%84/ar-AA2ivK56"
-  ],
-  "dates": [
-   "2026-11-30"
-  ],
-  "note": null,
-  "first_seen": "2026-12-08"
  },
  {
   "id": "kg-2a9eff889429",
@@ -191,6 +76,25 @@
   "first_seen": "2026-12-06"
  },
  {
+  "id": "kg-87c8ba2adfb7",
+  "name": "베누",
+  "kind": "chef_move",
+  "new_name": null,
+  "field": null,
+  "value": null,
+  "reliable_hosts": [
+   "biz.chosun.com"
+  ],
+  "sources": [
+   "https://biz.chosun.com/science-chosun/science/2026/12/03/73SVYSRPCRBOPH6S46I6IKYFRE/"
+  ],
+  "dates": [
+   "2026-12-01"
+  ],
+  "note": null,
+  "first_seen": "2026-12-09"
+ },
+ {
   "id": "kg-b483d7ef759f",
   "name": "청와대",
   "kind": "chef_move",
@@ -201,32 +105,60 @@
    "msn.com"
   ],
   "sources": [
-   "https://www.msn.com/ko-kr/news/other/%EC%B2%AD%EC%99%80%EB%8C%80-%EA%B4%80%EC%A0%80-%EB%B3%B4%EC%88%98-%EC%A0%95%EB%B9%84%EC%97%90-51%EC%96%B5-%ED%88%AC%EC%9E%85-%EB%85%BC%EB%9E%80-%E9%87%8E-%EB%B9%84%ED%8C%90-%EC%97%98%EB%B2%A0-%EC%84%A4%EC%B9%98%EC%97%94-%EC%9D%91%EB%8B%B5-%EC%95%88-%ED%95%B4/ar-AA2j2Zuh?ocid=BingNewsVerp"
+   "https://www.msn.com/ko-kr/news/other/%EC%9D%B8%EC%82%AC%EC%9C%84-%EB%A7%8C%EC%9E%A5%EC%9D%BC%EC%B9%98-%EC%97%B0%EC%9E%84-%EC%A0%81%ED%95%A9-%ED%8C%90%EC%A0%95%EC%97%90%EB%8F%84-%EC%B2%AD%EC%99%80%EB%8C%80-%EC%9E%AC%EA%B0%80-%EC%95%88-%ED%95%B4-%EA%B3%B5%EC%88%98%EC%B2%98-%EA%B2%80%EC%82%AC-%EC%9E%84%EA%B8%B0-%EB%A7%8C%EB%A3%8C-%ED%87%B4%EC%9E%84-%EC%88%98%EC%82%AC-%EB%8F%85%EB%A6%BD%EC%84%B1-%ED%9B%BC%EC%86%90/ar-AA2j5X7P?ocid=BingNewsVerp"
   ],
   "dates": [
-   "2026-12-07"
+   "2026-12-08"
   ],
   "note": null,
   "first_seen": "2026-12-08"
  },
  {
-  "id": "kg-dc79f444c649",
-  "name": "SEOK",
+  "id": "kg-b5dfdcb370e6",
+  "name": "소울",
+  "kind": "opening",
+  "new_name": null,
+  "field": null,
+  "value": null,
+  "reliable_hosts": [
+   "joongangenews.com",
+   "msn.com",
+   "newsroad.co.kr",
+   "ttlnews.com"
+  ],
+  "sources": [
+   "https://www.msn.com/ko-kr/gaming/%EC%9D%BC%EB%B0%98/%EB%84%B7%EB%A7%88%EB%B8%94-%EB%B8%94%EB%A0%88%EC%9D%B4%EB%93%9C-%EC%86%8C%EC%9A%B8-%EB%A0%88%EB%B3%BC%EB%A3%A8%EC%85%98-8%EC%A3%BC%EB%85%84-%EA%B8%B0%EB%85%90-%EC%8B%A0%EA%B7%9C-%EC%84%9C%EB%B2%84-%ED%99%98%EA%B3%A8%ED%83%88%ED%83%9C-%EC%98%A4%ED%94%88/ar-AA2j5eom",
+   "https://www.joongangenews.com/news/articleView.html?idxno=569728",
+   "https://www.newsroad.co.kr/news/articleView.html?idxno=69132",
+   "https://www.ttlnews.com/news/articleView.html?idxno=3170489"
+  ],
+  "dates": [
+   "2026-12-07",
+   "2026-12-08",
+   "2026-12-08",
+   "2026-12-08"
+  ],
+  "note": null,
+  "first_seen": "2026-12-09"
+ },
+ {
+  "id": "kg-dc7deb51f2f7",
+  "name": "하네",
   "kind": "chef_move",
   "new_name": null,
   "field": null,
   "value": null,
   "reliable_hosts": [
-   "mk.co.kr"
+   "xportsnews.com"
   ],
   "sources": [
-   "https://www.mk.co.kr/en/politics/12228490"
+   "https://www.xportsnews.com/article/2222591"
   ],
   "dates": [
-   "2026-12-07"
+   "2026-11-24"
   ],
   "note": null,
-  "first_seen": "2026-12-08"
+  "first_seen": "2026-12-09"
  },
  {
   "id": "oct19",
