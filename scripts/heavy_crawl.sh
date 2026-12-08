@@ -29,6 +29,13 @@ if [ "${catchup:-0}" = 1 ]; then
     RUN\ *) set -- ${decision#RUN } ;;
     *) exit 0 ;;
   esac
+  if [ "${2:-}" = catchup ] && [ -n "${3:-}" ]; then
+    # Out-of-window catch-up for a missed period: one attempt per missed slot (stamp written before starting).
+    stamp_dir="$KG_HOME/data_store/heavy_catchup"; mkdir -p "$stamp_dir"
+    if [ -e "$stamp_dir/$3" ]; then echo "[$(date -Is)] HEAVY=catchup_skip reason=already_attempted missed_slot=$3"; exit 0; fi
+    date -Is > "$stamp_dir/$3"
+    set -- "$1" catchup
+  fi
   echo "[$(date -Is)] HEAVY=catchup block=${2:-?}"
 fi
 export KG_IG=0
