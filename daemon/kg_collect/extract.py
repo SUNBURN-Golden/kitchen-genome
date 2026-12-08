@@ -117,6 +117,7 @@ def sentences(text: str):
 
 DOUBLE_SURNAMES = ('남궁', '선우', '황보', '제갈', '독고', '사공')
 PARTICLE_END = '은는의도를을와과이가께'
+JP_KAWA = re.compile(r'[가-힣]{1,3}(?:가와|카와|사와)')
 NOT_A_NAME = {'기대출연', '이츠', '출연', '스타', '레전드', '유명'}
 
 
@@ -125,6 +126,12 @@ def clean_name(nm: str, after: str = '') -> str | None:
     4 only with a double surname; strip one trailing particle; plural/collection wording means a category, not a person."""
     if nm in NOT_A_NAME or norm(nm) in NAME_STOP or after.lstrip().startswith(('들', '컬렉션', '클래스', '출신들')):
         return None
+    # rules/1.16 — Japanese '-kawa/-sawa' surnames end in the syllable 와 ('이시가와', '하세가와', '모토카와', '오사와'). It is part of the name, not the
+    # particle 와/과: stripping it cut '이시가와 셰프' to '이시가' and the 4-syllable length check then dropped what was left.
+    if JP_KAWA.fullmatch(nm):
+        return nm
+    if len(nm) >= 5 and nm[-1] in '은는의도를을' and JP_KAWA.fullmatch(nm[:-1]):
+        return nm[:-1]                # '이시가와는 셰프' — a real particle after a -kawa name
     if (len(nm) >= 4 and nm[-1] in '은는의도를을와과') or (len(nm) == 3 and nm[-1] in '는의를와과'):
         nm = nm[:-1]                  # 3-syllable names often END in 은/이/을 ('정다은'): only unambiguous particles are stripped there
     if len(nm) == 4 and not nm.startswith(DOUBLE_SURNAMES):
@@ -132,6 +139,31 @@ def clean_name(nm: str, after: str = '') -> str | None:
     if len(nm) == 5 or not 2 <= len(nm) <= 4:
         return None
     return nm
+
+
+# rules/1.16 — a transliterated foreign name written as '<given name> <surname> 셰프' ('조셉 리저우드 셰프', '피에르 가니에르 셰프'). When the
+# registry only knows the given name ('조셉'), the gazetteer mention stops there and the surname right before 셰프 is lost.
+# Only known foreign given names are extended, and never into a registered restaurant or a role/title word.
+FOREIGN_GIVEN = {'조셉', '피에르', '알랭', '고든', '제이미', '노보루', '마사', '토마스', '다니엘', '막심', '세바스티앙', '에드워드', '데이비드',
+                 '마틴', '에릭', '폴', '장', '미쉘', '미셸', '안토니', '안토니오', '마르코', '루카', '알렉스', '사무엘', '크리스토퍼', '윌리엄'}
+FOREIGN_SURNAME_AFTER = re.compile(r'^\s([가-힣]{2,6})\s?(?:(?:오너|총괄|헤드|수석)\s?)?(?:셰프|쉐프)')
+
+
+def extend_foreign_full_names(sent: str, chefs: list, gaz) -> None:
+    """Mutates chef mentions in place: '조셉' -> '조셉 리저우드' when a surname + 셰프 follows."""
+    for c in chefs:
+        if c.get('kind') != 'chef' or c['surface'] not in FOREIGN_GIVEN:
+            continue
+        m = FOREIGN_SURNAME_AFTER.match(sent[c['end']:])
+        if not m:
+            continue
+        surname = m.group(1)
+        if surname in CHEF_STOP or surname in VENUE_NAME_STOP or surname in FOREIGN_GIVEN:
+            continue
+        if any(h['kind'] == 'restaurant' for h in gaz.lookup(surname)):
+            continue
+        c['surface'] = sent[c['start']:c['end'] + m.end(1)]
+        c['end'] = c['end'] + m.end(1)
 
 
 def new_chef_names(sent: str, known_spans) -> list[dict]:
@@ -580,6 +612,7 @@ def extract_text(text: str, *, gaz, host: str, published_at: str | None = None, 
                 for ent in hit:
                     mentions.append({**ent, 'start': hm.start(1), 'end': pos, 'surface': inner})
         mentions = sorted([m for m in mentions if not (m['kind'] == 'restaurant' and is_common_word_use(sent, m))], key=lambda x: x['start'])
+        extend_foreign_full_names(sent, mentions, gaz)
         known = [(m['start'], m['end']) for m in mentions]
         chefs = [m for m in mentions if m['kind'] == 'chef']
         rests = [m for m in mentions if m['kind'] == 'restaurant']
