@@ -115,6 +115,25 @@
   "first_seen": "2026-10-21"
  },
  {
+  "id": "kg-12a3ac0f1a10",
+  "name": "코아",
+  "kind": "relocation",
+  "new_name": null,
+  "field": null,
+  "value": null,
+  "reliable_hosts": [
+   "msn.com"
+  ],
+  "sources": [
+   "https://www.msn.com/ko-kr/news/other/%EC%84%BC%EC%8A%A4%EC%A0%9C%EB%A1%9C-%EC%BD%94%EC%95%84%EB%A1%9C%EC%A7%81-%EB%89%B4%EC%8B%9C%EC%8A%A4%EC%99%80-%EA%B8%B0%EC%88%A0%ED%98%91%EB%A0%A5-%EC%8A%A4%ED%8B%B8%EB%A7%81%ED%81%AC-ai-%EC%82%AC%EC%97%85%ED%99%94-%EC%B6%94%EC%A7%84/ar-AA2ivK56"
+  ],
+  "dates": [
+   "2026-11-30"
+  ],
+  "note": null,
+  "first_seen": "2026-12-08"
+ },
+ {
   "id": "kg-2a9eff889429",
   "name": "모노로그",
   "kind": "chef_move",
@@ -132,6 +151,25 @@
   ],
   "note": null,
   "first_seen": "2026-12-06"
+ },
+ {
+  "id": "kg-70509fd491b8",
+  "name": "Salesforce",
+  "kind": "relocation",
+  "new_name": null,
+  "field": null,
+  "value": null,
+  "reliable_hosts": [
+   "unite.ai"
+  ],
+  "sources": [
+   "https://www.unite.ai/ko/salesforce-introduces-agent-identity-and-agent-memory-for-enterprises/"
+  ],
+  "dates": [
+   "2026-12-03"
+  ],
+  "note": null,
+  "first_seen": "2026-12-08"
  },
  {
   "id": "kg-7ea9974ec2c1",
@@ -153,42 +191,42 @@
   "first_seen": "2026-12-06"
  },
  {
-  "id": "kg-87c8ba2adfb7",
-  "name": "베누",
+  "id": "kg-b483d7ef759f",
+  "name": "청와대",
   "kind": "chef_move",
   "new_name": null,
   "field": null,
   "value": null,
   "reliable_hosts": [
-   "biz.chosun.com"
+   "msn.com"
   ],
   "sources": [
-   "https://biz.chosun.com/science-chosun/science/2026/12/03/73SVYSRPCRBOPH6S46I6IKYFRE/"
+   "https://www.msn.com/ko-kr/news/other/%EC%B2%AD%EC%99%80%EB%8C%80-%EA%B4%80%EC%A0%80-%EB%B3%B4%EC%88%98-%EC%A0%95%EB%B9%84%EC%97%90-51%EC%96%B5-%ED%88%AC%EC%9E%85-%EB%85%BC%EB%9E%80-%E9%87%8E-%EB%B9%84%ED%8C%90-%EC%97%98%EB%B2%A0-%EC%84%A4%EC%B9%98%EC%97%94-%EC%9D%91%EB%8B%B5-%EC%95%88-%ED%95%B4/ar-AA2j2Zuh?ocid=BingNewsVerp"
   ],
   "dates": [
-   "2026-12-01"
+   "2026-12-07"
   ],
   "note": null,
-  "first_seen": "2026-12-03"
+  "first_seen": "2026-12-08"
  },
  {
-  "id": "kg-b5dfdcb370e6",
-  "name": "소울",
-  "kind": "opening",
+  "id": "kg-dc79f444c649",
+  "name": "SEOK",
+  "kind": "chef_move",
   "new_name": null,
   "field": null,
   "value": null,
   "reliable_hosts": [
-   "fomos.kr"
+   "mk.co.kr"
   ],
   "sources": [
-   "https://www.fomos.kr/game/news_view?entry_id=157770"
+   "https://www.mk.co.kr/en/politics/12228490"
   ],
   "dates": [
-   "2026-12-01"
+   "2026-12-07"
   ],
   "note": null,
-  "first_seen": "2026-12-02"
+  "first_seen": "2026-12-08"
  },
  {
   "id": "oct19",
