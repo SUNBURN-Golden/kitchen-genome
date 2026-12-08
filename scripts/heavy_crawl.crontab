@@ -4,3 +4,7 @@
 0 22 * * * timeout -k 60 7140 /workspace/kitchen-genome/scripts/heavy_crawl.sh 23:59 evening --optional >> /workspace/kitchen-genome/data_store/logs/heavy_crawl.log 2>&1 # kg-heavy
 # Catch-up tick: the box can be paused across a slot (12/7 22:00 and 12/8 00:00 left no trace); cron never replays missed minutes.
 */15 * * * * timeout -k 60 10740 /workspace/kitchen-genome/scripts/heavy_crawl.sh catchup >> /workspace/kitchen-genome/data_store/logs/heavy_crawl.log 2>&1 # kg-heavy-catchup
+# Daily pipeline from system cron (independent of Grok Bot routines). 07:00 KST start; from 09:00 every 15 min a
+# catch-up starts it once if today has no successful run and none is running. daily_pipeline.sh has its own lock.
+0 7 * * * /workspace/kitchen-genome/scripts/daily_pipeline_cron.sh scheduled >> /workspace/kitchen-genome/data_store/logs/daily_pipeline_cron.cron.log 2>&1 # kg-daily-pipeline
+*/15 9-23 * * * /workspace/kitchen-genome/scripts/daily_pipeline_cron.sh catchup >> /workspace/kitchen-genome/data_store/logs/daily_pipeline_cron.cron.log 2>&1 # kg-daily-catchup
