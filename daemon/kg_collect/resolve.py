@@ -47,6 +47,8 @@ def resolve_chef(conn, gaz: Gazetteer, name: str | None, context_restaurant_targ
         return None, 'homonym_unresolved'          # never guess
     if allow_new and NEW_NAME_OK.fullmatch(name) and clean_name(name) == name and not reject_reason('chef', name):
         t = upsert_target(conn, 'chef', name, origin='discovered', via=via, status='candidate', attrs={'first_url': doc_url})
+        if conn.execute("SELECT 1 FROM target WHERE target_id=? AND status='rejected'", (t,)).fetchone():
+            return None, 'rejected_target'         # upsert returns the existing (owner-rejected) row; never link to it
         return t, 'new_candidate'
     return None, 'unknown_name'
 
@@ -69,6 +71,8 @@ def resolve_restaurant(conn, gaz: Gazetteer, name: str | None, allow_new: bool, 
         return None, 'restaurant_homonym_unresolved'
     if allow_new and min_length <= len(name) <= 24 and clean_venue(name) and not reject_reason('restaurant', name):
         t = upsert_target(conn, 'restaurant', name, origin='discovered', via=via, status='candidate', attrs={'first_url': doc_url})
+        if conn.execute("SELECT 1 FROM target WHERE target_id=? AND status='rejected'", (t,)).fetchone():
+            return None, 'rejected_target'
         return t, 'new_candidate'
     return None, 'unknown_restaurant'
 
