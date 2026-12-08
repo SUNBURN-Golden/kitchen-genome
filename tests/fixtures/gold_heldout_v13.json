@@ -1,0 +1,948 @@
+{
+ "_note": "FRESH HELD-OUT v13: 60 sentence units (one per document, 셰프/쉐프/조리장/주방장 present) sampled (seed 20261208) from documents fetched 2026-12-05T01Z or later (after v12 was built). The 215 deduplicated chef-mentioning documents in that window (excluding fetch_ids already in any earlier gold set) were split by sha1(fetch_id) parity BEFORE any reading: even = 'design' half (114 docs), the only material read while choosing rules/1.15; odd = held-out half (101 docs). One sentence per held-out document (89 docs had a usable unit; the first 60 in seeded order were labelled), preferring sentences mentioning a registry target, excluding any unit sharing a 25-char window with an earlier gold sentence, any design-half unit or an earlier v13 unit. Units are rules/1.14 sentence units with a trailing '(https://...)' search-lead URL removed. Labelled by the Kitchen Genome self-improvement check on 2026-12-08 BEFORE running any extractor version on them. Conventions as v4-v12: 'R의 X 셰프' / side-by-side 'R' X 셰프 / 'X R 오너셰프' / 'R'을 운영하는 X 셰프 / 'X 셰프의 레스토랑 R' -> employment_claim; chefs taking part in a brand dinner/event/class/promotion or product tie-up -> collab per chef (chef-only; a named host venue where the event takes place becomes the collab restaurant; the chef's OWN venue never does); 'X 출신' -> career; TV appearances, fiction, competitions, gossip, brand ambassadors/ad campaigns, guide selections, photo captions, unnamed chefs or a bare surname -> []. Score with --registry.",
+ "targets": [],
+ "sentences": [
+  {
+   "text": "참가자들은 셰프들과 자유롭게 질의응답을 나누며 고객에게 지속적으로 선택받는 브랜드를 만들기 위한 전략과 메뉴 경쟁력 강화 방안에 대한 인사이트를 얻었다.",
+   "host": "newslock.co.kr",
+   "published_at": "2026-07-02",
+   "tier": "press",
+   "fetch_id": "fch_c942f953f722",
+   "fetched_day_utc": "2026-12-06",
+   "stratum": "chef_mention",
+   "expect": []
+  },
+  {
+   "text": "밍글스 강민구 셰프와 협업…파라다이스시티 '새라새' 봄 신메뉴 출시",
+   "host": "news.nate.com",
+   "published_at": null,
+   "tier": "press",
+   "fetch_id": "fch_822430c17085",
+   "fetched_day_utc": "2026-12-06",
+   "stratum": "registry_mention",
+   "expect": [
+    {
+     "label": "employment_claim",
+     "chef": "강민구",
+     "restaurant": "밍글스",
+     "org": null,
+     "epistemic": "claim"
+    },
+    {
+     "label": "collab",
+     "chef": "강민구",
+     "restaurant": "새라새",
+     "org": null,
+     "epistemic": "claim"
+    }
+   ]
+  },
+  {
+   "text": "'흑백2' 김희은 셰프, '다이아수저' 건물주 의혹에 \"우리는 無수저\" (동상이몽)[종합]",
+   "host": "xportsnews.com",
+   "published_at": "2026-03-04",
+   "tier": "press",
+   "fetch_id": "fch_e5ef88dc5f4a",
+   "fetched_day_utc": "2026-12-05",
+   "stratum": "registry_mention",
+   "expect": []
+  },
+  {
+   "text": "파라다이스는 강민구 셰프가 유일하게 협업하는 파트너사로서 ‘밍글스’의 인기로 인해 수개월 전에도 예약을 잡기 어려운 상황에서 고객들에게 강민구 셰프가 바라보는 한식의 정수를 맛볼 기회를 제공한다.",
+   "host": "sisacast.kr",
+   "published_at": "2025-05-29",
+   "tier": "press",
+   "fetch_id": "fch_b2089b3faf7b",
+   "fetched_day_utc": "2026-12-06",
+   "stratum": "registry_mention",
+   "expect": [
+    {
+     "label": "collab",
+     "chef": "강민구",
+     "restaurant": null,
+     "org": null,
+     "epistemic": "claim"
+    }
+   ]
+  },
+  {
+   "text": "파라다이스, 강민구 셰프와 ‘컬리너리랩’ 본격 가동 이미지기사 산업 김미진 기자 2025.08.20 19:28",
+   "host": "bizwnews.com",
+   "published_at": null,
+   "tier": "press",
+   "fetch_id": "fch_a5f838449e25",
+   "fetched_day_utc": "2026-12-06",
+   "stratum": "registry_mention",
+   "expect": [
+    {
+     "label": "collab",
+     "chef": "강민구",
+     "restaurant": null,
+     "org": null,
+     "epistemic": "claim"
+    }
+   ]
+  },
+  {
+   "text": "최강록 셰프와 배우 추영우, 그룹 트와이스 다현, 스트레이 키즈 리노가 새 글로벌 요리 리얼리티 예능으로 뭉친다.",
+   "host": "frame-less.co.kr",
+   "published_at": null,
+   "tier": "press",
+   "fetch_id": "fch_b2756ff741f2",
+   "fetched_day_utc": "2026-12-06",
+   "stratum": "registry_mention",
+   "expect": []
+  },
+  {
+   "text": "\"진부할지라도 가장 중요한 것은 식재료\"...강민구 밍글스 셰프 — [리얼푸드=고승희 기자] '2018년 미쉐린 1스타', '2019년 미쉐린 2스타', '아시아 베스트 레스토랑 13위(2019년 기준)'… 명실상부 '스타 셰프'로 꼽히는 강민구(36) 밍글스 셰프는 올 한 해 유난히 바쁜 ...",
+   "host": "bing.com",
+   "published_at": null,
+   "tier": "press",
+   "fetch_id": "fch_b153ffca4d8d",
+   "fetched_day_utc": "2026-12-05",
+   "stratum": "registry_mention",
+   "expect": [
+    {
+     "label": "employment_claim",
+     "chef": "강민구",
+     "restaurant": "밍글스",
+     "org": null,
+     "epistemic": "claim"
+    }
+   ]
+  },
+  {
+   "text": "[동아닷컴 정희연 기자]넷플릭스 ‘흑백요리사’를 통해 국민적인 인기를 얻은 안성재 셰프가 최근 이사한 새 집을 전격 공개했다.",
+   "host": "sports.donga.com",
+   "published_at": "2026-04-02",
+   "tier": "press",
+   "fetch_id": "fch_36a865281ecb",
+   "fetched_day_utc": "2026-12-06",
+   "stratum": "registry_mention",
+   "expect": []
+  },
+  {
+   "text": "야닉 셰프의 미쉐린 3 스타 레스토랑 르 1947은 스키 리조트가 밀집돼 있는 프랑스 알프스의 쿠슈벨(Courchevel)에 위치해 있으며 샤토 슈발 블랑(Chateau Cheval Blanc)의 가장 좋은 빈티지 1947에서 유래했다.",
+   "host": "meconomynews.com",
+   "published_at": "2024-09-23",
+   "tier": "press",
+   "fetch_id": "fch_4c53991f4327",
+   "fetched_day_utc": "2026-12-06",
+   "stratum": "registry_mention",
+   "expect": [
+    {
+     "label": "employment_claim",
+     "chef": "야닉",
+     "restaurant": "르 1947",
+     "org": null,
+     "epistemic": "claim"
+    }
+   ]
+  },
+  {
+   "text": "재력 대단하네(사당귀) — [OSEN=하수정 기자] KBS2 ‘사당귀’의 탑스타 셰프 정호영과 정지선이 안성재 셰프의 ‘모수 홍콩’에 진출한다.",
+   "host": "bing.com",
+   "published_at": null,
+   "tier": "press",
+   "fetch_id": "fch_225f23265f74",
+   "fetched_day_utc": "2026-12-05",
+   "stratum": "registry_mention",
+   "expect": [
+    {
+     "label": "employment_claim",
+     "chef": "안성재",
+     "restaurant": "모수 홍콩",
+     "org": null,
+     "epistemic": "claim"
+    }
+   ]
+  },
+  {
+   "text": "서울신라호텔, ‘오마쥬’ 노보루 아라이 셰프의 모습/사진=호텔신라",
+   "host": "news.nate.com",
+   "published_at": null,
+   "tier": "press",
+   "fetch_id": "fch_6a1bd3203b60",
+   "fetched_day_utc": "2026-12-06",
+   "stratum": "registry_mention",
+   "expect": []
+  },
+  {
+   "text": "파라다이스시티 새라새, 강민구 셰프 협업 가을 한식 코스 운영 - 로이슈",
+   "host": "lawissue.co.kr",
+   "published_at": "2026-09-07",
+   "tier": "press",
+   "fetch_id": "fch_87a6fb7fe12f",
+   "fetched_day_utc": "2026-12-06",
+   "stratum": "registry_mention",
+   "expect": [
+    {
+     "label": "collab",
+     "chef": "강민구",
+     "restaurant": "새라새",
+     "org": null,
+     "epistemic": "claim"
+    }
+   ]
+  },
+  {
+   "text": "쌤쌤쌤은 미슐랭 3스타 레스토랑 출신의 김훈 오너 셰프가 운영하는 곳으로, 김 셰프는 넷플릭스 인기 요리 서바이벌 ‘흑백요리사 시즌2’에 출연해 독창적인 라자냐 메뉴를 선보여 호평받기도 했다.",
+   "host": "sisacast.kr",
+   "published_at": "2026-07-15",
+   "tier": "press",
+   "fetch_id": "fch_868d73b07af6",
+   "fetched_day_utc": "2026-12-06",
+   "stratum": "registry_mention",
+   "expect": [
+    {
+     "label": "employment_claim",
+     "chef": "김훈",
+     "restaurant": "쌤쌤쌤",
+     "org": null,
+     "epistemic": "claim"
+    }
+   ]
+  },
+  {
+   "text": "김호윤 셰프는 “노르웨이 연어는 구이, 회, 파티 요리까지 어떻게 다뤄도 결과가 좋은 식재료”라며 “유튜브와 컬리푸드페스타 2026에서 집에서도 쉽게 따라 할 수 있는 레시피를 소개하겠다”고 밝혔다.",
+   "host": "thinkfood.co.kr",
+   "published_at": "2026-12-02",
+   "tier": "press",
+   "fetch_id": "fch_9cbe92b86b5f",
+   "fetched_day_utc": "2026-12-05",
+   "stratum": "registry_mention",
+   "expect": []
+  },
+  {
+   "text": "그는 프랜치 파인다이닝 ‘알렌’의 서현민 셰프다.",
+   "host": "bing.com",
+   "published_at": null,
+   "tier": "press",
+   "fetch_id": "fch_7b506b39345c",
+   "fetched_day_utc": "2026-12-05",
+   "stratum": "registry_mention",
+   "expect": [
+    {
+     "label": "employment_claim",
+     "chef": "서현민",
+     "restaurant": "알렌",
+     "org": null,
+     "epistemic": "claim"
+    }
+   ]
+  },
+  {
+   "text": "새라새 이성일 셰프와 조희숙 셰프의 21년간 사제지간 인연이 발판이 돼 추진됐으며, 컨템포러리 한식의 진수를 맛볼 수 있는 공간에서 ‘한국의 장’, ‘인간과 지구 환경의 건강’을 주제로 한 8가지 고품격 코스 요리를 선보인다.",
+   "host": "sisacast.kr",
+   "published_at": "2024-10-21",
+   "tier": "press",
+   "fetch_id": "fch_7f510d67ff82",
+   "fetched_day_utc": "2026-12-06",
+   "stratum": "registry_mention",
+   "expect": [
+    {
+     "label": "employment_claim",
+     "chef": "이성일",
+     "restaurant": "새라새",
+     "org": null,
+     "epistemic": "claim"
+    },
+    {
+     "label": "collab",
+     "chef": "조희숙",
+     "restaurant": "새라새",
+     "org": null,
+     "epistemic": "claim"
+    }
+   ]
+  },
+  {
+   "text": "서울신라호텔 프렌치 레스토랑 ‘콘티넨탈’에서 준비한 ‘크리스티앙 르 스케’ 셰프의 ‘21년의 명성(21 Years of excellence)’은 오는 다음달 11일부터 단 4일만 진행된다.",
+   "host": "sisacast.kr",
+   "published_at": "2023-03-24",
+   "tier": "press",
+   "fetch_id": "fch_1946afae5290",
+   "fetched_day_utc": "2026-12-06",
+   "stratum": "registry_mention",
+   "expect": [
+    {
+     "label": "collab",
+     "chef": "크리스티앙 르 스케",
+     "restaurant": "콘티넨탈",
+     "org": null,
+     "epistemic": "claim"
+    }
+   ]
+  },
+  {
+   "text": "오랜 시간 레스토랑의 시그니처로 자리해온 팔레드 신의 북경오리에 강민철 셰프의 프렌치 테크닉을 더했다.",
+   "host": "kor.theasian.asia",
+   "published_at": "2026-03-04",
+   "tier": "press",
+   "fetch_id": "fch_a2f681ab054c",
+   "fetched_day_utc": "2026-12-06",
+   "stratum": "registry_mention",
+   "expect": [
+    {
+     "label": "collab",
+     "chef": "강민철",
+     "restaurant": "팔레드 신",
+     "org": null,
+     "epistemic": "claim"
+    }
+   ]
+  },
+  {
+   "text": "‘정식당’ 임정식 셰프 인터뷰: 한식당 최초 미쉐린 3스타 — 2009년부터 ‘정식당’을 운영하고 있는 임정식 셰프.",
+   "host": "bing.com",
+   "published_at": null,
+   "tier": "press",
+   "fetch_id": "fch_8353d01d2885",
+   "fetched_day_utc": "2026-12-05",
+   "stratum": "registry_mention",
+   "expect": [
+    {
+     "label": "employment_claim",
+     "chef": "임정식",
+     "restaurant": "정식당",
+     "org": null,
+     "epistemic": "claim"
+    }
+   ]
+  },
+  {
+   "text": "안성재 ‘모수’ “재발 방지” 사과문…“더 저렴한 와인” 의혹 — 유명 셰프 안성재씨가 운영하는 파인다이닝 레스토랑 ‘모수 서울’에서 주문과 달리 더 저렴한 와인이 제공됐다는 의혹과 관련해 모수 쪽이 사과했다.",
+   "host": "bing.com",
+   "published_at": null,
+   "tier": "press",
+   "fetch_id": "fch_2f3d364e7dc5",
+   "fetched_day_utc": "2026-12-05",
+   "stratum": "registry_mention",
+   "expect": [
+    {
+     "label": "employment_claim",
+     "chef": "안성재",
+     "restaurant": "모수",
+     "org": null,
+     "epistemic": "claim"
+    }
+   ]
+  },
+  {
+   "text": "“K-푸드 세계화와 조리 인재 육성의 새로운 도약”…한국음식조리문화협회, 내달 6~8일 ‘2026 월드셰프 컬리너리컵 코리아’ 개최 이미지기사 유통 김미진 기자 10.14 12:36",
+   "host": "bizwnews.com",
+   "published_at": null,
+   "tier": "press",
+   "fetch_id": "fch_0f05bfbd5723",
+   "fetched_day_utc": "2026-12-06",
+   "stratum": "chef_mention",
+   "expect": []
+  },
+  {
+   "text": "팔레드 신·강민철, 4월 2일 단 하루...그랜드 조선 부산, ‘만향(滿香)’ 갈라 디너 개최 — [스포츠서울 | 위수정 기자] 그랜드 조선 부산의 모던 차이니스 레스토랑 ‘팔레드 신’이 미쉐린 스타 셰프와 손잡고 봄의 정취를 담은 특별한 미식 행사를 선보인다.",
+   "host": "bing.com",
+   "published_at": null,
+   "tier": "press",
+   "fetch_id": "fch_77249f4c6857",
+   "fetched_day_utc": "2026-12-05",
+   "stratum": "registry_mention",
+   "expect": [
+    {
+     "label": "collab",
+     "chef": "강민철",
+     "restaurant": "팔레드 신",
+     "org": null,
+     "epistemic": "claim"
+    }
+   ]
+  },
+  {
+   "text": "정갈한 한정식 한 상 차림과 정식당을 운영하는 주부권 대표와 정성희 셰프 부부.",
+   "host": "koreadaily.com",
+   "published_at": "2026-03-08",
+   "tier": "press",
+   "fetch_id": "fch_80ab08f22f3e",
+   "fetched_day_utc": "2026-12-07",
+   "stratum": "registry_mention",
+   "expect": [
+    {
+     "label": "employment_claim",
+     "chef": "정성희",
+     "restaurant": "정식당",
+     "org": null,
+     "epistemic": "claim"
+    }
+   ]
+  },
+  {
+   "text": "6일 방송되는 MBN ‘디스이즈 현무로드’ 12회에서는 전현무, 이준, 임수향이 ‘철가방 셰프…",
+   "host": "sports.donga.com",
+   "published_at": "2026-12-06",
+   "tier": "press",
+   "fetch_id": "fch_48744f4f880e",
+   "fetched_day_utc": "2026-12-06",
+   "stratum": "registry_mention",
+   "expect": []
+  },
+  {
+   "text": "그는 임정식 셰프가 운영하는 정식당에서 7년간 일했다.",
+   "host": "v.daum.net",
+   "published_at": null,
+   "tier": "press",
+   "fetch_id": "fch_ce34a4f9079a",
+   "fetched_day_utc": "2026-12-06",
+   "stratum": "registry_mention",
+   "expect": [
+    {
+     "label": "employment_claim",
+     "chef": "임정식",
+     "restaurant": "정식당",
+     "org": null,
+     "epistemic": "claim"
+    }
+   ]
+  },
+  {
+   "text": "지난 9일 파라다이스 최종환 대표이사와 강민구 셰프는 서울 퇴계로 파라다이스 빌딩에서 만나 한식 파인다이닝의 경쟁력을 높이기 위한 다각적 투자와 협력을 약속했다.",
+   "host": "sisacast.kr",
+   "published_at": "2025-05-12",
+   "tier": "press",
+   "fetch_id": "fch_f00445b79d20",
+   "fetched_day_utc": "2026-12-06",
+   "stratum": "registry_mention",
+   "expect": [
+    {
+     "label": "collab",
+     "chef": "강민구",
+     "restaurant": null,
+     "org": null,
+     "epistemic": "claim"
+    }
+   ]
+  },
+  {
+   "text": "CJ제일제당, '퀴진케이' 통해 차세대 한식 셰프들 발효의 원류에 빠지다…경상도, 일곱 번째 마스터 클래스 열기 이미지기사 유통 정영일 기자 11.25 13:07",
+   "host": "bizwnews.com",
+   "published_at": null,
+   "tier": "press",
+   "fetch_id": "fch_8f8a1243cdb1",
+   "fetched_day_utc": "2026-12-06",
+   "stratum": "chef_mention",
+   "expect": []
+  },
+  {
+   "text": "조은희, 박성배 셰프가 직접 진행한 ...",
+   "host": "bing.com",
+   "published_at": null,
+   "tier": "press",
+   "fetch_id": "fch_894607fe0158",
+   "fetched_day_utc": "2026-12-05",
+   "stratum": "registry_mention",
+   "expect": []
+  },
+  {
+   "text": "이번 프로모션에 참여하는 웡 치 파이 셰프는 20년 이상 탕코트에서 근무해 왔으며 2022년부터 총괄셰프로 레스토랑을 이끌고 있다.",
+   "host": "eroun.net",
+   "published_at": "2026-03-10",
+   "tier": "press",
+   "fetch_id": "fch_3296b7807e75",
+   "fetched_day_utc": "2026-12-06",
+   "stratum": "registry_mention",
+   "expect": [
+    {
+     "label": "employment_claim",
+     "chef": "웡 치 파이",
+     "restaurant": "탕코트",
+     "org": null,
+     "epistemic": "claim"
+    },
+    {
+     "label": "collab",
+     "chef": "웡 치 파이",
+     "restaurant": null,
+     "org": null,
+     "epistemic": "claim"
+    }
+   ]
+  },
+  {
+   "text": "CJ제일제당은 최근 퀴진케이 출신 신용우 셰프가 운영하는 열 번째 팝업 레스토랑 '빌롱'을 열었다.",
+   "host": "fnnews.com",
+   "published_at": "2026-11-02",
+   "tier": "press",
+   "fetch_id": "fch_94050e44c925",
+   "fetched_day_utc": "2026-12-07",
+   "stratum": "registry_mention",
+   "expect": [
+    {
+     "label": "career",
+     "chef": "신용우",
+     "restaurant": null,
+     "org": "퀴진케이",
+     "epistemic": "claim"
+    },
+    {
+     "label": "employment_claim",
+     "chef": "신용우",
+     "restaurant": "빌롱",
+     "org": null,
+     "epistemic": "claim"
+    },
+    {
+     "label": "opening",
+     "chef": null,
+     "restaurant": "빌롱",
+     "org": null,
+     "epistemic": "claim"
+    }
+   ]
+  },
+  {
+   "text": "갈라 디너에서는 제임스 헨리와 션 켈리 셰프가 프랑스 현지 식재료 일부를 직접 가져오고, 이충후 셰프는 협업 농장인 '보타닉 남도'에서 공급받은 제철 식재료를 활용해 코스를 구성한다.",
+   "host": "sisacast.kr",
+   "published_at": "2026-07-22",
+   "tier": "press",
+   "fetch_id": "fch_9f87d2494f16",
+   "fetched_day_utc": "2026-12-06",
+   "stratum": "registry_mention",
+   "expect": [
+    {
+     "label": "collab",
+     "chef": "제임스 헨리",
+     "restaurant": null,
+     "org": null,
+     "epistemic": "claim"
+    },
+    {
+     "label": "collab",
+     "chef": "션 켈리",
+     "restaurant": null,
+     "org": null,
+     "epistemic": "claim"
+    },
+    {
+     "label": "collab",
+     "chef": "이충후",
+     "restaurant": null,
+     "org": null,
+     "epistemic": "claim"
+    }
+   ]
+  },
+  {
+   "text": "(시사캐스트, SISACAST=황최현주 기자) 대상 청정원의 장류 전문 브랜드 ‘청정원 순창’이 안성재 셰프와 함께한 브랜드 광고 캠페인 영상을 공개했다고 24일 밝혔다.",
+   "host": "sisacast.kr",
+   "published_at": "2025-11-24",
+   "tier": "press",
+   "fetch_id": "fch_ded7c0f14777",
+   "fetched_day_utc": "2026-12-06",
+   "stratum": "registry_mention",
+   "expect": []
+  },
+  {
+   "text": "피에르 가니에르는 프랑스를 대표하는 미쉐린 3스타 셰프이다.",
+   "host": "meconomynews.com",
+   "published_at": null,
+   "tier": "press",
+   "fetch_id": "fch_73e5e6451803",
+   "fetched_day_utc": "2026-12-06",
+   "stratum": "registry_mention",
+   "expect": []
+  },
+  {
+   "text": "회사는 이달부터 미쉐린 1스타 레스토랑 ‘주은’의 박주은 셰프와 손잡고 VIP 라운지에 한식 디저트를 도입했다.",
+   "host": "sedaily.com",
+   "published_at": "2026-11-19",
+   "tier": "press",
+   "fetch_id": "fch_62d7158f6f0b",
+   "fetched_day_utc": "2026-12-05",
+   "stratum": "registry_mention",
+   "expect": [
+    {
+     "label": "employment_claim",
+     "chef": "박주은",
+     "restaurant": "주은",
+     "org": null,
+     "epistemic": "claim"
+    },
+    {
+     "label": "collab",
+     "chef": "박주은",
+     "restaurant": null,
+     "org": null,
+     "epistemic": "claim"
+    }
+   ]
+  },
+  {
+   "text": "김서연 김도윤 셰프 사연, 나이부터 연애 근황까지 총정리",
+   "host": "2days.kr",
+   "published_at": "2026-12-06",
+   "tier": "press",
+   "fetch_id": "fch_381237fafaf2",
+   "fetched_day_utc": "2026-12-06",
+   "stratum": "registry_mention",
+   "expect": []
+  },
+  {
+   "text": "푸라닭 치킨, 안성재 셰프 ‘마요피뇨’ 출시와 동시에 품절 대란 — [이데일리 오희나 기자] 치킨 전문 브랜드 푸라닭 치킨이 ‘마스터’ 안성재 셰프와 함께 선보인 첫번째 신메뉴 ‘마요피뇨’가 출시 직후부터 기록적인 판매고를 올리며 치킨 시장에 새로운 ...",
+   "host": "bing.com",
+   "published_at": null,
+   "tier": "press",
+   "fetch_id": "fch_8fd33ff43126",
+   "fetched_day_utc": "2026-12-05",
+   "stratum": "registry_mention",
+   "expect": [
+    {
+     "label": "collab",
+     "chef": "안성재",
+     "restaurant": null,
+     "org": null,
+     "epistemic": "claim"
+    }
+   ]
+  },
+  {
+   "text": "'서라벌 나이프'는 당초 '폭군의 셰프2' 격으로 소개됐으나 별개의 작품인 것으로 알려졌다.",
+   "host": "mt.co.kr",
+   "published_at": "2026-08-11",
+   "tier": "press",
+   "fetch_id": "fch_10c4c3a1a633",
+   "fetched_day_utc": "2026-12-06",
+   "stratum": "registry_mention",
+   "expect": []
+  },
+  {
+   "text": "그중심에는피클링(Pickling),드라이에이징(Dryaging),전통발효등섬세하고복잡한조리기법으로식재료본연의풍미를끌어올리는한셰프의치밀한레시피연구가자리하고있다.$(window).load(function(){jQuery('#gallery1829852a').lightBox({imageLoading:'//img.seoul.co.kr/img/12_lightbox-ico-loading.gif',imageBlank:'//img.seoul.co.kr/img/12_lightbox-blank.gif',imageBtnPrev:'//img.seoul.co.kr/img/12_pre_i.gif',imageBtnNext:'//img.seoul.co.kr/img/12_next_i.gif',",
+   "host": "go.seoul.co.kr",
+   "published_at": "2026-03-31",
+   "tier": "press",
+   "fetch_id": "fch_aed8921738ba",
+   "fetched_day_utc": "2026-12-06",
+   "stratum": "chef_mention",
+   "expect": []
+  },
+  {
+   "text": "돈육 브랜드 ‘아그로수퍼’, 정호영 셰프와 함께 컬리너리 워크숍 개최 이미지기사 유통 김은아 기자 10.13 15:54",
+   "host": "bizwnews.com",
+   "published_at": null,
+   "tier": "press",
+   "fetch_id": "fch_caf6d8cd57d7",
+   "fetched_day_utc": "2026-12-06",
+   "stratum": "registry_mention",
+   "expect": [
+    {
+     "label": "collab",
+     "chef": "정호영",
+     "restaurant": null,
+     "org": null,
+     "epistemic": "claim"
+    }
+   ]
+  },
+  {
+   "text": "장금승 셰프의 식전 메뉴를 시작으로 탕코트의 대표 요리인 ‘크랩 쉘 구이’와 ‘신선한 랍스터 볶음’ 등이 포함된다.",
+   "host": "meconomynews.com",
+   "published_at": "2026-03-10",
+   "tier": "press",
+   "fetch_id": "fch_5bee9c622397",
+   "fetched_day_utc": "2026-12-06",
+   "stratum": "registry_mention",
+   "expect": [
+    {
+     "label": "collab",
+     "chef": "장금승",
+     "restaurant": null,
+     "org": null,
+     "epistemic": "claim"
+    }
+   ]
+  },
+  {
+   "text": "'스와니예 요리'라는 창작물, 이준 스와니예 오너셰프 — 목적어가 무엇이든 천편일률적인 것보다 개성이 주목받는 시대다.",
+   "host": "bing.com",
+   "published_at": null,
+   "tier": "press",
+   "fetch_id": "fch_a143c7ecd56b",
+   "fetched_day_utc": "2026-12-05",
+   "stratum": "registry_mention",
+   "expect": [
+    {
+     "label": "employment_claim",
+     "chef": "이준",
+     "restaurant": "스와니예",
+     "org": null,
+     "epistemic": "claim"
+    }
+   ]
+  },
+  {
+   "text": "메뉴 개발에는 레스토랑 '수퍼판'을 운영하는 우정욱 셰프가 참여했다.",
+   "host": "cstimes.com",
+   "published_at": "2026-11-26",
+   "tier": "press",
+   "fetch_id": "fch_2b0b546a5cd1",
+   "fetched_day_utc": "2026-12-06",
+   "stratum": "registry_mention",
+   "expect": [
+    {
+     "label": "employment_claim",
+     "chef": "우정욱",
+     "restaurant": "수퍼판",
+     "org": null,
+     "epistemic": "claim"
+    },
+    {
+     "label": "collab",
+     "chef": "우정욱",
+     "restaurant": null,
+     "org": null,
+     "epistemic": "claim"
+    }
+   ]
+  },
+  {
+   "text": "신세계百, 박주은 셰프 협업 한식 디저트 제공",
+   "host": "news1.kr",
+   "published_at": "2026-11-19",
+   "tier": "press",
+   "fetch_id": "fch_0d6b8d49dedf",
+   "fetched_day_utc": "2026-12-05",
+   "stratum": "registry_mention",
+   "expect": [
+    {
+     "label": "collab",
+     "chef": "박주은",
+     "restaurant": null,
+     "org": null,
+     "epistemic": "claim"
+    }
+   ]
+  },
+  {
+   "text": "조희숙 셰프(한식공간)는 우족을 5~6시간 넘게 고아 쫀득하게 굳힌 우족편을, 온지음의 조은희·박성배 셰프는 여러 고기를 오래 고아 낸 육수에 인삼과 찹쌀을 더한 건전복찜을 냈다.",
+   "host": "joongang.co.kr",
+   "published_at": "2026-11-27",
+   "tier": "press",
+   "fetch_id": "fch_4e356a4a381f",
+   "fetched_day_utc": "2026-12-06",
+   "stratum": "registry_mention",
+   "expect": [
+    {
+     "label": "employment_claim",
+     "chef": "조희숙",
+     "restaurant": "한식공간",
+     "org": null,
+     "epistemic": "claim"
+    },
+    {
+     "label": "employment_claim",
+     "chef": "조은희",
+     "restaurant": "온지음",
+     "org": null,
+     "epistemic": "claim"
+    },
+    {
+     "label": "employment_claim",
+     "chef": "박성배",
+     "restaurant": "온지음",
+     "org": null,
+     "epistemic": "claim"
+    }
+   ]
+  },
+  {
+   "text": "◆ 토종 식재료의 부활, 새라새 진선주 셰프의 사명감",
+   "host": "finomy.com",
+   "published_at": "2026-03-19",
+   "tier": "press",
+   "fetch_id": "fch_fd27f9fecc48",
+   "fetched_day_utc": "2026-12-06",
+   "stratum": "registry_mention",
+   "expect": [
+    {
+     "label": "employment_claim",
+     "chef": "진선주",
+     "restaurant": "새라새",
+     "org": null,
+     "epistemic": "claim"
+    }
+   ]
+  },
+  {
+   "text": "손종원 셰프가 최근 출연한 넷플릭스 프로그램은?",
+   "host": "en.seoul.co.kr",
+   "published_at": "2026-01-13",
+   "tier": "press",
+   "fetch_id": "fch_0b75737c9df9",
+   "fetched_day_utc": "2026-12-06",
+   "stratum": "registry_mention",
+   "expect": []
+  },
+  {
+   "text": "셰프 최현석은 “여기서 나갈 수 있는 셰프는 손종원뿐”이라고 말했다.",
+   "host": "seoul.co.kr",
+   "published_at": null,
+   "tier": "press",
+   "fetch_id": "fch_afb44a20929a",
+   "fetched_day_utc": "2026-12-06",
+   "stratum": "registry_mention",
+   "expect": []
+  },
+  {
+   "text": "미쉐린☆ 셰프들 줄줄이 곰탕집 오픈… '한 그릇'에 한식의 미래 담았다 [미담:味談] — 음식을 통해 세상을 봅니다.",
+   "host": "bing.com",
+   "published_at": null,
+   "tier": "press",
+   "fetch_id": "fch_3b039ff4baa9",
+   "fetched_day_utc": "2026-12-05",
+   "stratum": "chef_mention",
+   "expect": []
+  },
+  {
+   "text": "2022 미쉐린 서울 영 셰프 어워드: 미토우 김보미 셰프 — 미토우의 김보미 셰프는 고요한 가운데 열정을 잃지 않고 끊임없이 앞으로 나아가려는 진취성을 보여주며 2022 미쉐린 서울 영 셰프 어워드를 수상했습니다.",
+   "host": "bing.com",
+   "published_at": null,
+   "tier": "press",
+   "fetch_id": "fch_e813eb552675",
+   "fetched_day_utc": "2026-12-05",
+   "stratum": "registry_mention",
+   "expect": [
+    {
+     "label": "employment_claim",
+     "chef": "김보미",
+     "restaurant": "미토우",
+     "org": null,
+     "epistemic": "claim"
+    }
+   ]
+  },
+  {
+   "text": "신라호텔 '라연', 세계적인 미식 가이드 '라 리스트' 150대 레스토랑 선정 — 신라호텔 '콘티넨탈'∙'아리아께', '라 리스트 2020' TOP 1000에 나란히 이름 올려 '라 리스트 2020' 공식만찬에서 '한국식 카나페'를 선보인 신라호텔 셰프들 (사진제공=서울신라호텔) 서울신라호텔 ...",
+   "host": "bing.com",
+   "published_at": null,
+   "tier": "press",
+   "fetch_id": "fch_4ba4b93aecd3",
+   "fetched_day_utc": "2026-12-05",
+   "stratum": "registry_mention",
+   "expect": []
+  },
+  {
+   "text": "23년 요리 경력을 보유한 정호영 셰프는 미쉐린 가이드에 선정된 일식 레스토랑 카덴을 운영하고 있으며, 방송부터 유튜브까지 왕성한 활동을 하고 있는 '셰프테이너'이다.",
+   "host": "sisacast.kr",
+   "published_at": "2023-02-21",
+   "tier": "press",
+   "fetch_id": "fch_58309578f1a4",
+   "fetched_day_utc": "2026-12-06",
+   "stratum": "registry_mention",
+   "expect": [
+    {
+     "label": "employment_claim",
+     "chef": "정호영",
+     "restaurant": "카덴",
+     "org": null,
+     "epistemic": "claim"
+    }
+   ]
+  },
+  {
+   "text": "샘표 연구센터 찾은 獨미식거장… “장·발효 K푸드 식문화 놀랍다” — 독일의 미쉐린 2스타 셰프인 알렉산더 헤르만이 지난 3일 서울 중구 충무로에 위치한 샘표 맛 연구센터 ‘우리맛연구중심’을 찾아 이렇게 말했다.",
+   "host": "bing.com",
+   "published_at": null,
+   "tier": "press",
+   "fetch_id": "fch_093e286ae06f",
+   "fetched_day_utc": "2026-12-05",
+   "stratum": "chef_mention",
+   "expect": []
+  },
+  {
+   "text": "이준은 \"그래도 요리가 된 거니 괜찮을 것\"이라며 패기 있게 시식에 나선 반면 셰프인 임태훈은 \"눈물이 난다\"며 짠내 나는 반응을 보여 웃음을 안긴다.",
+   "host": "enews.imbc.com",
+   "published_at": "2026-12-06",
+   "tier": "press",
+   "fetch_id": "fch_20a7c6e6588b",
+   "fetched_day_utc": "2026-12-06",
+   "stratum": "registry_mention",
+   "expect": []
+  },
+  {
+   "text": "한식당 ‘가온’ 양식당 ‘모수’…미쉐린 3스타 레스토랑 선정됐다 — 13일 서울 광진구 비스타 워커힐 서울에서 진행된 '미쉐린 가이드 서울 2023' 발간행사에서 스타 레스토랑 셰프들이 단체사진을 찍고 있다.",
+   "host": "bing.com",
+   "published_at": null,
+   "tier": "press",
+   "fetch_id": "fch_92e98056d873",
+   "fetched_day_utc": "2026-12-05",
+   "stratum": "registry_mention",
+   "expect": []
+  },
+  {
+   "text": "SSG닷컴, 미쉐린 김도윤 셰프와 협업 나물 반찬 간편식 2종 출시",
+   "host": "newsis.com",
+   "published_at": "2026-03-11",
+   "tier": "press",
+   "fetch_id": "fch_69160f685222",
+   "fetched_day_utc": "2026-12-07",
+   "stratum": "registry_mention",
+   "expect": [
+    {
+     "label": "collab",
+     "chef": "김도윤",
+     "restaurant": null,
+     "org": null,
+     "epistemic": "claim"
+    }
+   ]
+  },
+  {
+   "text": "한식 유현수·명현지, 중식 이연복·여경옥, 일식 정호영·장호준, 양식 샘킴·이재훈 등 스타 셰프들이 출연한다.",
+   "host": "sisacast.kr",
+   "published_at": "2023-07-13",
+   "tier": "press",
+   "fetch_id": "fch_f13cb40cbc14",
+   "fetched_day_utc": "2026-12-06",
+   "stratum": "registry_mention",
+   "expect": []
+  },
+  {
+   "text": "19일 공개되는 유튜브 채널 '술 빚는 윤주모'에서는 성동일과 두 자녀가 한자리에 모여 윤주모(윤나라 셰프)와 대화를 나누는 모습이 공개된다.",
+   "host": "mydaily.co.kr",
+   "published_at": "2026-06-19",
+   "tier": "press",
+   "fetch_id": "fch_d151206ebb73",
+   "fetched_day_utc": "2026-12-05",
+   "stratum": "registry_mention",
+   "expect": []
+  },
+  {
+   "text": "35년째 대를 이어 온 횡성 더덕부터 진한 향을 품은 합천 송화버섯 등 최상급 품질을 자랑하는 식재료가 연이어 등장하자, 조은희·박성배 셰프 역시 극찬을 아끼지 않는다.",
+   "host": "enews.imbc.com",
+   "published_at": null,
+   "tier": "press",
+   "fetch_id": "fch_71a3f0b18665",
+   "fetched_day_utc": "2026-12-06",
+   "stratum": "registry_mention",
+   "expect": []
+  },
+  {
+   "text": "프랑스 요리를 예고한 박은영과 샘킴의 대결에는 정규 시즌 1위를 확정한 손종원이 '스페셜 깍두기 셰프'로 투입돼 두 셰프의 영입 경쟁을 불러온다.",
+   "host": "enter.etoday.co.kr",
+   "published_at": "2026-12-06",
+   "tier": "press",
+   "fetch_id": "fch_613a01ac60e1",
+   "fetched_day_utc": "2026-12-06",
+   "stratum": "registry_mention",
+   "expect": []
+  },
+  {
+   "text": "19일 서울 강남구 SKS서울에서 열린 ‘김밥 난로회’의 우정욱 수퍼판 오너 셰프/난로 학원",
+   "host": "news.nate.com",
+   "published_at": null,
+   "tier": "press",
+   "fetch_id": "fch_57a661b95be4",
+   "fetched_day_utc": "2026-12-06",
+   "stratum": "registry_mention",
+   "expect": []
+  }
+ ],
+ "resolve": []
+}

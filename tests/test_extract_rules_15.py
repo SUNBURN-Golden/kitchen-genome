@@ -43,9 +43,11 @@ def test_collab_in_same_clause_still_vetoes_opening():
     assert not any(g[0] == 'opening' for g in got)
 
 
-def test_collab_takes_unregistered_quoted_venue():
+def test_collab_with_chefs_own_quoted_venue_is_chef_only():
+    # rules/1.15 (held-out v12/v13 convention): '‘R’의 X 셰프와 협업' — R is X's own venue (employment), not the partner.
     got = run('편의점이 미쉐린 1스타 레스토랑 ‘별빛’의 김하늘 셰프와 협업한 도시락을 출시했다.')
-    assert ('collab', '김하늘', '별빛') in got
+    assert ('collab', '김하늘', None) in got and ('employment_claim', '김하늘', '별빛') in got
+    assert ('collab', '김하늘', '별빛') not in got
 
 
 def test_same_clause_helper():
