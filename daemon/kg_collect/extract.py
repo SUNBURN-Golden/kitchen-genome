@@ -118,7 +118,8 @@ def sentences(text: str):
 DOUBLE_SURNAMES = ('남궁', '선우', '황보', '제갈', '독고', '사공')
 PARTICLE_END = '은는의도를을와과이가께'
 JP_KAWA = re.compile(r'[가-힣]{1,3}(?:가와|카와|사와)')
-NOT_A_NAME = {'기대출연', '이츠', '출연', '스타', '레전드', '유명'}
+# '조셉' alone is a truncated foreign name ('조셉 리저우드', '조셉 체'); owner-rejected 2026-12-08.
+NOT_A_NAME = {'기대출연', '이츠', '출연', '스타', '레전드', '유명', '조셉'}
 
 
 def clean_name(nm: str, after: str = '') -> str | None:
