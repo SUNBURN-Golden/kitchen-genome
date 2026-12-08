@@ -17,6 +17,7 @@ import os
 import sys
 
 from kg_ai import pending
+from kg_collect.rawstore import raw_exists, read_raw_text
 from . import chef_resolve
 from . import review_resolve
 from . import collect_bridge
@@ -130,7 +131,7 @@ def incremental_fetch(ctx: StageContext) -> StageResult:
             if raw_dir and s.get('retention_days') is not None:
                 os.makedirs(raw_dir, exist_ok=True)
                 raw_ref = os.path.join(raw_dir, f'{h[:24]}.json')
-                if not os.path.exists(raw_ref):
+                if not raw_exists(raw_ref):
                     open(raw_ref, 'w', encoding='utf-8').write(content)
             exp = None
             if s.get('retention_days') is not None:
@@ -152,7 +153,7 @@ def incremental_fetch(ctx: StageContext) -> StageResult:
 # ───────────── 3. change detection ─────────────
 def _content_view(raw_ref):
     try:
-        body = json.load(open(raw_ref, encoding='utf-8'))
+        body = json.loads(read_raw_text(raw_ref))
     except (TypeError, OSError, ValueError):
         return None
     if isinstance(body, dict) and isinstance(body.get('collect'), dict):
@@ -260,10 +261,10 @@ def extraction(ctx: StageContext) -> StageResult:
         from .deepseek import extract
         ai = lambda doc, body: extract(ctx, doc, body)
     for d in rows:
-        if not d['raw_ref'] or not os.path.exists(d['raw_ref']):
+        if not d['raw_ref'] or not raw_exists(d['raw_ref']):
             missing_raw += 1
             continue
-        body = json.load(open(d['raw_ref'], encoding='utf-8'))
+        body = json.loads(read_raw_text(d['raw_ref']))
         extract_from_body(ctx, d, body)
         if ai and not body.get('collect') and not body.get('instagram') and not pending(body):
             for ftype, payload, quote in ai(d, body):

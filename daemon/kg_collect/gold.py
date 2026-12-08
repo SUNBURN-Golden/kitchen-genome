@@ -8,6 +8,8 @@ import re
 
 from kg_daemon.db import connect, migrate
 
+from .rawstore import read_raw_text
+
 from .extract import extract_text
 from .resolve import resolve_chef, resolve_restaurant
 from .targets import Gazetteer, norm, upsert_target
@@ -127,7 +129,7 @@ def doc_context_from_store(db_path: str):
                 continue
             if ref not in cache:
                 try:
-                    cache[ref] = open(os.path.join(root, ref), encoding='utf-8').read()
+                    cache[ref] = read_raw_text(os.path.join(root, ref))
                 except OSError:
                     cache[ref] = ''
             i = cache[ref].find(probe)

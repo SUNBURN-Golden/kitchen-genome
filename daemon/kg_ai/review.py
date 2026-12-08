@@ -29,6 +29,7 @@ from kg_ai import promotion, review_retry
 from kg_ai.article import article_key, source, digest
 from kg_ai.balance import PAUSES
 from kg_collect.entertainment import entertainment_reason
+from kg_collect.rawstore import raw_exists, read_raw_text
 from kg_ai.budget import Budget
 from kg_ai.deepseek import RETRYABLE, Client, DeepSeekError, MAX_INPUT_BYTES
 from kg_collect.global_queue import write
@@ -84,9 +85,9 @@ def source_text(raw_dir, text_ref):
     if not text_ref:
         return None, None
     path = os.path.join(raw_dir, text_ref)
-    if not os.path.isfile(path):
+    if not raw_exists(path):
         return None, None
-    raw = open(path, encoding='utf-8').read()
+    raw = read_raw_text(path)
     clean, _ = sanitize_before_store(raw[:12000])
     full, _ = sanitize_before_store(raw)
     return unicodedata.normalize('NFC', clean or ''), unicodedata.normalize('NFC', full or '')
@@ -534,8 +535,7 @@ def review(conn, seed_path, log_path, raw_dir, *, client=None, limit=None, budge
         if ref not in sources:
             if ref[0]:
                 try:
-                    with open(ref[0], encoding='utf-8') as stream:
-                        body = json.load(stream)
+                    body = json.loads(read_raw_text(ref[0]))
                     text, _ = sanitize_before_store(body.get('title') or '')
                     text = unicodedata.normalize('NFC', text or '')
                 except (OSError, ValueError, TypeError):

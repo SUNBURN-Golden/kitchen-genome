@@ -10,6 +10,7 @@ import unicodedata
 from kg_ai.article import digest
 from kg_collect import evaluate, lineage, lineage_identity as identity, site_projection, site_publish
 from kg_collect.net import host_of
+from kg_collect.rawstore import read_raw_text
 from kg_collect.targets import Gazetteer, name_key
 from kg_daemon.db import stable_id, utcnow
 
@@ -152,7 +153,7 @@ def _original(conn, entry, raw_dir):
                         path = Path(original['raw_ref'])
                         if not path.is_absolute():
                             path = Path(raw_dir) / path
-                        body = json.loads(path.read_text(encoding='utf-8'))
+                        body = json.loads(read_raw_text(path))
                         text = '\n'.join(dict.fromkeys(s for k in ('title', 'text', 'body', 'snippet')
                                                        if isinstance(s := body.get(k), str)))
                     except (OSError, ValueError, AttributeError):
@@ -165,7 +166,7 @@ def _original(conn, entry, raw_dir):
                 details['evidence_id'] = details['fetch_id']
                 if original['text_ref']:
                     try:
-                        text = (Path(raw_dir) / original['text_ref']).read_text(encoding='utf-8')
+                        text = read_raw_text(Path(raw_dir) / original['text_ref'])
                     except (OSError, UnicodeError):
                         pass
                 profile = conn.execute('SELECT tier_guess FROM domain_profile WHERE host=?', (details['host'],)).fetchone()
@@ -174,7 +175,7 @@ def _original(conn, entry, raw_dir):
                 if original['raw_ref'] and original['method'] in ('html', 'browser', 'jsonld'):
                     from kg_collect.htmlx import parse_html
                     try:
-                        links = parse_html((Path(raw_dir) / original['raw_ref']).read_text(encoding='utf-8', errors='replace'), entry['src'])['links']
+                        links = parse_html(read_raw_text(Path(raw_dir) / original['raw_ref'], errors='replace'), entry['src'])['links']
                     except OSError:
                         pass
         if (not details or details.get('quote') != entry['quote'] or details.get('canonical_url') != entry['src']
