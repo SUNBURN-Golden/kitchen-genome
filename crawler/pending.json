@@ -1,5 +1,101 @@
 [
  {
+  "id": "belong",
+  "name": "빌롱",
+  "kind": "chef_move",
+  "new_name": null,
+  "field": null,
+  "value": null,
+  "reliable_hosts": [
+   "enewstoday.co.kr",
+   "foodbank.co.kr",
+   "nanumy.co.kr",
+   "nbntv.kr",
+   "news.nate.com"
+  ],
+  "sources": [
+   "https://www.enewstoday.co.kr/news/articleView.html?idxno=2476673",
+   "https://www.foodbank.co.kr/news/articleView.html?idxno=68603",
+   "https://www.nanumy.co.kr/news/articleView.html?idxno=4010357",
+   "https://www.nbntv.kr/news/articleView.html?idxno=340904",
+   "https://news.nate.com/view/20261005n09125"
+  ],
+  "dates": [
+   "2026-10-02",
+   "2026-10-02",
+   "2026-10-02",
+   "2026-10-02",
+   "2026-10-05"
+  ],
+  "note": null,
+  "first_seen": "2026-12-10"
+ },
+ {
+  "id": "belong",
+  "name": "빌롱",
+  "kind": "opening",
+  "new_name": null,
+  "field": null,
+  "value": null,
+  "reliable_hosts": [
+   "consumuch.com",
+   "enewstoday.co.kr",
+   "foodbank.co.kr",
+   "khan.co.kr",
+   "mt.co.kr",
+   "nanumy.co.kr",
+   "nbntv.kr",
+   "news.nate.com",
+   "ttlnews.com",
+   "womentimes.co.kr"
+  ],
+  "sources": [
+   "https://www.consumuch.com/news/articleView.html?idxno=79171",
+   "https://www.enewstoday.co.kr/news/articleView.html?idxno=2476673",
+   "https://www.foodbank.co.kr/news/articleView.html?idxno=68603",
+   "https://www.khan.co.kr/article/202610021459001",
+   "https://www.mt.co.kr/living/2026/10/02/2026100209382599397",
+   "https://www.nanumy.co.kr/news/articleView.html?idxno=4010357",
+   "https://www.nbntv.kr/news/articleView.html?idxno=340904",
+   "https://www.ttlnews.com/news/articleView.html?idxno=3148831",
+   "https://www.womentimes.co.kr/news/articleView.html?idxno=106760",
+   "https://news.nate.com/view/20261005n09125"
+  ],
+  "dates": [
+   "2026-10-02",
+   "2026-10-02",
+   "2026-10-02",
+   "2026-10-02",
+   "2026-10-02",
+   "2026-10-02",
+   "2026-10-02",
+   "2026-10-02",
+   "2026-10-02",
+   "2026-10-05"
+  ],
+  "note": null,
+  "first_seen": "2026-12-10"
+ },
+ {
+  "id": "belong",
+  "name": "빌롱",
+  "kind": "rename",
+  "new_name": null,
+  "field": null,
+  "value": null,
+  "reliable_hosts": [
+   "womentimes.co.kr"
+  ],
+  "sources": [
+   "https://www.womentimes.co.kr/news/articleView.html?idxno=106760"
+  ],
+  "dates": [
+   "2026-10-02"
+  ],
+  "note": null,
+  "first_seen": "2026-12-10"
+ },
+ {
   "id": "finz",
   "name": "핀즈",
   "kind": "closure",
@@ -102,16 +198,46 @@
   "field": null,
   "value": null,
   "reliable_hosts": [
-   "msn.com"
+   "mk.co.kr",
+   "msn.com",
+   "news.sbs.co.kr"
   ],
   "sources": [
-   "https://www.msn.com/ko-kr/news/other/%EC%9D%B8%EC%82%AC%EC%9C%84-%EB%A7%8C%EC%9E%A5%EC%9D%BC%EC%B9%98-%EC%97%B0%EC%9E%84-%EC%A0%81%ED%95%A9-%ED%8C%90%EC%A0%95%EC%97%90%EB%8F%84-%EC%B2%AD%EC%99%80%EB%8C%80-%EC%9E%AC%EA%B0%80-%EC%95%88-%ED%95%B4-%EA%B3%B5%EC%88%98%EC%B2%98-%EA%B2%80%EC%82%AC-%EC%9E%84%EA%B8%B0-%EB%A7%8C%EB%A3%8C-%ED%87%B4%EC%9E%84-%EC%88%98%EC%82%AC-%EB%8F%85%EB%A6%BD%EC%84%B1-%ED%9B%BC%EC%86%90/ar-AA2j5X7P?ocid=BingNewsVerp"
+   "https://news.sbs.co.kr/news/endPage.do?news_id=N1008879914",
+   "https://www.mk.co.kr/news/politics/12227169",
+   "https://www.msn.com/ko-kr/news/other/%E6%9D%8E%EB%8C%80%ED%86%B5%EB%A0%B9-%EB%B6%80%EB%B6%80-%EC%B2%AD%EC%99%80%EB%8C%80-%EA%B4%80%EC%A0%80-%EC%9E%85%EC%A3%BC-1672%EC%9D%BC%EB%A7%8C%EC%97%90-%EC%99%84%EC%A0%84%ED%95%9C-%E9%9D%91%EB%B3%B5%EA%B7%80/ar-AA2iX1Mb",
+   "https://www.msn.com/ko-kr/news/other/%EF%A7%A1%EB%8C%80%ED%86%B5%EB%A0%B9-%EC%B2%AD%EC%99%80%EB%8C%80-%EA%B4%80%EC%A0%80-%EC%9E%85%EC%A3%BC-4%EB%85%84-212%EC%9D%BC-%EB%A7%8C%EC%97%90-%EC%99%84%EC%A0%84-%EB%B3%B5%EA%B7%80/ar-AA2iXbf2"
   ],
   "dates": [
-   "2026-12-08"
+   "2026-12-06",
+   "2026-12-06",
+   "2026-12-06",
+   "2026-12-06"
   ],
   "note": null,
   "first_seen": "2026-12-08"
+ },
+ {
+  "id": "kg-b483d7ef759f",
+  "name": "청와대",
+  "kind": "relocation",
+  "new_name": null,
+  "field": null,
+  "value": null,
+  "reliable_hosts": [
+   "mk.co.kr",
+   "msn.com"
+  ],
+  "sources": [
+   "https://www.mk.co.kr/news/politics/12227169",
+   "https://www.msn.com/ko-kr/news/politics/%E6%9D%8E%EB%8C%80%ED%86%B5%EB%A0%B9-%EC%B2%AD%EC%99%80%EB%8C%80-%EA%B4%80%EC%A0%80%EC%84%9C-%EC%B2%AB-%EC%B6%9C%EA%B7%BC-%E9%9D%91-%EB%B3%B4%EC%88%98-%EC%9D%B4%EC%A0%84-%EB%B9%84%EC%9A%A9%EC%9D%80-%EB%AA%A8%EB%91%90-51%EC%96%B5/ar-AA2j2v24"
+  ],
+  "dates": [
+   "2026-12-06",
+   "2026-12-07"
+  ],
+  "note": null,
+  "first_seen": "2026-12-10"
  },
  {
   "id": "kg-b5dfdcb370e6",
@@ -121,41 +247,22 @@
   "field": null,
   "value": null,
   "reliable_hosts": [
-   "joongangenews.com",
+   "gameinn.co.kr",
    "msn.com",
-   "newsroad.co.kr",
+   "spochoo.com",
    "ttlnews.com"
   ],
   "sources": [
-   "https://www.msn.com/ko-kr/gaming/%EC%9D%BC%EB%B0%98/%EB%84%B7%EB%A7%88%EB%B8%94-%EB%B8%94%EB%A0%88%EC%9D%B4%EB%93%9C-%EC%86%8C%EC%9A%B8-%EB%A0%88%EB%B3%BC%EB%A3%A8%EC%85%98-8%EC%A3%BC%EB%85%84-%EA%B8%B0%EB%85%90-%EC%8B%A0%EA%B7%9C-%EC%84%9C%EB%B2%84-%ED%99%98%EA%B3%A8%ED%83%88%ED%83%9C-%EC%98%A4%ED%94%88/ar-AA2j5eom",
-   "https://www.joongangenews.com/news/articleView.html?idxno=569728",
-   "https://www.newsroad.co.kr/news/articleView.html?idxno=69132",
-   "https://www.ttlnews.com/news/articleView.html?idxno=3170489"
+   "https://www.msn.com/ko-kr/news/other/%EB%84%B7%EB%A7%88%EB%B8%94-%EB%B8%94%EB%A0%88%EC%9D%B4%EB%93%9C-%EC%86%8C%EC%9A%B8-%EB%A0%88%EB%B3%BC%EB%A3%A8%EC%85%98-8%EC%A3%BC%EB%85%84-%EA%B8%B0%EB%85%90-%EC%8B%A0%EA%B7%9C-%EC%84%9C%EB%B2%84-%ED%99%98%EA%B3%A8%ED%83%88%ED%83%9C-%EC%98%A4%ED%94%88/ar-AA2j5eom",
+   "https://www.spochoo.com/news/articleView.html?idxno=132801",
+   "https://www.ttlnews.com/news/articleView.html?idxno=3170489",
+   "https://www.gameinn.co.kr/news/articleView.html?idxno=15123"
   ],
   "dates": [
    "2026-12-07",
    "2026-12-08",
    "2026-12-08",
-   "2026-12-08"
-  ],
-  "note": null,
-  "first_seen": "2026-12-09"
- },
- {
-  "id": "kg-dc7deb51f2f7",
-  "name": "하네",
-  "kind": "chef_move",
-  "new_name": null,
-  "field": null,
-  "value": null,
-  "reliable_hosts": [
-   "xportsnews.com"
-  ],
-  "sources": [
-   "https://www.xportsnews.com/article/2222591"
-  ],
-  "dates": [
-   "2026-11-24"
+   "2026-12-09"
   ],
   "note": null,
   "first_seen": "2026-12-09"
