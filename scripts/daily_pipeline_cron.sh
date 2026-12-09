@@ -36,5 +36,6 @@ if [ "$mode" = catchup ]; then
 else
   echo "[$(date -Is)] DAILY_CRON=scheduled start" >> "$LOG"
 fi
-KG_DEEPSEEK=1 KG_COLLECT=1 KG_IG=1 nohup bash "$KG_HOME/scripts/daily_pipeline.sh" "$KG_HOME" >> "$LOG" 2>&1 < /dev/null &
+# AI order: Qwen -> DeepSeek -> Codex (준태님 2026-12-09 t181u); KG_AI_ORDER overrides.
+KG_EXTRACT_AI="${KG_EXTRACT_AI:-auto}" KG_DEEPSEEK=1 KG_COLLECT=1 KG_IG=1 nohup bash "$KG_HOME/scripts/daily_pipeline.sh" "$KG_HOME" >> "$LOG" 2>&1 < /dev/null &
 exit 0

@@ -221,6 +221,7 @@ def _use_codex():
         raise RuntimeError('codex CLI unavailable')
     os.environ['KG_AI_BACKUP'] = 'sol'
     os.environ.pop('DEEPSEEK_API_KEY', None)
+    os.environ['KG_EXTRACT_AI'] = 'codex'  # pin Codex only; bypass the Qwen-first chain
     # The per-run Sol web-extract cap assumes serial worst-case turns (one per 240 s of
     # window). Parallel turns mostly return at once; the before-deadline check still applies.
     os.environ.setdefault('KG_SOL_EXTRACT_MAX', str(CODEX_EXTRACT_MAX))
