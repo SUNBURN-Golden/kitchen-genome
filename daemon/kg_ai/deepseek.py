@@ -346,12 +346,15 @@ class Client:
 
     def _route(self, provider):
         """(key, transport, model) for a provider name."""
+        # Read the live attributes: callers and tests may swap key/transport after construction.
+        if provider == 'deepseek':
+            return self.key, self.transport, self.model
+        if provider == self.fallback_provider:
+            return self.fallback_key, self.fallback_transport, self.fallback_model
         route = self.routes.get(provider)
         if route is not None:
             return route
-        if provider == self.fallback_provider and provider != 'deepseek':
-            return self.fallback_key, self.fallback_transport, self.fallback_model
-        return self.key, self.transport, self.model
+        return '', None, None
 
     def _route_ready(self, provider):
         key, transport, _model = self._route(provider)
