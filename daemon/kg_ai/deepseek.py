@@ -258,6 +258,31 @@ def configured_backup():
         return 'qwen'
 
 
+# 준태님 2026-12-09 (t181u): every AI step tries Qwen, then DeepSeek, then Codex (sol).
+# KG_AI_ORDER overrides the order (comma list; 'codex' == 'sol'). KG_EXTRACT_AI=auto (default) uses the
+# ordered chain; KG_EXTRACT_AI=deepseek restores the old DeepSeek-primary + one backup behaviour;
+# KG_EXTRACT_AI=codex pins Codex only; KG_EXTRACT_AI=none disables model calls.
+DEFAULT_AI_ORDER = 'qwen,deepseek,codex'
+ORDER_ALIASES = {'qwen': 'qwen', 'deepseek': 'deepseek', 'codex': 'sol', 'sol': 'sol'}
+
+
+def configured_chain():
+    mode = (os.environ.get('KG_EXTRACT_AI') or 'auto').strip().lower()
+    if mode == 'deepseek':
+        return ()
+    if mode == 'codex':
+        return ('sol',)
+    if mode == 'none':
+        return ('none',)
+    raw = os.environ.get('KG_AI_ORDER') or DEFAULT_AI_ORDER
+    order = []
+    for name in raw.split(','):
+        provider = ORDER_ALIASES.get(name.strip().lower())
+        if provider and provider not in order:
+            order.append(provider)
+    return tuple(order) or tuple(ORDER_ALIASES[n] for n in ('qwen', 'deepseek', 'codex'))
+
+
 class Client:
     def __init__(self, budget, *, key=None, model=None, transport=http_transport, balance_transport=None, clock=time.monotonic,
                  fallback_key=None, fallback_model=None, fallback_transport=None, deadline=None, fallback_provider=None):
@@ -298,6 +323,91 @@ class Client:
             self.fallback_key = load_qwen_key() if fallback_key is None and auto else (fallback_key or '')
             self.fallback_transport = (qwen_http_transport if auto and self.fallback_key else fallback_transport if self.fallback_key else None)
 
+        # Per-provider routes so an ordered chain (qwen -> deepseek -> codex) can address any provider.
+        self.routes = {'deepseek': (self.key, self.transport, self.model)}
+        if self.fallback_provider == 'sol':
+            self.routes['sol'] = (self.fallback_key, self.fallback_transport, self.fallback_model)
+        elif self.fallback_provider == 'grok':
+            self.routes['grok'] = (self.fallback_key, self.fallback_transport, self.fallback_model)
+        else:
+            self.routes['qwen'] = (self.fallback_key, self.fallback_transport, self.fallback_model)
+        if auto:
+            if 'qwen' not in self.routes:
+                qk = load_qwen_key()
+                self.routes['qwen'] = (qk, qwen_http_transport if qk else None,
+                                       os.environ.get('KG_QWEN_MODEL') or QWEN_MODEL)
+            if 'sol' not in self.routes:
+                sk = sol_cli.available()
+                self.routes['sol'] = (sk, sol_cli.sol_transport if sk else None,
+                                      os.environ.get('KG_SOL_MODEL') or sol_cli.SOL_MODEL)
+        self.chain = configured_chain() if auto and fallback_provider is None else ()
+        self.chain_paused = {}   # provider -> fallback-worthy code that paused it for this run
+        self.chain_reprobe = {}  # provider -> monotonic time to probe a transiently paused provider again
+
+    def _route(self, provider):
+        """(key, transport, model) for a provider name."""
+        # Read the live attributes: callers and tests may swap key/transport after construction.
+        if provider == 'deepseek':
+            return self.key, self.transport, self.model
+        if provider == self.fallback_provider:
+            return self.fallback_key, self.fallback_transport, self.fallback_model
+        route = self.routes.get(provider)
+        if route is not None:
+            return route
+        return '', None, None
+
+    def _route_ready(self, provider):
+        key, transport, _model = self._route(provider)
+        return bool(key and transport)
+
+    def _chain_turns(self, task, instruction, data, validate, *, max_tokens, list_key, parallel):
+        """Try each provider in self.chain; move on only on auth/quota/balance/rate-limit/transport failures."""
+        if type(max_tokens) is not int or not 0 < max_tokens <= MAX_OUTPUT_TOKENS:
+            raise DeepSeekError('input_limit')
+        self.use_task(task)
+        if parallel and self.stopped:
+            raise DeepSeekError(self.stopped)
+        providers = [p for p in self.chain if self._route_ready(p)]
+        if not providers:
+            raise DeepSeekError('codex_unavailable' if self.chain == ('sol',) else 'missing_key')
+        last = None
+        attempted = False
+        for index, provider in enumerate(providers):
+            paused = self.chain_paused.get(provider)
+            if paused:
+                if paused in PRIMARY_TRANSIENT and self.balance.clock() >= self.chain_reprobe.get(provider, 0):
+                    self.chain_paused.pop(provider, None)
+                else:
+                    continue
+            attempted = True
+            try:
+                return (yield from self._call(task, instruction, data, validate, max_tokens=max_tokens,
+                                              provider=provider, list_key=list_key, parallel=parallel))
+            except ProtectedReservation as exc:
+                # Another run holds this provider's reservation for the item; let a later provider answer.
+                if not exc.fallback_worthy or index + 1 >= len(providers):
+                    raise
+                last = PREVIOUS_ATTEMPT
+                continue
+            except DeepSeekError as exc:
+                code = failure_code(stored_error(exc))
+                if parallel:
+                    code = code.removeprefix('identical_failures:')
+                if code not in FALLBACK_CODES and code != PREVIOUS_ATTEMPT:
+                    raise
+            last = code
+            if code != PREVIOUS_ATTEMPT:  # item-specific: skip this item's provider only, do not pause it
+                self.chain_paused[provider] = code
+            if code in PRIMARY_TRANSIENT:
+                self.chain_reprobe[provider] = self.balance.clock() + PRIMARY_REPROBE_SEC
+            # A provider failure must not latch the whole client before the next provider is tried.
+            if self.stopped and failure_code(self.stopped).removeprefix('identical_failures:') in FALLBACK_CODES + (PREVIOUS_ATTEMPT,):
+                self.stopped = None
+        if not attempted and providers:
+            # Every provider is paused; report the last provider's pause reason.
+            raise DeepSeekError(self.chain_paused.get(providers[-1]) or 'provider_failed')
+        raise DeepSeekError(last or 'provider_failed')
+
     @property
     def status(self):
         paused = self.stopped and not (self.fallback_available and self._fallback_stop)
@@ -305,7 +415,7 @@ class Client:
 
     @property
     def configured(self):
-        return bool(self.key or self.fallback_available)
+        return bool(self.key or self.fallback_available or any(self._route_ready(p) for p in self.chain))
 
     @property
     def fallback_available(self):
@@ -350,7 +460,7 @@ class Client:
 
     def _payload(self, instruction, data, max_tokens, correction, *, provider='deepseek'):
         messages = self._messages(instruction, data, correction)
-        model = self.fallback_model if provider == self.fallback_provider else self.model
+        model = self._route(provider)[2]
         # thinking disabled: omission enables thinking, which bills non-JSON completions.
         body = {'model': model, 'messages': messages, 'response_format': {'type': 'json_object'},
                 'temperature': 0, 'stream': False, 'max_tokens': max_tokens}
@@ -368,7 +478,7 @@ class Client:
         return hashlib.sha256(task.encode() + VERSION.encode() + payload).hexdigest()
 
     def _meta(self, task, payload, user_content, *, provider='deepseek'):
-        model = self.fallback_model if provider == self.fallback_provider else self.model
+        model = self._route(provider)[2]
         self.last_meta = {'request_id': self._request_key(task, payload), 'model': model, 'prompt_version': task,
                           'schema_version': VERSION, 'source_hash': hashlib.sha256(user_content.encode()).hexdigest(),
                           'provider': provider}
@@ -422,6 +532,9 @@ class Client:
 
     def turns(self, task, instruction, data, validate, *, max_tokens=2048, list_key=None, parallel=False):
         """Advance on the connection owner; only the yielded transports may run off-thread."""
+        if self.chain:
+            return (yield from self._chain_turns(task, instruction, data, validate, max_tokens=max_tokens,
+                                                 list_key=list_key, parallel=parallel))
         if type(max_tokens) is not int or not 0 < max_tokens <= MAX_OUTPUT_TOKENS:
             raise DeepSeekError('input_limit')
         self.use_task(task)
@@ -488,9 +601,7 @@ class Client:
                 raise
 
     def _call(self, task, instruction, data, validate, *, max_tokens, provider, list_key=None, parallel=False):
-        if provider == 'deepseek' and not self.key:
-            raise DeepSeekError('missing_key')
-        if provider in BACKUPS and not (self.fallback_key and self.fallback_transport):
+        if not all(self._route(provider)[:2]):
             raise DeepSeekError('missing_key')
         cached = self._cached_result(task, instruction, data, max_tokens, None, provider=provider)
         if cached is None:
@@ -636,10 +747,7 @@ class Client:
             raise DeepSeekError('deadline')
         if self.before_dispatch is not None:
             self.before_dispatch(task, provider)
-        backup = provider == self.fallback_provider
-        api_key = self.fallback_key if backup else self.key
-        transport = self.fallback_transport if backup else self.transport
-        model = self.fallback_model if backup else self.model
+        api_key, transport, model = self._route(provider)
         bound = reservation_tokens(payload, max_tokens)
         registered = self.budget.reserve(key, task, model, bound, provider=provider, item=item, replace_owner=replace_owner)
         if registered is None:
