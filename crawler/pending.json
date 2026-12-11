@@ -172,25 +172,6 @@
   "first_seen": "2026-12-06"
  },
  {
-  "id": "kg-87c8ba2adfb7",
-  "name": "베누",
-  "kind": "chef_move",
-  "new_name": null,
-  "field": null,
-  "value": null,
-  "reliable_hosts": [
-   "biz.chosun.com"
-  ],
-  "sources": [
-   "https://biz.chosun.com/science-chosun/science/2026/12/03/73SVYSRPCRBOPH6S46I6IKYFRE/"
-  ],
-  "dates": [
-   "2026-12-01"
-  ],
-  "note": null,
-  "first_seen": "2026-12-09"
- },
- {
   "id": "kg-b483d7ef759f",
   "name": "청와대",
   "kind": "chef_move",
@@ -199,20 +180,17 @@
   "value": null,
   "reliable_hosts": [
    "mk.co.kr",
-   "msn.com",
-   "news.sbs.co.kr"
+   "yna.co.kr"
   ],
   "sources": [
-   "https://news.sbs.co.kr/news/endPage.do?news_id=N1008879914",
    "https://www.mk.co.kr/news/politics/12227169",
-   "https://www.msn.com/ko-kr/news/other/%E6%9D%8E%EB%8C%80%ED%86%B5%EB%A0%B9-%EB%B6%80%EB%B6%80-%EC%B2%AD%EC%99%80%EB%8C%80-%EA%B4%80%EC%A0%80-%EC%9E%85%EC%A3%BC-1672%EC%9D%BC%EB%A7%8C%EC%97%90-%EC%99%84%EC%A0%84%ED%95%9C-%E9%9D%91%EB%B3%B5%EA%B7%80/ar-AA2iX1Mb",
-   "https://www.msn.com/ko-kr/news/other/%EF%A7%A1%EB%8C%80%ED%86%B5%EB%A0%B9-%EC%B2%AD%EC%99%80%EB%8C%80-%EA%B4%80%EC%A0%80-%EC%9E%85%EC%A3%BC-4%EB%85%84-212%EC%9D%BC-%EB%A7%8C%EC%97%90-%EC%99%84%EC%A0%84-%EB%B3%B5%EA%B7%80/ar-AA2iXbf2"
+   "https://www.yna.co.kr/view/AKR20261206032400001",
+   "https://www.mk.co.kr/news/politics/12227567"
   ],
   "dates": [
    "2026-12-06",
    "2026-12-06",
-   "2026-12-06",
-   "2026-12-06"
+   "2026-12-07"
   ],
   "note": null,
   "first_seen": "2026-12-08"
@@ -225,16 +203,13 @@
   "field": null,
   "value": null,
   "reliable_hosts": [
-   "mk.co.kr",
-   "msn.com"
+   "mk.co.kr"
   ],
   "sources": [
-   "https://www.mk.co.kr/news/politics/12227169",
-   "https://www.msn.com/ko-kr/news/politics/%E6%9D%8E%EB%8C%80%ED%86%B5%EB%A0%B9-%EC%B2%AD%EC%99%80%EB%8C%80-%EA%B4%80%EC%A0%80%EC%84%9C-%EC%B2%AB-%EC%B6%9C%EA%B7%BC-%E9%9D%91-%EB%B3%B4%EC%88%98-%EC%9D%B4%EC%A0%84-%EB%B9%84%EC%9A%A9%EC%9D%80-%EB%AA%A8%EB%91%90-51%EC%96%B5/ar-AA2j2v24"
+   "https://www.mk.co.kr/news/politics/12227169"
   ],
   "dates": [
-   "2026-12-06",
-   "2026-12-07"
+   "2026-12-06"
   ],
   "note": null,
   "first_seen": "2026-12-10"
@@ -247,22 +222,16 @@
   "field": null,
   "value": null,
   "reliable_hosts": [
-   "gameinn.co.kr",
    "msn.com",
-   "spochoo.com",
    "ttlnews.com"
   ],
   "sources": [
    "https://www.msn.com/ko-kr/news/other/%EB%84%B7%EB%A7%88%EB%B8%94-%EB%B8%94%EB%A0%88%EC%9D%B4%EB%93%9C-%EC%86%8C%EC%9A%B8-%EB%A0%88%EB%B3%BC%EB%A3%A8%EC%85%98-8%EC%A3%BC%EB%85%84-%EA%B8%B0%EB%85%90-%EC%8B%A0%EA%B7%9C-%EC%84%9C%EB%B2%84-%ED%99%98%EA%B3%A8%ED%83%88%ED%83%9C-%EC%98%A4%ED%94%88/ar-AA2j5eom",
-   "https://www.spochoo.com/news/articleView.html?idxno=132801",
-   "https://www.ttlnews.com/news/articleView.html?idxno=3170489",
-   "https://www.gameinn.co.kr/news/articleView.html?idxno=15123"
+   "https://www.ttlnews.com/news/articleView.html?idxno=3170489"
   ],
   "dates": [
    "2026-12-07",
-   "2026-12-08",
-   "2026-12-08",
-   "2026-12-09"
+   "2026-12-08"
   ],
   "note": null,
   "first_seen": "2026-12-09"
