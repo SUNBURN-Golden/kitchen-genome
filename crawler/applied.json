@@ -1675,5 +1675,77 @@
   "sources": [
    "https://nextdaily.co.kr/news/articleView.html?idxno=254582"
   ]
+ },
+ {
+  "id": "kg-f7bf04b76b73",
+  "name": "르 뫼리스 알랭 뒤카스",
+  "kind": "new_alumni",
+  "applied_at": "2026-12-13",
+  "day_kst": "2026-12-13",
+  "event_id": "ai-link_6a91cba0e613:create",
+  "gate": "checking",
+  "sources": [
+   "https://etnews.com/20261016000311"
+  ]
+ },
+ {
+  "id": "kg-449bc361bfc8",
+  "name": "목란",
+  "kind": "new_alumni",
+  "applied_at": "2026-12-13",
+  "day_kst": "2026-12-13",
+  "event_id": "ai-link_6d2b4c73439d:create",
+  "gate": "checking",
+  "sources": [
+   "https://news.jkn.co.kr/post/1151375"
+  ]
+ },
+ {
+  "id": "kg-a9a8a98d977f",
+  "name": "Hot Johnnie’s",
+  "kind": "new_alumni",
+  "applied_at": "2026-12-13",
+  "day_kst": "2026-12-13",
+  "event_id": "ai-link_9a354715a82c:create",
+  "gate": "checking",
+  "sources": [
+   "https://sf.eater.com/maps/best-drag-brunch-san-francisco-bay-area-sacramento"
+  ]
+ },
+ {
+  "id": "kg-469121cf2106",
+  "name": "Tacos El Franc",
+  "kind": "new_alumni",
+  "applied_at": "2026-12-13",
+  "day_kst": "2026-12-13",
+  "event_id": "ai-link_c22058b88f6c:create",
+  "gate": "checking",
+  "sources": [
+   "https://sandiego.eater.com/2024/9/11/24241815/tacos-el-franc-tijuana-taqueria-restaurant-opening-westfield-plaza-bonita-national-city-san-diego"
+  ]
+ },
+ {
+  "id": "kg-79d96aa8afb0",
+  "name": "멸",
+  "kind": "new_alumni",
+  "applied_at": "2026-12-13",
+  "day_kst": "2026-12-13",
+  "event_id": "ai-link_d05340d54d1d:create",
+  "gate": "checking",
+  "sources": [
+   "https://dongponews.net/news/articleView.html?idxno=58490"
+  ]
+ },
+ {
+  "id": "kg-456abcd88f39",
+  "name": "Beshock Ramen",
+  "kind": "new_alumni",
+  "applied_at": "2026-12-13",
+  "day_kst": "2026-12-13",
+  "event_id": "ai-link_f5172e201ac1:create",
+  "gate": "checking",
+  "sources": [
+   "https://cntraveler.com/story/inside-san-diego-for-sake-scene"
+  ]
  }
 ]
