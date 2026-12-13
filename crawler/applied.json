@@ -1747,5 +1747,29 @@
   "sources": [
    "https://cntraveler.com/story/inside-san-diego-for-sake-scene"
   ]
+ },
+ {
+  "id": "kg-7c0751be195e",
+  "name": "제이엘 디저트바",
+  "kind": "new_alumni",
+  "applied_at": "2026-12-14",
+  "day_kst": "2026-12-14",
+  "event_id": "ai-link_afd745d08b9f:create",
+  "gate": "checking",
+  "sources": [
+   "https://sports.khan.co.kr/article/202610231757003"
+  ]
+ },
+ {
+  "id": "kg-ef0981f5001c",
+  "name": "메덩골 정원",
+  "kind": "new_alumni",
+  "applied_at": "2026-12-14",
+  "day_kst": "2026-12-14",
+  "event_id": "ai-link_ce015f6c19b0:create",
+  "gate": "checking",
+  "sources": [
+   "https://sports.khan.co.kr/article/202610231757003"
+  ]
  }
 ]

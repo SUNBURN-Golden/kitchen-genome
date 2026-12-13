@@ -874,6 +874,20 @@
      "review_id": "rev_93716cee87aa",
      "reviewed_at": "2026-12-06T17:05:45Z",
      "src": "https://biz.heraldcorp.com/article/10686773"
+    },
+    {
+     "badge": "AI 검토",
+     "chef": null,
+     "date": "2025-06-09",
+     "extraction_id": "ext_80d5fa8639b3",
+     "label": "collab",
+     "label_ko": "협업",
+     "provenance": "ai_reviewed",
+     "quote": "이번 4기 프로그램에는 산·소설한남·솔밤 등 국내 유명 한식 파인다이닝 레스토랑 총 6곳이 참여한다.",
+     "restaurant": "소설한남",
+     "review_id": "rev_f26feedc5d2b",
+     "reviewed_at": "2026-12-13T16:05:15Z",
+     "src": "https://weekly.hankooki.com/news/articleView.html?idxno=7114536"
     }
    ]
   },
@@ -10586,6 +10600,20 @@
      "review_id": "rev_7ff41c074384",
      "reviewed_at": "2026-12-12T04:05:22Z",
      "src": "https://digitalchosun.dizzo.com/site/data/html_dir/2026/09/07/2026090780197.html"
+    },
+    {
+     "badge": "AI 검토",
+     "chef": "이준",
+     "date": "2026-10-23",
+     "extraction_id": "ext_33466ddca9da",
+     "label": "employment_claim",
+     "label_ko": "근무",
+     "provenance": "ai_reviewed",
+     "quote": "미쉐린 2스타 ‘스와니예’ 이준 셰프가 심온 프로브로 정밀하게 익힌 ‘솔트 크러스트 브란지노’를 완성했다.",
+     "restaurant": "스와니예",
+     "review_id": "rev_344935900bd1",
+     "reviewed_at": "2026-12-12T23:16:15Z",
+     "src": "https://sports.khan.co.kr/article/202610231757003"
     }
    ]
   },
@@ -15790,6 +15818,20 @@
      "review_id": "rev_adfcbfe9470e",
      "reviewed_at": "2026-12-12T16:18:12Z",
      "src": "http://inews24.com/view/2018399"
+    },
+    {
+     "badge": "AI 검토",
+     "chef": "손종원",
+     "date": "2026-10-23",
+     "extraction_id": "ext_53d5c634fceb",
+     "label": "employment_claim",
+     "label_ko": "근무",
+     "provenance": "ai_reviewed",
+     "quote": "손 셰프는 2018년 명동 레스케이프 호텔 개관 당시 양식 레스토랑 '라망시크레'의 총괄 셰프로 입사해 주방을 이끌었다.",
+     "restaurant": "라망시크레",
+     "review_id": "rev_a1b046f18dbd",
+     "reviewed_at": "2026-12-12T23:16:16Z",
+     "src": "https://news.jkn.co.kr/post/1044818"
     }
    ]
   },
@@ -18864,6 +18906,48 @@
      "review_id": "rev_74e5d7176c8e",
      "reviewed_at": "2026-12-12T16:18:12Z",
      "src": "http://inews24.com/view/2018399"
+    },
+    {
+     "badge": "AI 검토",
+     "chef": "손종원",
+     "date": "2026-10-23",
+     "extraction_id": "ext_f84a90deeb84",
+     "label": "employment_claim",
+     "label_ko": "근무",
+     "provenance": "ai_reviewed",
+     "quote": "손 셰프는 현재 서울 강남 조선팰리스의 한식 다이닝 레스토랑 '이타닉가든'과 서울 명동 레스케이프 호텔의 프렌치 레스토랑 '라망시크레'를 함께 총괄하고 있다.",
+     "restaurant": "이타닉가든",
+     "review_id": "rev_32a3c80ac0ff",
+     "reviewed_at": "2026-12-12T23:16:16Z",
+     "src": "https://news.jkn.co.kr/post/1044818"
+    },
+    {
+     "badge": "AI 검토",
+     "chef": "손종원",
+     "date": "2026-10-23",
+     "extraction_id": "ext_1926a5950054",
+     "label": "employment_claim",
+     "label_ko": "근무",
+     "provenance": "ai_reviewed",
+     "quote": "이어 2022년부터는 조선팰리스 서울 강남의 한식 다이닝 레스토랑 '이타닉가든' 총괄까지 겸임하며 서로 다른 장르인 한식과 프렌치 파인다이닝을 동시에 총괄하는 행보를 보였다.",
+     "restaurant": "이타닉가든",
+     "review_id": "rev_a3ddb485a65c",
+     "reviewed_at": "2026-12-12T23:16:16Z",
+     "src": "https://news.jkn.co.kr/post/1044818"
+    },
+    {
+     "badge": "AI 검토",
+     "chef": "손종원",
+     "date": null,
+     "extraction_id": "ext_899b33d48b42",
+     "label": "collab",
+     "label_ko": "협업",
+     "provenance": "ai_reviewed",
+     "quote": "다이닝에는 이타닉 가든의 손종원 셰프와 소울의 윤대현·김희은 셰프가 참여한다.",
+     "restaurant": "이타닉 가든",
+     "review_id": "rev_25b67cae1083",
+     "reviewed_at": "2026-12-13T16:05:16Z",
+     "src": "https://weekly.hankooki.com/news/articleList.html?sc_area=A&sc_word=%EC%85%B0%ED%94%84&view_type=sm"
     }
    ]
   },
@@ -21814,6 +21898,20 @@
      "review_id": "rev_221155322be2",
      "reviewed_at": "2026-12-07T11:05:28Z",
      "src": "https://fnnews.com/news/202611021010300684"
+    },
+    {
+     "badge": "AI 검토",
+     "chef": "신용우",
+     "date": "2026-10-02",
+     "extraction_id": "ext_1758f7a4c42a",
+     "label": "collab",
+     "label_ko": "협업",
+     "provenance": "ai_reviewed",
+     "quote": "신 셰프는 국내 테이블웨어 브랜드 ‘오덴세’와 협업해 ‘빌롱’의 대표 메뉴 2종을 위한 전용 식기를 공동 개발했다.",
+     "restaurant": "빌롱",
+     "review_id": "rev_ade6503cc740",
+     "reviewed_at": "2026-12-13T17:19:34Z",
+     "src": "https://megaeconomy.co.kr/news/newsview.php?ncode=1065596762551854"
     }
    ]
   },
@@ -24691,6 +24789,20 @@
      "review_id": "rev_9538d4356569",
      "reviewed_at": "2026-12-12T04:05:14Z",
      "src": "https://weekly.hankooki.com/news/articleView.html?idxno=7195601"
+    },
+    {
+     "badge": "AI 검토",
+     "chef": "윤대현",
+     "date": null,
+     "extraction_id": "ext_ace4b94d911d",
+     "label": "collab",
+     "label_ko": "협업",
+     "provenance": "ai_reviewed",
+     "quote": "다이닝에는 이타닉 가든의 손종원 셰프와 소울의 윤대현·김희은 셰프가 참여한다.",
+     "restaurant": "소울",
+     "review_id": "rev_6356f5cf230c",
+     "reviewed_at": "2026-12-13T16:05:16Z",
+     "src": "https://weekly.hankooki.com/news/articleList.html?sc_area=A&sc_word=%EC%85%B0%ED%94%84&view_type=sm"
     }
    ],
    "name_en": "Soul",
@@ -25028,6 +25140,20 @@
      "review_id": "rev_40676ad2b96d",
      "reviewed_at": "2026-12-06T06:05:40Z",
      "src": "http://sisacast.kr/news/articleView.html?idxno=81005"
+    },
+    {
+     "badge": "AI 검토",
+     "chef": null,
+     "date": null,
+     "extraction_id": "ext_4c438a85c773",
+     "label": "collab",
+     "label_ko": "협업",
+     "provenance": "ai_reviewed",
+     "quote": "이번 상품 개발을 위해 윤서울을 방문해 다양한 한식 메뉴들을 맛보며 셰프와 이야기를 나눴다",
+     "restaurant": "윤서울",
+     "review_id": "rev_6670e87a8bb5",
+     "reviewed_at": "2026-12-13T16:05:16Z",
+     "src": "https://weekly.hankooki.com/news/articleList.html?sc_area=A&sc_word=%ED%8C%8C%EC%9D%B8%EB%8B%A4%EC%9D%B4%EB%8B%9D&view_type=sm"
     }
    ],
    "name_en": "Yunseoul",
@@ -27375,6 +27501,20 @@
      "review_id": "rev_363afff5e39f",
      "reviewed_at": "2026-12-12T04:05:14Z",
      "src": "https://newspim.com/news/view/20261130001184"
+    },
+    {
+     "badge": "AI 검토",
+     "chef": null,
+     "date": "2025-06-09",
+     "extraction_id": "ext_633854de8982",
+     "label": "collab",
+     "label_ko": "협업",
+     "provenance": "ai_reviewed",
+     "quote": "이번 4기 프로그램에는 산·소설한남·솔밤 등 국내 유명 한식 파인다이닝 레스토랑 총 6곳이 참여한다.",
+     "restaurant": "솔밤",
+     "review_id": "rev_0debe387e86a",
+     "reviewed_at": "2026-12-13T16:05:15Z",
+     "src": "https://weekly.hankooki.com/news/articleView.html?idxno=7114536"
     }
    ],
    "name_en": "Solbam",
@@ -37934,6 +38074,34 @@
      "review_id": "rev_e24919bce641",
      "reviewed_at": "2026-12-11T17:05:12Z",
      "src": "https://etnews.com/20261016000311"
+    },
+    {
+     "badge": "AI 검토",
+     "chef": "안주연",
+     "date": "2026-10-23",
+     "extraction_id": "ext_97cec052616f",
+     "label": "employment_claim",
+     "label_ko": "근무",
+     "provenance": "ai_reviewed",
+     "quote": "미쉐린 1스타 청담 ‘일판’의 안주연·김동기 셰프가 열었다.",
+     "restaurant": "일판",
+     "review_id": "rev_203c8a7279d0",
+     "reviewed_at": "2026-12-12T23:16:15Z",
+     "src": "https://sports.khan.co.kr/article/202610231757003"
+    },
+    {
+     "badge": "AI 검토",
+     "chef": "김동기",
+     "date": "2026-10-23",
+     "extraction_id": "ext_3a7f3d57e04c",
+     "label": "employment_claim",
+     "label_ko": "근무",
+     "provenance": "ai_reviewed",
+     "quote": "미쉐린 1스타 청담 ‘일판’의 안주연·김동기 셰프가 열었다.",
+     "restaurant": "일판",
+     "review_id": "rev_1a4e8f3fa580",
+     "reviewed_at": "2026-12-12T23:16:15Z",
+     "src": "https://sports.khan.co.kr/article/202610231757003"
     }
    ],
    "name_en": "Ilpan",
@@ -39908,6 +40076,64 @@
      "src": "https://sandiego.eater.com/maps/vegan-ramen-japanese-restaurant-san-diego"
     }
    ],
+   "chef_en": null,
+   "chef_en_src": null,
+   "chef_en_official": null,
+   "chef_en_type": null
+  },
+  {
+   "id": "kg-ef0981f5001c",
+   "name": "메덩골 정원",
+   "type": "established",
+   "ai_reviewed": [
+    {
+     "badge": "AI 검토",
+     "chef": "이동희",
+     "date": "2026-10-23",
+     "extraction_id": "ext_f8c849f4bcdc",
+     "label": "employment_claim",
+     "label_ko": "근무",
+     "provenance": "ai_reviewed",
+     "quote": "이어 메덩골 정원 이동희 셰프가 AI 조리 기능 ‘OPTIC.Cooking’으로 구워낸 ‘채식 피티비에’를",
+     "restaurant": "메덩골 정원",
+     "review_id": "rev_ce4dcecb74bb",
+     "reviewed_at": "2026-12-12T23:16:15Z",
+     "src": "https://sports.khan.co.kr/article/202610231757003"
+    }
+   ],
+   "name_en": "Medeonggol Jeongwon",
+   "name_en_src": "Revised Romanization (automatic)",
+   "name_en_official": false,
+   "name_en_type": "romanized",
+   "chef_en": null,
+   "chef_en_src": null,
+   "chef_en_official": null,
+   "chef_en_type": null
+  },
+  {
+   "id": "kg-7c0751be195e",
+   "name": "제이엘 디저트바",
+   "type": "established",
+   "ai_reviewed": [
+    {
+     "badge": "AI 검토",
+     "chef": "저스틴 리",
+     "date": "2026-10-23",
+     "extraction_id": "ext_5c0c9f468c13",
+     "label": "employment_claim",
+     "label_ko": "근무",
+     "provenance": "ai_reviewed",
+     "quote": "대미는 ‘제이엘 디저트바’ 저스틴 리 셰프가 스팀으로 부드럽게 익힌 ‘마르살라 크렘 브륄레’로 장식했다.",
+     "restaurant": "제이엘 디저트바",
+     "review_id": "rev_04cc321aba88",
+     "reviewed_at": "2026-12-12T23:16:15Z",
+     "src": "https://sports.khan.co.kr/article/202610231757003"
+    }
+   ],
+   "name_en": "Jeiel Dijeoteuba",
+   "name_en_src": "Revised Romanization (automatic)",
+   "name_en_official": false,
+   "name_en_type": "romanized",
    "chef_en": null,
    "chef_en_src": null,
    "chef_en_official": null,
@@ -137970,6 +138196,216 @@
    "review_id": "rev_ed5663b62e0b",
    "reviewed_at": "2026-12-12T16:18:12Z",
    "src": "http://inews24.com/view/2018399"
+  },
+  {
+   "badge": "AI 검토",
+   "chef": null,
+   "date": "2026-10-23",
+   "extraction_id": "ext_f9e1f08f671d",
+   "label": "collab",
+   "label_ko": "협업",
+   "provenance": "ai_reviewed",
+   "quote": "우녹스코리아 앰배서더로 활동하는 5인의 셰프는 브랜드 대표 제품인 스마트 콤비 오븐 ‘CHEFTOP-X’, 초고속 오븐 ‘SPEED-X’, 핫 프리지 ‘EVEREO’를 활용하여 스타터부터 디저트에 이르는 코스를 차례로 선보였다.",
+   "restaurant": "우녹스코리아",
+   "review_id": "rev_5a0000e52c88",
+   "reviewed_at": "2026-12-12T23:16:15Z",
+   "src": "https://sports.khan.co.kr/article/202610231757003"
+  },
+  {
+   "badge": "AI 검토",
+   "chef": "손종원",
+   "date": "2026-10-23",
+   "extraction_id": "ext_c25339049175",
+   "label": "career",
+   "label_ko": "경력",
+   "provenance": "ai_reviewed",
+   "quote": "신세계그룹이 23일 발표한 2027년도 정기 임원인사에서 손종원 조선호텔앤리조트 헤드 셰프를 전문임원으로 승진 발탁했다.",
+   "restaurant": "신세계그룹",
+   "review_id": "rev_73f5f9e8b625",
+   "reviewed_at": "2026-12-12T23:16:16Z",
+   "src": "https://news.jkn.co.kr/post/1044818"
+  },
+  {
+   "badge": "AI 검토",
+   "chef": "손종원",
+   "date": "2026-10-23",
+   "extraction_id": "ext_f7dddda1cc39",
+   "label": "collab",
+   "label_ko": "협업",
+   "provenance": "ai_reviewed",
+   "quote": "신세계그룹 계열 편의점인 이마트24는 지난해 11월 손 셰프와 협업한 프리미엄 간편식을 선보였다.",
+   "restaurant": "이마트24",
+   "review_id": "rev_4f33975ed9e5",
+   "reviewed_at": "2026-12-12T23:16:16Z",
+   "src": "https://news.jkn.co.kr/post/1044818"
+  },
+  {
+   "badge": "AI 검토",
+   "chef": "후덕죽",
+   "date": "2026-10-23",
+   "extraction_id": "ext_de1c6c6d866e",
+   "label": "career",
+   "label_ko": "경력",
+   "provenance": "ai_reviewed",
+   "quote": "과거 호텔신라 중식당 '팔선'을 총괄했던 후덕죽 셰프는 지난 1994년 호텔신라 이사로 승진해 호텔업계 최초 조리사 출신 임원 타이틀을 달았으며, 같은 중식 셰프인 여경옥 셰프는 한때 롯데호텔 상무이사를 맡기도 했다.",
+   "restaurant": "호텔신라",
+   "review_id": "rev_fb54f5f26398",
+   "reviewed_at": "2026-12-12T23:16:16Z",
+   "src": "https://news.jkn.co.kr/post/1044818"
+  },
+  {
+   "badge": "AI 검토",
+   "chef": "여경옥",
+   "date": "2026-10-23",
+   "extraction_id": "ext_c763459647ad",
+   "label": "employment_claim",
+   "label_ko": "근무",
+   "provenance": "ai_reviewed",
+   "quote": "같은 중식 셰프인 여경옥 셰프는 한때 롯데호텔 상무이사를 맡기도 했다.",
+   "restaurant": "롯데호텔",
+   "review_id": "rev_eb91884b5588",
+   "reviewed_at": "2026-12-12T23:16:16Z",
+   "src": "https://news.jkn.co.kr/post/1044818"
+  },
+  {
+   "badge": "AI 검토",
+   "chef": "배요환",
+   "date": null,
+   "extraction_id": "ext_cc3c37ac022e",
+   "label": "employment_claim",
+   "label_ko": "근무",
+   "provenance": "ai_reviewed",
+   "quote": "배요환 셰프가 운영하는 모던 한식 파인다이닝 레스토랑 '두리'는 개업 6개월 만에 '2026 미쉐린 셀렉티드'에 선정됐다.",
+   "restaurant": "두리",
+   "review_id": "rev_1668929e2036",
+   "reviewed_at": "2026-12-13T16:05:16Z",
+   "src": "https://weekly.hankooki.com/news/articleList.html?sc_area=A&sc_word=%ED%8C%8C%EC%9D%B8%EB%8B%A4%EC%9D%B4%EB%8B%9D&view_type=sm"
+  },
+  {
+   "badge": "AI 검토",
+   "chef": null,
+   "date": null,
+   "extraction_id": "ext_a183e558c620",
+   "label": "menu",
+   "label_ko": "메뉴",
+   "provenance": "ai_reviewed",
+   "quote": "이번 가을 시즌 코스는 제철 식재료를 엔그릴 특유의 프렌치 터치와 조리법으로 풀어냈다. 식사 메뉴는 ▲아뮤즈 부쉬 ▲광어 유자 카르파치오 ▲밤 크림수프 ▲구운 관자와 꽃게 비스크 등으로 구성했다.",
+   "restaurant": "엔그릴",
+   "review_id": "rev_c106d5f0f437",
+   "reviewed_at": "2026-12-13T16:05:16Z",
+   "src": "https://weekly.hankooki.com/news/articleList.html?sc_area=A&sc_word=%ED%8C%8C%EC%9D%B8%EB%8B%A4%EC%9D%B4%EB%8B%9D&view_type=sm"
+  },
+  {
+   "badge": "AI 검토",
+   "chef": "에드워드 리",
+   "date": null,
+   "extraction_id": "ext_424e2d9fa3d9",
+   "label": "collab",
+   "label_ko": "협업",
+   "provenance": "ai_reviewed",
+   "quote": "에드워드 리 셰프와 협업한 간편식 신제품 2종을 출시한다고 9일 밝혔다.",
+   "restaurant": "GS25",
+   "review_id": "rev_3bcf8bba4442",
+   "reviewed_at": "2026-12-13T16:05:16Z",
+   "src": "https://weekly.hankooki.com/news/articleList.html?sc_area=A&sc_word=%EC%85%B0%ED%94%84&view_type=sm"
+  },
+  {
+   "badge": "AI 검토",
+   "chef": null,
+   "date": null,
+   "extraction_id": "ext_5c4f56c107e0",
+   "label": "menu",
+   "label_ko": "메뉴",
+   "provenance": "ai_reviewed",
+   "quote": "롯데관광개발은 그랜드 하얏트 제주에 자리한 상하이 요리 전문점 '블루 드래곤'에서 양청호 털게를 활용한 한정 프로모션을 진행한다고 8일 밝혔다.",
+   "restaurant": "블루 드래곤",
+   "review_id": "rev_170f537c9d87",
+   "reviewed_at": "2026-12-13T16:05:16Z",
+   "src": "https://weekly.hankooki.com/news/articleList.html?sc_area=A&sc_word=%EC%85%B0%ED%94%84&view_type=sm"
+  },
+  {
+   "badge": "AI 검토",
+   "chef": "배요환",
+   "date": null,
+   "extraction_id": "ext_30146bf4dba6",
+   "label": "employment_claim",
+   "label_ko": "근무",
+   "provenance": "ai_reviewed",
+   "quote": "배요환 셰프가 운영하는 모던 한식 파인다이닝 레스토랑 '두리'는 개업 6개월 만에 '2026 미쉐린 셀렉티드'에 선정됐다.",
+   "restaurant": "두리",
+   "review_id": "rev_20a09efec705",
+   "reviewed_at": "2026-12-13T16:05:16Z",
+   "src": "https://weekly.hankooki.com/news/articleList.html?sc_area=A&sc_word=%EC%85%B0%ED%94%84&view_type=sm"
+  },
+  {
+   "badge": "AI 검토",
+   "chef": null,
+   "date": null,
+   "extraction_id": "ext_970627d3b77e",
+   "label": "menu",
+   "label_ko": "메뉴",
+   "provenance": "ai_reviewed",
+   "quote": "롯데관광개발은 그랜드 하얏트 제주의 일식당 유메야마에서 스시 오마카세 메뉴를 운영한다고 17일 밝혔다.",
+   "restaurant": "유메야마",
+   "review_id": "rev_f4f238cf0696",
+   "reviewed_at": "2026-12-13T16:05:16Z",
+   "src": "https://weekly.hankooki.com/news/articleList.html?sc_area=A&sc_word=%EC%85%B0%ED%94%84&view_type=sm"
+  },
+  {
+   "badge": "AI 검토",
+   "chef": "에드워드 리",
+   "date": null,
+   "extraction_id": "ext_b29995878f64",
+   "label": "collab",
+   "label_ko": "협업",
+   "provenance": "ai_reviewed",
+   "quote": "셰프 에드워드 리와 농심 연구진이 만든 두 가지 후보 가운데 소비자 투표에서 더 많은 표를 얻은 제품이다.",
+   "restaurant": "농심",
+   "review_id": "rev_e2ccec26cc83",
+   "reviewed_at": "2026-12-13T16:05:16Z",
+   "src": "https://weekly.hankooki.com/news/articleList.html?sc_area=A&sc_word=%EC%85%B0%ED%94%84&view_type=sm"
+  },
+  {
+   "badge": "AI 검토",
+   "chef": "배요환",
+   "date": "2026-12-01",
+   "extraction_id": "ext_54dce40d88cc",
+   "label": "employment_claim",
+   "label_ko": "근무",
+   "provenance": "ai_reviewed",
+   "quote": "배요환 셰프가 운영하는 모던 한식 파인다이닝 레스토랑 '두리'는 개업 6개월 만에 '2026 미쉐린 셀렉티드'에 선정됐다.",
+   "restaurant": "두리",
+   "review_id": "rev_e248749f8e78",
+   "reviewed_at": "2026-12-13T16:05:14Z",
+   "src": "https://weekly.hankooki.com/news/articleView.html?idxno=7196511"
+  },
+  {
+   "badge": "AI 검토",
+   "chef": "신용우",
+   "date": "2026-10-02",
+   "extraction_id": "ext_c2499d3579b2",
+   "label": "employment_claim",
+   "label_ko": "근무",
+   "provenance": "ai_reviewed",
+   "quote": "이후 덴마크 미쉐린 3스타 레스토랑 ‘요드니에(Jordnær)’와 영국 미쉐린 3스타 ‘렁클룸(L’Enclume)’ 등에서 근무하며 파인다이닝 경험을 쌓았다.",
+   "restaurant": "요드니에(Jordnær)",
+   "review_id": "rev_da4fe77f7420",
+   "reviewed_at": "2026-12-13T17:19:34Z",
+   "src": "https://megaeconomy.co.kr/news/newsview.php?ncode=1065596762551854"
+  },
+  {
+   "badge": "AI 검토",
+   "chef": "신용우",
+   "date": "2026-10-02",
+   "extraction_id": "ext_65c17872083c",
+   "label": "employment_claim",
+   "label_ko": "근무",
+   "provenance": "ai_reviewed",
+   "quote": "이후 덴마크 미쉐린 3스타 레스토랑 ‘요드니에(Jordnær)’와 영국 미쉐린 3스타 ‘렁클룸(L’Enclume)’ 등에서 근무하며 파인다이닝 경험을 쌓았다.",
+   "restaurant": "렁클룸(L’Enclume)",
+   "review_id": "rev_a56ce7bf830c",
+   "reviewed_at": "2026-12-13T17:19:34Z",
+   "src": "https://megaeconomy.co.kr/news/newsview.php?ncode=1065596762551854"
   }
  ],
  "career_projection": {
@@ -140226,6 +140662,32 @@
     ]
    },
    {
+    "id": "kg-7c0751be195e",
+    "origins": [],
+    "career_affiliations": [
+     {
+      "chef_id": "chf_124789ee1f68",
+      "chef_name": "저스틴 리",
+      "chef_name_en": null,
+      "role": null,
+      "period": null,
+      "relation": "current",
+      "lineage_status": "unverified",
+      "career_checking": [
+       "chef"
+      ],
+      "evidence": [
+       {
+        "kind": "affiliation",
+        "src": "https://sports.khan.co.kr/article/202610231757003",
+        "quote": "대미는 ‘제이엘 디저트바’ 저스틴 리 셰프가 스팀으로 부드럽게 익힌 ‘마르살라 크렘 브륄레’로 장식했다.",
+        "badge": "AI 검토"
+       }
+      ]
+     }
+    ]
+   },
+   {
     "id": "kg-7d107b269803",
     "origins": [],
     "career_affiliations": [
@@ -142422,6 +142884,32 @@
     ]
    },
    {
+    "id": "kg-ef0981f5001c",
+    "origins": [],
+    "career_affiliations": [
+     {
+      "chef_id": "chf_44814f0c3691",
+      "chef_name": "이동희",
+      "chef_name_en": null,
+      "role": null,
+      "period": null,
+      "relation": "current",
+      "lineage_status": "unverified",
+      "career_checking": [
+       "chef"
+      ],
+      "evidence": [
+       {
+        "kind": "affiliation",
+        "src": "https://sports.khan.co.kr/article/202610231757003",
+        "quote": "이어 메덩골 정원 이동희 셰프가 AI 조리 기능 ‘OPTIC.Cooking’으로 구워낸 ‘채식 피티비에’를",
+        "badge": "AI 검토"
+       }
+      ]
+     }
+    ]
+   },
+   {
     "id": "kg-f41d972dd45c",
     "origins": [],
     "career_affiliations": [
@@ -144409,6 +144897,12 @@
         "src": "https://sports.khan.co.kr/article/202610231757003",
         "quote": "라이브 시연 중인 미쉐린 2스타 ‘스와니예’ 이준 셰프",
         "badge": "AI 검토"
+       },
+       {
+        "kind": "affiliation",
+        "src": "https://sports.khan.co.kr/article/202610231757003",
+        "quote": "미쉐린 2스타 ‘스와니예’ 이준 셰프가 심온 프로브로 정밀하게 익힌 ‘솔트 크러스트 브란지노’를 완성했다.",
+        "badge": "AI 검토"
        }
       ]
      }
@@ -146361,6 +146855,12 @@
         "src": "https://sports.khan.co.kr/article/202610231757003",
         "quote": "라이브 시연 중인 미쉐린 2스타 ‘스와니예’ 이준 셰프",
         "badge": "AI 검토"
+       },
+       {
+        "kind": "affiliation",
+        "src": "https://sports.khan.co.kr/article/202610231757003",
+        "quote": "미쉐린 2스타 ‘스와니예’ 이준 셰프가 심온 프로브로 정밀하게 익힌 ‘솔트 크러스트 브란지노’를 완성했다.",
+        "badge": "AI 검토"
        }
       ]
      }
@@ -147399,6 +147899,24 @@
      "id": "kg-456abcd88f39",
      "name": "Beshock Ramen",
      "name_en": "Beshock Ramen",
+     "type": "established"
+    }
+   },
+   "kg-ef0981f5001c": {
+    "kind": "restaurants",
+    "branch": "br_5ed61ff6a7bc",
+    "fields": {
+     "id": "kg-ef0981f5001c",
+     "name": "메덩골 정원",
+     "type": "established"
+    }
+   },
+   "kg-7c0751be195e": {
+    "kind": "restaurants",
+    "branch": "br_2b0125c7b0e5",
+    "fields": {
+     "id": "kg-7c0751be195e",
+     "name": "제이엘 디저트바",
      "type": "established"
     }
    }
@@ -164443,6 +164961,102 @@
     "branch_id": "brn_10e668c3b478",
     "chef_id": "chf_783f2e7a1fe4",
     "holder": "soigne_r"
+   },
+   "rev_344935900bd1": {
+    "role_id": null,
+    "role_text": null,
+    "valid_from": null,
+    "valid_to": null,
+    "mentor_id": null,
+    "previous_branch_id": null,
+    "chef_text": "이준",
+    "venue_text": "스와니예",
+    "relation": "current",
+    "quote": "미쉐린 2스타 ‘스와니예’ 이준 셰프가 심온 프로브로 정밀하게 익힌 ‘솔트 크러스트 브란지노’를 완성했다.",
+    "city": null,
+    "country_code": null,
+    "bilingual_venue": null,
+    "bilingual_name": null,
+    "canonical_url": "https://sports.khan.co.kr/article/202610231757003",
+    "publisher_group": "sports.khan.co.kr",
+    "origin_group": "sports.khan.co.kr",
+    "independent_eligible": 0,
+    "source_tier": "press",
+    "published_at": "2026-10-23",
+    "content_hash": "130d8b68241911bb56c73c7da8cc54f09b08b4fe4ce041a4f4416c31dc93439c",
+    "body_fingerprint": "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",
+    "quote_key": "9f38222df8205cde739fef61e316722e653ae496cd5c9ecd5af94e86d1eac31f",
+    "snapshot_checked": true,
+    "src": "https://sports.khan.co.kr/article/202610231757003",
+    "assertion_id": "rev_344935900bd1",
+    "ai_reviewed": true,
+    "branch_id": "brn_10e668c3b478",
+    "chef_id": "chf_783f2e7a1fe4",
+    "holder": "soigne_r"
+   },
+   "rev_ce4dcecb74bb": {
+    "role_id": null,
+    "role_text": null,
+    "valid_from": null,
+    "valid_to": null,
+    "mentor_id": null,
+    "previous_branch_id": null,
+    "chef_text": "이동희",
+    "venue_text": "메덩골 정원",
+    "relation": "current",
+    "quote": "이어 메덩골 정원 이동희 셰프가 AI 조리 기능 ‘OPTIC.Cooking’으로 구워낸 ‘채식 피티비에’를",
+    "city": null,
+    "country_code": null,
+    "bilingual_venue": null,
+    "bilingual_name": null,
+    "canonical_url": "https://sports.khan.co.kr/article/202610231757003",
+    "publisher_group": "sports.khan.co.kr",
+    "origin_group": "sports.khan.co.kr",
+    "independent_eligible": 0,
+    "source_tier": "press",
+    "published_at": "2026-10-23",
+    "content_hash": "130d8b68241911bb56c73c7da8cc54f09b08b4fe4ce041a4f4416c31dc93439c",
+    "body_fingerprint": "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",
+    "quote_key": "aa367baf54b2f0f167467ea51b84b0c0378124759417eaf63d1d1bca83068491",
+    "snapshot_checked": true,
+    "src": "https://sports.khan.co.kr/article/202610231757003",
+    "assertion_id": "rev_ce4dcecb74bb",
+    "ai_reviewed": true,
+    "branch_id": "br_5ed61ff6a7bc",
+    "chef_id": "chf_44814f0c3691",
+    "holder": "kg-ef0981f5001c"
+   },
+   "rev_04cc321aba88": {
+    "role_id": null,
+    "role_text": null,
+    "valid_from": null,
+    "valid_to": null,
+    "mentor_id": null,
+    "previous_branch_id": null,
+    "chef_text": "저스틴 리",
+    "venue_text": "제이엘 디저트바",
+    "relation": "current",
+    "quote": "대미는 ‘제이엘 디저트바’ 저스틴 리 셰프가 스팀으로 부드럽게 익힌 ‘마르살라 크렘 브륄레’로 장식했다.",
+    "city": null,
+    "country_code": null,
+    "bilingual_venue": null,
+    "bilingual_name": null,
+    "canonical_url": "https://sports.khan.co.kr/article/202610231757003",
+    "publisher_group": "sports.khan.co.kr",
+    "origin_group": "sports.khan.co.kr",
+    "independent_eligible": 0,
+    "source_tier": "press",
+    "published_at": "2026-10-23",
+    "content_hash": "130d8b68241911bb56c73c7da8cc54f09b08b4fe4ce041a4f4416c31dc93439c",
+    "body_fingerprint": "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",
+    "quote_key": "caf0bac540378246125367687ca37922708a8321bef5fc1f4f24e84b584c79e1",
+    "snapshot_checked": true,
+    "src": "https://sports.khan.co.kr/article/202610231757003",
+    "assertion_id": "rev_04cc321aba88",
+    "ai_reviewed": true,
+    "branch_id": "br_2b0125c7b0e5",
+    "chef_id": "chf_124789ee1f68",
+    "holder": "kg-7c0751be195e"
    }
   },
   "snapshot": {
@@ -164582,6 +165196,13 @@
     },
     "br_2aabdffc388f": {
      "name": "Aria’s Jean Philippe Patisserie",
+     "name_en": null,
+     "city": null,
+     "area": null,
+     "country_code": null
+    },
+    "br_2b0125c7b0e5": {
+     "name": "제이엘 디저트바",
      "name_en": null,
      "city": null,
      "area": null,
@@ -164897,6 +165518,13 @@
     },
     "br_5cfb27a8c946": {
      "name": "Stay Sweet SF",
+     "name_en": null,
+     "city": null,
+     "area": null,
+     "country_code": null
+    },
+    "br_5ed61ff6a7bc": {
+     "name": "메덩골 정원",
      "name_en": null,
      "city": null,
      "area": null,
@@ -172213,6 +172841,12 @@
      ],
      "br_188b7908ed3d": [
       "kg-456abcd88f39"
+     ],
+     "br_5ed61ff6a7bc": [
+      "kg-ef0981f5001c"
+     ],
+     "br_2b0125c7b0e5": [
+      "kg-7c0751be195e"
      ]
     },
     "kitchens": {
@@ -173181,6 +173815,14 @@
     "chf_4e948614bec3": {
      "display_name": "Ayaka Ito",
      "display_name_en": null
+    },
+    "chf_44814f0c3691": {
+     "display_name": "이동희",
+     "display_name_en": null
+    },
+    "chf_124789ee1f68": {
+     "display_name": "저스틴 리",
+     "display_name_en": null
     }
    },
    "roles": {
@@ -173405,6 +174047,11 @@
      "branch_id": "br_b4901ada7348",
      "kind": "restaurant",
      "site_id": "kg-79d96aa8afb0"
+    },
+    {
+     "branch_id": "br_2b0125c7b0e5",
+     "kind": "restaurant",
+     "site_id": "kg-7c0751be195e"
     },
     {
      "branch_id": "br_2bc125f8de7b",
@@ -173702,6 +174349,11 @@
      "site_id": "kg-ec526a6324f9"
     },
     {
+     "branch_id": "br_5ed61ff6a7bc",
+     "kind": "restaurant",
+     "site_id": "kg-ef0981f5001c"
+    },
+    {
      "branch_id": "br_c916d71cbb01",
      "kind": "restaurant",
      "site_id": "kg-f41d972dd45c"
@@ -173771,6 +174423,7 @@
      "br_32dfb3080f32": "kg-6da65dcc2b81",
      "br_86e53bf77790": "kg-70509fd491b8",
      "br_b4901ada7348": "kg-79d96aa8afb0",
+     "br_2b0125c7b0e5": "kg-7c0751be195e",
      "br_2bc125f8de7b": "kg-7d107b269803",
      "br_715b777bf498": "kg-7d71e7aa6feb",
      "br_c7af5eaf01f8": "kg-7dc18dd8b4eb",
@@ -173830,6 +174483,7 @@
      "br_6c61ef92ab08": "kg-eb91217a3707",
      "br_eedf47d61072": "kg-ec2dd57c0b79",
      "br_e7faea7821cf": "kg-ec526a6324f9",
+     "br_5ed61ff6a7bc": "kg-ef0981f5001c",
      "br_c916d71cbb01": "kg-f41d972dd45c",
      "br_b6dd2a9d2c1a": "kg-f432d3829fb7",
      "br_5c7174db8ace": "kg-f7bf04b76b73",
@@ -173845,6 +174499,7 @@
     "br_17dbb4b917cb",
     "br_188b7908ed3d",
     "br_1bcb03959dc2",
+    "br_2b0125c7b0e5",
     "br_2bc125f8de7b",
     "br_2d6e69cfc2aa",
     "br_2ea9b535c329",
@@ -173871,6 +174526,7 @@
     "br_5a49fcb4f7ce",
     "br_5ad0f36f77fa",
     "br_5c7174db8ace",
+    "br_5ed61ff6a7bc",
     "br_6309b7470ab2",
     "br_641347dfc5db",
     "br_65271b66f262",
@@ -174074,6 +174730,23 @@
      "https://sf.eater.com/maps/anthony-bourdain-parts-unknown-san-francisco-restaurants"
     ],
     "created": "2026-12-08"
+   },
+   "ai-link_afd745d08b9f": {
+    "relation": "current",
+    "role_id": null,
+    "valid_from": null,
+    "valid_to": null,
+    "branch": "br_2b0125c7b0e5",
+    "chef": "chf_124789ee1f68",
+    "reviews": [
+     "rev_04cc321aba88"
+    ],
+    "gate": "checking",
+    "holder": "kg-7c0751be195e",
+    "sources": [
+     "https://sports.khan.co.kr/article/202610231757003"
+    ],
+    "created": "2026-12-14"
    },
    "ai-link_c15f9c8d7932": {
     "relation": "current",
@@ -174671,6 +175344,23 @@
      "https://etnews.com/20261016000311"
     ],
     "created": "2026-12-13"
+   },
+   "ai-link_ce015f6c19b0": {
+    "relation": "current",
+    "role_id": null,
+    "valid_from": null,
+    "valid_to": null,
+    "branch": "br_5ed61ff6a7bc",
+    "chef": "chf_44814f0c3691",
+    "reviews": [
+     "rev_ce4dcecb74bb"
+    ],
+    "gate": "checking",
+    "holder": "kg-ef0981f5001c",
+    "sources": [
+     "https://sports.khan.co.kr/article/202610231757003"
+    ],
+    "created": "2026-12-14"
    },
    "ai-link_c31ea7340a54": {
     "relation": "current",
@@ -176142,6 +176832,7 @@
      "rev_007b3c9700f5",
      "rev_0fc69c92e536",
      "rev_1e221481a8d0",
+     "rev_344935900bd1",
      "rev_51a4ee48edfb",
      "rev_664520dd2b52",
      "rev_7ff41c074384",
