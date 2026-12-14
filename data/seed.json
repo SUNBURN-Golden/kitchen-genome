@@ -138406,6 +138406,62 @@
    "review_id": "rev_a56ce7bf830c",
    "reviewed_at": "2026-12-13T17:19:34Z",
    "src": "https://megaeconomy.co.kr/news/newsview.php?ncode=1065596762551854"
+  },
+  {
+   "badge": "AI 검토",
+   "chef": "Rasmus Kofoed",
+   "date": "2013-12-08",
+   "extraction_id": "ext_ffd548939123",
+   "label": "opening",
+   "label_ko": "오픈",
+   "provenance": "ai_reviewed",
+   "quote": "Restaurant Geranium blev åbnet i foråret 2007 i Kongens Have i København af Rasmus Kofoed og Søren Ledet .",
+   "restaurant": "Geranium",
+   "review_id": "rev_df6a86efa1f0",
+   "reviewed_at": "2026-12-13T23:05:11Z",
+   "src": "https://da.wikipedia.org/w/index.php?section=2&title=Restaurant_Geranium&veaction=edit"
+  },
+  {
+   "badge": "AI 검토",
+   "chef": null,
+   "date": "2013-12-08",
+   "extraction_id": "ext_4c6ab967b926",
+   "label": "closure",
+   "label_ko": "폐업",
+   "provenance": "ai_reviewed",
+   "quote": "Restauranten måtte trods en michelinstjerne i 2008 lukke i 2009 , men genåbnede i Parken på Østerbro i 2010 .",
+   "restaurant": "Geranium",
+   "review_id": "rev_44b6e0154d62",
+   "reviewed_at": "2026-12-13T23:05:11Z",
+   "src": "https://da.wikipedia.org/w/index.php?section=2&title=Restaurant_Geranium&veaction=edit"
+  },
+  {
+   "badge": "AI 검토",
+   "chef": null,
+   "date": "2013-12-08",
+   "extraction_id": "ext_2c3c92c929ab",
+   "label": "relocation",
+   "label_ko": "이전",
+   "provenance": "ai_reviewed",
+   "quote": "men genåbnede i Parken på Østerbro i 2010",
+   "restaurant": "Geranium",
+   "review_id": "rev_ec0b7da1bfda",
+   "reviewed_at": "2026-12-13T23:05:11Z",
+   "src": "https://da.wikipedia.org/w/index.php?section=2&title=Restaurant_Geranium&veaction=edit"
+  },
+  {
+   "badge": "AI 검토",
+   "chef": "Rasmus Kofoed",
+   "date": "2013-12-08",
+   "extraction_id": "ext_50ba083f80dc",
+   "label": "employment_claim",
+   "label_ko": "근무",
+   "provenance": "ai_reviewed",
+   "quote": "Køkkenchefen er kokken Rasmus Kofoed , der blandt andet har vundet Bocuse d'Or i 2011.",
+   "restaurant": "Geranium",
+   "review_id": "rev_10adccebe8d3",
+   "reviewed_at": "2026-12-13T23:05:11Z",
+   "src": "https://da.wikipedia.org/w/index.php?section=2&title=Restaurant_Geranium&veaction=edit"
   }
  ],
  "career_projection": {
