@@ -153,6 +153,25 @@
   "first_seen": "2026-12-06"
  },
  {
+  "id": "kg-6c874515171c",
+  "name": "Incanto",
+  "kind": "chef_move",
+  "new_name": null,
+  "field": null,
+  "value": null,
+  "reliable_hosts": [
+   "el19digital.com"
+  ],
+  "sources": [
+   "https://www.el19digital.com/articulos/ver/183932-incanto-inaugura-su-tercera-temporada-lirica-con-cuatro-grandes-producciones"
+  ],
+  "dates": [
+   "2026-10-29"
+  ],
+  "note": null,
+  "first_seen": "2026-12-15"
+ },
+ {
   "id": "kg-70509fd491b8",
   "name": "Salesforce",
   "kind": "relocation",
@@ -217,27 +236,21 @@
   "field": null,
   "value": null,
   "reliable_hosts": [
-   "hani.co.kr",
-   "mk.co.kr",
    "msn.com"
   ],
   "sources": [
-   "https://www.msn.com/ko-kr/news/other/%E6%9D%8E%EB%8C%80%ED%86%B5%EB%A0%B9-%EC%B2%AD%EC%99%80%EB%8C%80-%EA%B4%80%EC%A0%80%EC%84%9C-%EC%B2%AB-%EC%B6%9C%EA%B7%BC-4%EB%85%84-212%EC%9D%BC-%EB%A7%8C%EC%97%90-%EC%99%84%EC%A0%84%EC%B2%B4-%EB%B3%B5%EC%9B%90/ar-AA2iZuGC?ocid=BingNewsVerp",
-   "https://www.hani.co.kr/arti/politics/politics_general/1291488.html",
-   "https://www.mk.co.kr/news/politics/12231810"
+   "https://www.msn.com/ko-kr/news/other/%E6%96%87-%EC%B2%AD%EC%99%80%EB%8C%80-%EC%9E%85-%EC%9D%B4%EC%97%88%EB%8D%98-%EC%9E%84%EC%84%B8%EC%9D%80-%E6%9D%8E-%EC%B2%AD%EC%99%80%EB%8C%80-%ED%99%8D%EB%B3%B4-%EB%9D%BC%EC%9D%B8%EC%97%90/ar-AA2juo9A?ocid=BingNewsVerp"
   ],
   "dates": [
-   "2026-12-07",
-   "2026-12-10",
-   "2026-12-11"
+   "2026-12-14"
   ],
   "note": null,
   "first_seen": "2026-12-08"
  },
  {
-  "id": "kg-b483d7ef759f",
-  "name": "청와대",
-  "kind": "relocation",
+  "id": "kg-b5dfdcb370e6",
+  "name": "소울",
+  "kind": "chef_move",
   "new_name": null,
   "field": null,
   "value": null,
@@ -245,13 +258,13 @@
    "mk.co.kr"
   ],
   "sources": [
-   "https://www.mk.co.kr/news/politics/12231810"
+   "https://www.mk.co.kr/news/stock/12234118"
   ],
   "dates": [
-   "2026-12-11"
+   "2026-12-14"
   ],
   "note": null,
-  "first_seen": "2026-12-10"
+  "first_seen": "2026-12-15"
  },
  {
   "id": "kg-b5dfdcb370e6",
