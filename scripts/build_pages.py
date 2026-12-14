@@ -3,6 +3,7 @@ Public facts only: never verdicts (과대평가/저평가), gap scores, newslett
 import os, re, json, shutil
 from html import escape as e
 from lineage_evidence import alias_pages, career_html, evidence_html, is_alum, kitchen_badge, kitchen_crews, people_jsonld, public_seed
+from check_dates import latest
 BASE='https://kitchengenome.soulbound.co.kr'
 here=os.path.dirname(os.path.abspath(__file__)); root=os.path.join(here,'..'); web=os.path.join(root,'web')
 d=public_seed(json.load(open(os.path.join(root,'data','seed.json'),encoding='utf-8')))
@@ -61,7 +62,7 @@ def rpage(r):
           ('오픈',e(r.get('opened') or '미확인')),]
     if r.get('closed_at'): rows.append(('폐업',e(r['closed_at'])))
     if not bad(r.get('michelin')): rows.append(('미쉐린',e(r['michelin'])))
-    rows+= [('확인 상태',e(vstat(r))),('자료 확인일',e(r.get('checked') or d['generated']))]
+    rows+= [('확인 상태',e(vstat(r))),('자료 확인일',e(latest(r,fallback=d['generated'])))]
     rows=[(a,e(b) if a=='셰프' else b) for a,b in rows]
     sib=[x for x in R if k and is_alum(x, k['id']) and x['id']!=r['id']]
     sibs=('<section class="card"><h2>같은 주방 출신</h2><ul>'+''.join(f'<li><a href="/r/{x["id"]}/">{e(x["name"])}</a> · {e(chef(x) or "셰프 미확인")}</li>' for x in sib)+'</ul></section>') if sib else ''
@@ -100,7 +101,7 @@ def kpage(k):
     desc=f"{k['name']}({k.get('en','')}) 주방을 거친 셰프들이 열거나 이끄는 식당 {len(al)}곳을 출처와 함께 정리했어요."+(f" {k['michelin']}." if not bad(k.get('michelin')) else '')
     lis=''.join(f'<li><a href="/r/{r["id"]}/">{e(r["name"])}</a>{" <span class=tag>폐업</span>" if r.get("closed_at") else ""} · {e(kitchen_crews(r,k["id"]) or "셰프 미확인")}{kitchen_badge(r, k["id"])} · {e(" ".join(v for v in (r.get("area"),r.get("cuisine")) if not bad(v)))}</li>' for r in al)
     body=f'''<article class="card"><p class="muted">출신 주방</p><h1>{e(k['name'])} <small class="muted">{e(k.get('en',''))}</small></h1>
-<p class="lead">{e(desc)}</p><dl><dt>미쉐린</dt><dd>{e(k.get('michelin') or '미확인')}{(' · '+link(k['michelin_src'],'출처')) if k.get('michelin_src') else ''}</dd><dt>자료 확인일</dt><dd>{e(k.get('checked') or d['generated'])}</dd></dl>
+<p class="lead">{e(desc)}</p><dl><dt>미쉐린</dt><dd>{e(k.get('michelin') or '미확인')}{(' · '+link(k['michelin_src'],'출처')) if k.get('michelin_src') else ''}</dd><dt>자료 확인일</dt><dd>{e(latest(k,*al,fallback=d['generated']))}</dd></dl>
 <h2>출신 셰프가 열거나 이끄는 식당</h2><ul>{lis or '<li>아직 수집된 기록이 없어요</li>'}</ul>{career_html(k,K)}{aisec(k)}
 <p class="cta"><a class="btn p" href="/#/k/{e(k['id'])}">셰프 DNA 계보도 보기</a> <a class="btn g" href="/directory/">전체 식당 목록</a></p></article>'''
     ld={'@context':'https://schema.org','@type':'Restaurant','@id':BASE+path+'#kitchen','name':k['name'],'alternateName':k.get('en'),'url':BASE+path,
