@@ -36,7 +36,7 @@ EXTRACT_COUNTS = ('visited', 'docs', 'new_extractions', 'first_pass_completed', 
                   'lineage_only_completed', 'missing_snapshots', 'deferred_docs', 'skipped_no_signal',
                   'skipped_entertainment')
 AI_COUNTS = ('considered', 'skipped_filter', 'skipped_entertainment', 'skipped_no_targets',
-             'called', 'failed', 'findings', 'skipped_unknown_attempt', 'skipped_balance', 'skipped_deadline')
+             'called', 'failed', 'findings', 'skipped_unknown_attempt', 'skipped_exhausted', 'skipped_balance', 'skipped_deadline')
 STOP_SIGNALS = (signal.SIGTERM, signal.SIGINT, signal.SIGHUP)
 PR_SET_PDEATHSIG = 1
 PR_SET_CHILD_SUBREAPER = 36
@@ -92,7 +92,7 @@ def daily_repo(home, configured):
     dot_git = repo / '.git'
     if dot_git.is_dir() or dot_git.is_file():
         return repo
-    if (home / '.git').is_dir():
+    if (home / '.git').is_dir() or (home / '.git').is_file():
         return home
     raise FileNotFoundError('daily checkout')
 

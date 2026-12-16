@@ -90,8 +90,11 @@ class Budget:
                 if task != review_retry.TASK or not review_retry.refund(self.conn, item):
                     Guard(self.conn, self.meter.run_id, 'model:' + task).defer(item)
 
-    def fail(self, key, code):
-        cur = self.conn.execute("""UPDATE ai_request SET error=?
-            WHERE request_key=? AND run_id=? AND state='unknown'""", (code, key, self.meter.run_id))
-        self.conn.commit()
-        return cur.rowcount == 1
+    def fail(self, key, code, *, refund_item=None):
+        with self.conn:
+            row = self.conn.execute("""UPDATE ai_request SET error=?
+                WHERE request_key=? AND run_id=? AND state='unknown' AND error IS NULL
+                RETURNING task""", (code, key, self.meter.run_id)).fetchone()
+            if row and refund_item:
+                Guard(self.conn, self.meter.run_id, 'model:' + row['task']).defer(refund_item)
+            return row is not None
