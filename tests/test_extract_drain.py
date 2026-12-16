@@ -541,3 +541,8 @@ def test_supervisor_death_stops_worker_and_reaps_provider(world):
                 assert time.monotonic() < until
                 time.sleep(0.01)
         assert not Path(f'/proc/{provider_pid.read_text()}').exists()
+
+
+def test_daily_repo_falls_back_to_linked_worktree(tmp_path):
+    (tmp_path / '.git').write_text('gitdir: /example/worktrees/linked\n')
+    assert drain.daily_repo(tmp_path, tmp_path / 'missing') == tmp_path

@@ -823,3 +823,20 @@ def test_planner_history_lists_only_non_yielding_queries(world):
 
     assert Adapters(Client(Budget(meter(c)), key='dummy', transport=transport, balance_transport=healthy_balance)).plan(c) == []
     assert seen['failed_queries'] == ['bad query']
+
+
+def test_exhausted_web_item_is_skipped_before_transport(world, monkeypatch):
+    monkeypatch.setenv('KG_GUARD_MAX_ATTEMPTS', '1')
+    text = '달빛정원의 운영에 대한 중요한 소식입니다.'
+    gaz = Gazetteer(world)
+    first = adapter(world, {})
+    first.client.transport = lambda *_: (503, b'')
+    first.extract(doc(text), [], gaz)
+    assert first.stats['called'] == first.stats['failed'] == 1
+    later = adapter(world, {})
+    later.client.model = 'different-model'
+    later.client.transport = lambda *_: pytest.fail('exhausted item dispatched')
+    process_doc(world, doc(text), gaz, tier=1, model_adapter=later)
+    assert later.stats['called'] == later.stats['failed'] == 0
+    assert later.stats['skipped_exhausted'] == 1
+    assert world.execute("SELECT disposition FROM model_document_sample WHERE version='web-extract-2'").fetchone()[0] == 'failed'

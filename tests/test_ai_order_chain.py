@@ -69,3 +69,43 @@ def test_legacy_mode_keeps_deepseek_primary(conn, monkeypatch):
     assert c2.chain == ()
     assert call(c2) == {'ok': True}
     assert calls == ['deepseek']
+
+
+def test_extraction_uses_sol_cache_before_exhausted_qwen_reservation(conn, monkeypatch):
+    calls = []
+    client = chain_client(conn, monkeypatch, calls, _ok, _ok, _ok)
+    task = 'web-extract-2'
+    data = {'_article': {'article_key': 'snapshot'}, 'source_start': 12}
+    item = client._request_key(task, b'snapshot:12')
+    prior = Budget(meter(conn))
+    for provider, correction in [('sol', 'field_invalid'), ('qwen', None)]:
+        payload = client._payload('JSON', data, 2048, correction, provider=provider)[1]
+        key = client._request_key(task, payload)
+        assert prior.reserve(key, task, client._route(provider)[2], 100, provider=provider)
+        if provider == 'sol':
+            prior.settle(key, {'total_tokens': 2, 'prompt_tokens': 1, 'completion_tokens': 1},
+                         result={'findings': []})
+        else:
+            prior.fail(key, 'quota_exhausted')
+    conn.execute("""INSERT INTO guard_item(lane,item_key,attempts,reason)
+                    VALUES ('model:web-extract-2',?,3,'attempts_exhausted')""", (item,))
+    conn.commit()
+    client.chain_paused['sol'] = 'rate_limited'
+    assert client.call(task, 'JSON', data, lambda v: v) == {'findings': []}
+    assert client.last_meta['provider'] == 'sol' and not calls
+    assert conn.execute("SELECT cache_hit_reads FROM ai_request WHERE provider='sol'").fetchone()[0] == 1
+    assert conn.execute('SELECT attempts FROM guard_item').fetchone()[0] == 3
+    assert not conn.execute('SELECT 1 FROM review_queue').fetchone()
+
+
+def test_unbilled_quota_leaves_last_extraction_attempt_for_sol(conn, monkeypatch):
+    from test_deepseek_balance import wallet
+
+    monkeypatch.setenv('KG_GUARD_MAX_ATTEMPTS', '1')
+    calls = []
+    client = chain_client(conn, monkeypatch, calls, (429, b'insufficient_quota'), _ok, _ok)
+    client.balance.transport = lambda _: wallet(available=False)
+    assert client.call('web-extract-2', 'JSON', {}, lambda v: v) == {'ok': True}
+    assert calls == ['qwen', 'sol']
+    assert conn.execute("SELECT error FROM ai_request WHERE provider='qwen'").fetchone()[0] == 'quota_exhausted'
+    assert not conn.execute('SELECT 1 FROM guard_item').fetchone()
