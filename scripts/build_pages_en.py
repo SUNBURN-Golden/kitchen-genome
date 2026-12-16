@@ -4,8 +4,7 @@ import os, re, json, shutil, sys
 from html import escape as e
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from en_terms import AREA, CITY, CUISINE, ROLE, michelin, VSTAT
-from lineage_evidence import alias_pages, career_html, evidence_html, is_alum, kitchen_badge, kitchen_crews, people_jsonld, public_seed
-from check_dates import latest
+from lineage_evidence import alias_pages, career_html, evidence_html, is_alum, kitchen_badge, kitchen_crews, people_jsonld, latest, public_seed
 CHK='<span class="tag">Checking</span>'
 def chk(r,f): return (' '+CHK) if f in (r.get('career_checking') or []) else ''
 def lineage(r):

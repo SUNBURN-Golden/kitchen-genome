@@ -2,8 +2,7 @@
 Public facts only: never verdicts (과대평가/저평가), gap scores, newsletter, or outreach internals."""
 import os, re, json, shutil
 from html import escape as e
-from lineage_evidence import alias_pages, career_html, evidence_html, is_alum, kitchen_badge, kitchen_crews, people_jsonld, public_seed
-from check_dates import latest
+from lineage_evidence import alias_pages, career_html, evidence_html, is_alum, kitchen_badge, kitchen_crews, people_jsonld, latest, public_seed
 BASE='https://kitchengenome.soulbound.co.kr'
 here=os.path.dirname(os.path.abspath(__file__)); root=os.path.join(here,'..'); web=os.path.join(root,'web')
 d=public_seed(json.load(open(os.path.join(root,'data','seed.json'),encoding='utf-8')))

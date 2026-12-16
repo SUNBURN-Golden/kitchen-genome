@@ -18,12 +18,17 @@ class UxAdsLabelsTests(unittest.TestCase):
         for removed in ("sponsor", "광고 자리", "유료 소개"):
             self.assertNotIn(removed, app.lower())
         self.assertNotIn(".sponsor", read("web/style.css"))
+        for placeholder in (
+            "[빈 자리] 준태님 한 줄 평 (작성 전)",
+            "준태님 한 줄 평 자리(작성 예정)",
+            "작성 예정",
+            "작성 전",
+        ):
+            self.assertNotIn(placeholder, app)
         for retained in (
             "const SHOW_NEWSLETTER=false;",
             "const news=",
             "const SHOW_VERDICTS=false;",
-            "[빈 자리] 준태님 한 줄 평 (작성 전)",
-            "준태님 한 줄 평 자리(작성 예정)",
             '<a class="btn p" href="#lineage">셰프 DNA 계보도 보기</a>',
         ):
             self.assertIn(retained, app)

@@ -3,8 +3,7 @@ Run by scripts/build_deploy.py so feeds always match the deployed data.
 Public fields only: never verdicts (과대평가/저평가), gap scores, or newsletter content."""
 import os, re, json, datetime
 from xml.sax.saxutils import escape as x
-from lineage_evidence import is_alum, public_seed, status
-from check_dates import latest
+from lineage_evidence import is_alum, latest, public_seed, status
 BASE='https://kitchengenome.soulbound.co.kr'
 here=os.path.dirname(os.path.abspath(__file__)); root=os.path.join(here,'..')
 d=public_seed(json.load(open(os.path.join(root,'data','seed.json'),encoding='utf-8')))
