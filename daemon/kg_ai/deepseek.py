@@ -370,6 +370,14 @@ class Client:
         providers = [p for p in self.chain if self._route_ready(p)]
         if not providers:
             raise DeepSeekError('codex_unavailable' if self.chain == ('sol',) else 'missing_key')
+        # Extraction attempts are shared across providers. A spent item must still
+        # be able to use an already validated result, even from a paused route.
+        check_chain_cache = task in COLLECT_EXTRACTION_TASKS
+        if check_chain_cache:
+            for provider in providers:
+                cached = self._cached_task(task, instruction, data, max_tokens, provider)
+                if cached is not None:
+                    return cached
         last = None
         attempted = False
         for index, provider in enumerate(providers):
@@ -382,7 +390,8 @@ class Client:
             attempted = True
             try:
                 return (yield from self._call(task, instruction, data, validate, max_tokens=max_tokens,
-                                              provider=provider, list_key=list_key, parallel=parallel))
+                                              provider=provider, list_key=list_key, parallel=parallel,
+                                              cache_checked=check_chain_cache))
             except ProtectedReservation as exc:
                 # Another run holds this provider's reservation for the item; let a later provider answer.
                 if not exc.fallback_worthy or index + 1 >= len(providers):
@@ -600,17 +609,21 @@ class Client:
                     raise DeepSeekError('task_previously_rejected') from None
                 raise
 
-    def _call(self, task, instruction, data, validate, *, max_tokens, provider, list_key=None, parallel=False):
+    def _cached_task(self, task, instruction, data, max_tokens, provider):
+        for correction in (None, *RETRYABLE):
+            cached = self._cached_result(task, instruction, data, max_tokens, correction, provider=provider)
+            if cached is not None:
+                return cached
+        return None
+
+    def _call(self, task, instruction, data, validate, *, max_tokens, provider, list_key=None, parallel=False,
+              cache_checked=False):
         if not all(self._route(provider)[:2]):
             raise DeepSeekError('missing_key')
-        cached = self._cached_result(task, instruction, data, max_tokens, None, provider=provider)
-        if cached is None:
-            for code in RETRYABLE:
-                cached = self._cached_result(task, instruction, data, max_tokens, code, provider=provider)
-                if cached is not None:
-                    break
-        if cached is not None:
-            return cached
+        if not cache_checked:
+            cached = self._cached_task(task, instruction, data, max_tokens, provider)
+            if cached is not None:
+                return cached
         if self.stopped:
             raise DeepSeekError(self.stopped)
         guard = Guard(self.budget.conn, self.budget.meter.run_id, provider + ':' + task)
@@ -787,7 +800,10 @@ class Client:
             raise
         except Exception as exc:
             code = str(exc) if isinstance(exc, DeepSeekError) else 'invalid_response_or_usage'
-            if not self.budget.fail(key, code):
+            # A definite provider refusal did no extraction work. Keep its
+            # reservation for diagnostics without spending the fallback's slot.
+            refund = item if task in COLLECT_EXTRACTION_TASKS and code in UNBILLED_REJECTIONS else None
+            if not self.budget.fail(key, code, refund_item=refund):
                 raise self._reservation_conflict(task, key) from None
             if not parallel:
                 self.stopped = code

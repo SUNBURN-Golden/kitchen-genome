@@ -204,7 +204,7 @@ class Adapters:
         # Observable extraction funnel: a production no-op must not hide behind ai=enabled.
         self.stats = {'considered': 0, 'skipped_filter': 0, 'skipped_entertainment': 0, 'skipped_no_targets': 0,
                       'eligible': 0, 'plan_skipped_targets': 0, 'skipped_balance': 0, 'skipped_not_needed': 0,
-                      'skipped_size': 0, 'skipped_deadline': 0, 'skipped_unknown_attempt': 0,
+                      'skipped_size': 0, 'skipped_deadline': 0, 'skipped_unknown_attempt': 0, 'skipped_exhausted': 0,
                       'called': 0, 'failed': 0, 'findings': 0, 'findings_dropped': 0}
         self._sol_extract_calls = 0
         self._sol_extract_cap = None
@@ -478,6 +478,10 @@ class Adapters:
                 self.stats['called'] -= 1
             return []
         except DeepSeekError as exc:
+            if str(exc) == 'attempts_exhausted' and not self.client.dispatched_providers:
+                self.stats['called'] -= 1
+                self.stats['skipped_exhausted'] += 1
+                return []
             if str(exc) == 'deadline':
                 self.defer_extract = True
                 self.stats['skipped_deadline'] += 1

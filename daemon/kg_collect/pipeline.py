@@ -160,7 +160,8 @@ def process_doc(conn, doc: Doc, gaz: Gazetteer, *, tier: str, ctx: dict | None =
             labels[label] = labels.get(label, 0) + count
         web_deferred = bool(getattr(model_adapter, 'defer_reason', None))
         if fr and enabled and not model_adapter.defer_extract:
-            if model_adapter.stats['failed'] > before['failed']:
+            if (model_adapter.stats['failed'] > before['failed'] or
+                    model_adapter.stats.get('skipped_exhausted', 0) > before.get('skipped_exhausted', 0)):
                 disposition = 'failed'
             elif model_adapter.stats['called'] > before['called'] or model_adapter.stats['findings'] > before['findings']:
                 disposition = 'completed'
