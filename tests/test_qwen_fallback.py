@@ -22,11 +22,18 @@ def fallback_client(conn, deepseek, qwen, **kw):
                   fallback_key=SECRET, fallback_transport=qwen, fallback_model=kw.get('fallback_model', QWEN_MODEL))
 
 
-def test_qwen_is_first_backup_in_every_dev_lane():
+def test_dev_lanes_and_audit_rotation():
     lanes = json.loads((ROOT / 'config' / 'dev_lanes.json').read_text())
-    for stage in ('design', 'design_review', 'build', 'build_review', 'review_fix', 're_review', 'audit'):
-        assert lanes[stage][1] == 'qwen:qwen4-max-preview'
-        assert lanes[stage][0] != 'qwen:qwen4-max-preview'
+    for stage in ('design', 'build', 'review_fix'):
+        assert lanes[stage] == ['codex:gpt-6.3-astra:medium']
+    for stage in ('design_review', 'build_review', 're_review'):
+        assert lanes[stage] == ['agy:gemini-4-neon-medium:medium']
+    assert lanes['review_on_neon_exhausted'] == 'wait'
+
+    assert 'audit' not in lanes
+    assert lanes['audit_every_prs'] == 10
+    assert lanes['audit_rotation'] == ['codex:gpt-6.3-astra:high', 'agy:gemini-4-neon-high:high']
+    assert lanes['audit_neon_exhausted_fallback'] == 'codex:gpt-6.3-astra:high'
 
 
 def test_run_stage_has_qwen_runner_and_redacts_token():
