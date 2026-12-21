@@ -134,82 +134,6 @@
   "first_seen": "2026-12-06"
  },
  {
-  "id": "kg-6c874515171c",
-  "name": "Incanto",
-  "kind": "chef_move",
-  "new_name": null,
-  "field": null,
-  "value": null,
-  "reliable_hosts": [
-   "el19digital.com"
-  ],
-  "sources": [
-   "https://www.el19digital.com/articulos/ver/183932-incanto-inaugura-su-tercera-temporada-lirica-con-cuatro-grandes-producciones"
-  ],
-  "dates": [
-   "2026-10-29"
-  ],
-  "note": null,
-  "first_seen": "2026-12-15"
- },
- {
-  "id": "kg-7ea9974ec2c1",
-  "name": "무브먼트",
-  "kind": "opening",
-  "new_name": null,
-  "field": null,
-  "value": null,
-  "reliable_hosts": [
-   "segye.com"
-  ],
-  "sources": [
-   "https://www.segye.com/newsView/20261202508116"
-  ],
-  "dates": [
-   "2026-12-02"
-  ],
-  "note": null,
-  "first_seen": "2026-12-06"
- },
- {
-  "id": "kg-87c8ba2adfb7",
-  "name": "베누",
-  "kind": "chef_move",
-  "new_name": null,
-  "field": null,
-  "value": null,
-  "reliable_hosts": [
-   "biz.chosun.com"
-  ],
-  "sources": [
-   "https://biz.chosun.com/science-chosun/science/2026/12/03/73SVYSRPCRBOPH6S46I6IKYFRE/"
-  ],
-  "dates": [
-   "2026-12-01"
-  ],
-  "note": null,
-  "first_seen": "2026-12-14"
- },
- {
-  "id": "kg-b5dfdcb370e6",
-  "name": "소울",
-  "kind": "chef_move",
-  "new_name": null,
-  "field": null,
-  "value": null,
-  "reliable_hosts": [
-   "mk.co.kr"
-  ],
-  "sources": [
-   "https://www.mk.co.kr/news/stock/12234118"
-  ],
-  "dates": [
-   "2026-12-14"
-  ],
-  "note": null,
-  "first_seen": "2026-12-15"
- },
- {
   "id": "kg-b5dfdcb370e6",
   "name": "소울",
   "kind": "opening",
@@ -227,6 +151,85 @@
   ],
   "note": null,
   "first_seen": "2026-12-09"
+ },
+ {
+  "id": "kg-c4f2013eeaca",
+  "name": "마스크",
+  "kind": "chef_move",
+  "new_name": null,
+  "field": null,
+  "value": null,
+  "reliable_hosts": [
+   "news1.kr",
+   "thelec.kr"
+  ],
+  "sources": [
+   "https://www.thelec.kr/news/articleView.html?idxno=66902",
+   "https://www.news1.kr/bio/pharmaceutical-bio/6391837"
+  ],
+  "dates": [
+   "2026-12-16",
+   "2026-12-17"
+  ],
+  "note": null,
+  "first_seen": "2026-12-21"
+ },
+ {
+  "id": "kg-c823dfa7537b",
+  "name": "Delfina",
+  "kind": "chef_move",
+  "new_name": null,
+  "field": null,
+  "value": null,
+  "reliable_hosts": [
+   "sanjuan8.com"
+  ],
+  "sources": [
+   "https://www.sanjuan8.com/san-juan/delfina-paez-nacio-brazos-escribe-los-pies-y-fue-elegida-abanderada-n1626521"
+  ],
+  "dates": [
+   "2026-12-16"
+  ],
+  "note": null,
+  "first_seen": "2026-12-21"
+ },
+ {
+  "id": "kg-dc7deb51f2f7",
+  "name": "하네",
+  "kind": "relocation",
+  "new_name": null,
+  "field": null,
+  "value": null,
+  "reliable_hosts": [
+   "imaeil.com"
+  ],
+  "sources": [
+   "https://www.imaeil.com/page/view/2026122021431823296"
+  ],
+  "dates": [
+   "2026-12-20"
+  ],
+  "note": null,
+  "first_seen": "2026-12-21"
+ },
+ {
+  "id": "kg-f41d972dd45c",
+  "name": "테이블포포",
+  "kind": "chef_move",
+  "new_name": null,
+  "field": null,
+  "value": null,
+  "reliable_hosts": [
+   "msn.com"
+  ],
+  "sources": [
+   "https://www.msn.com/ko-kr/%EC%9D%8C%EC%8B%9D-%EB%B0%8F-%EC%9D%8C%EB%A3%8C/%EB%A0%88%EC%8B%9C%ED%94%BC/%ED%9D%91%EB%B0%B12-%EB%B0%B1%EC%88%98%EC%A0%80-%EA%B9%80%EC%84%B1%EC%9A%B4-%EC%A3%BC%EB%B0%A9-%EC%B6%A9%EB%82%A8-%ED%83%9C%EC%95%88%EC%9D%B4-%EC%9E%A5%EC%95%85%ED%96%88%EB%8B%A4-%EB%B6%80%EB%AA%A8%EB%8B%98%EA%BB%98-%EB%86%8D%EC%9E%A5-%EB%AC%BC%EB%A0%A4%EB%B0%9B%EC%95%84-%EC%82%AC%EB%8B%B9%EA%B7%80/ar-AA2jY06c"
+  ],
+  "dates": [
+   "2026-12-19"
+  ],
+  "note": null,
+  "first_seen": "2026-12-21"
  },
  {
   "id": "legume",
