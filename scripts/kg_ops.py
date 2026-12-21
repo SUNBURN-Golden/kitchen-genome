@@ -11,9 +11,9 @@ import sys
 
 KST = timezone(timedelta(hours=9))
 TAG = re.compile(r'(?:^|[ \t])# (kg-[\w-]+)[ \t]*$')
-HOLD = '#MERGE-HOLD-20261216 '
+HOLD = '#MERGE-HOLD'
 EXPECTED = Counter({'kg-heavy': 3, 'kg-heavy-catchup': 1, 'kg-extract-drain': 1,
-                    'kg-daily-pipeline': 1, 'kg-daily-catchup': 1})
+                    'kg-daily-pipeline': 1, 'kg-daily-catchup': 1, 'kg-healthcheck': 1})
 
 
 def tag(line):
@@ -25,12 +25,8 @@ def snapshot():
     lines = Path(__file__).with_name('kg_crontab.txt').read_text().splitlines(True)
     if Counter(map(tag, lines)) != EXPECTED:
         raise ValueError('invalid KG snapshot')
-    for line in lines:
-        if tag(line).startswith('kg-daily-'):
-            if not line.startswith(HOLD):
-                raise ValueError('missing daily hold')
-        elif line.lstrip().startswith('#'):
-            raise ValueError('unexpected hold')
+    if any(line.lstrip().startswith('#') for line in lines):
+        raise ValueError('commented KG job')
     return lines
 
 
@@ -54,7 +50,7 @@ def merge(lines, desired):
         elif line in pending:
             output.append(line)
             pending.remove(line)
-        elif line.lstrip().startswith('#MERGE-HOLD') and not tag(line).startswith('kg-daily-'):
+        elif line.lstrip().startswith(HOLD) and not tag(line).startswith('kg-daily-'):
             raise ValueError('unexpected hold')
     if pending and output and not output[-1].endswith('\n'):
         output[-1] += '\n'
@@ -70,7 +66,8 @@ def restore(fixture, original, lines, desired, apply):
     before = [line if line in desired else f'# {tag(line)} (drifted command hidden)\n'
               for line in lines if tag(line)]
     after = [line for line in updated if tag(line)]
-    sys.stdout.writelines(unified_diff(before, after, 'current KG', 'desired KG'))
+    for line in unified_diff(before, after, 'current KG', 'desired KG'):
+        sys.stdout.write(re.sub(r'\bGH_TOKEN=\S+', 'GH_TOKEN=[redacted]', line))
     if not apply:
         return
     folder = fixture.parent if fixture is not None else Path('/workspace/kg-db-backup')
@@ -94,7 +91,7 @@ def health(lines, desired):
     missing = Counter(desired) - Counter(current)
     extra = Counter(current) - Counter(desired)
     daily = [line for line in current if tag(line).startswith('kg-daily-')]
-    held = sum(line.startswith(HOLD) for line in daily)
+    held = sum(line.lstrip().startswith(HOLD) for line in daily)
     print(f'cron KG={len(current)} missing={sum(missing.values())} extra={sum(extra.values())} '
           f'MERGE-HOLD={held}/{len(daily)}')
     level = 2 if missing or extra else 0
