@@ -10,6 +10,10 @@ cd "$KG_HOME"
 export PYTHONPATH=daemon
 # cron PATH is /usr/bin:/bin; the codex CLI lives in ~/.local/bin and needs node from /usr/local/bin.
 export PATH="$HOME/.local/bin:/usr/local/bin:$PATH"
+# Cron may lack the exported key. Keep running if the file is absent.
+if [[ -z ${DEEPSEEK_API_KEY:-} && -f "$HOME/.config/pitchboard/env" ]]; then
+  . "$HOME/.config/pitchboard/env" >/dev/null 2>&1 || true
+fi
 DB="${KG_SERVICE_DB:-$KG_HOME/data_store/kg_service.db}"
 AI_ARGS=()
 case "$KG_EXTRACT_AI" in

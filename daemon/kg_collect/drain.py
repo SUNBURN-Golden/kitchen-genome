@@ -290,6 +290,9 @@ def _run_worker_inner(db, *, deepseek, limit, owner, extract_until, work_until, 
             reason = 'deadline' if stats['deferred_deadline'] else 'limit' if stats['limit_reached'] else 'queue_exhausted'
         result = {'status': status, 'reason': reason, 'run_id': report['run_id'], 'stages': report.get('stages', {}),
                   'failed_stage': report.get('failed_stage'), 'ai_reason': _ai_reason(report.get('ai_reason'))}
+        # A backup outside KG_AI_ORDER can make client.configured true.
+        if bot.ai and bot.ai.missing_key:
+            result['ai_reason'] = 'missing_key'
         message = {'result': result, 'baseline': baseline}
         if stats is not None:
             message['extract'] = _extract_report(stats, bot.ai)
@@ -547,8 +550,14 @@ def drain(db, until, *, limit=None, deepseek=False, daily_checkout=None, codex=F
 def _append_summary(path, report):
     path.parent.mkdir(parents=True, exist_ok=True)
     ai = '/'.join(str(report['ai_docs'][key]) for key in ('considered', 'skipped_filter', 'called', 'failed', 'findings'))
+    status, reason = report['status'], report['reason']
+    ai_error = ''
+    if report.get('ai_reason') == 'missing_key':
+        if status == 'succeeded':
+            status, reason = 'partial', 'missing_key'
+        ai_error = ' ai_status=failed ai_reason=missing_key'
     with path.open('a', encoding='utf-8') as stream:
-        stream.write(f"[{report['finished_at']}] EXTRACT_DRAIN={report['status']} reason={report['reason']} "
+        stream.write(f"[{report['finished_at']}] EXTRACT_DRAIN={status} reason={reason}{ai_error} "
                      f"run={report['run_id']} docs={report['docs']} first_pass={report['first_pass_completed']} "
                      f"new_extractions={report['new_extractions']} ai_docs={ai} remaining={report['remaining']}\n")
 
