@@ -200,6 +200,7 @@ class Adapters:
         self.client.before_dispatch = self._check_sol_extract_time
         self.defer_extract = False
         self.defer_reason = None
+        self.missing_key = False
         self.article_results = {}
         # Observable extraction funnel: a production no-op must not hide behind ai=enabled.
         self.stats = {'considered': 0, 'skipped_filter': 0, 'skipped_entertainment': 0, 'skipped_no_targets': 0,
@@ -478,6 +479,8 @@ class Adapters:
                 self.stats['called'] -= 1
             return []
         except DeepSeekError as exc:
+            if str(exc) == 'missing_key':
+                self.missing_key = True
             if str(exc) == 'attempts_exhausted' and not self.client.dispatched_providers:
                 self.stats['called'] -= 1
                 self.stats['skipped_exhausted'] += 1

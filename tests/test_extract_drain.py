@@ -546,3 +546,22 @@ def test_supervisor_death_stops_worker_and_reaps_provider(world):
 def test_daily_repo_falls_back_to_linked_worktree(tmp_path):
     (tmp_path / '.git').write_text('gitdir: /example/worktrees/linked\n')
     assert drain.daily_repo(tmp_path, tmp_path / 'missing') == tmp_path
+
+
+def test_missing_key_in_ordered_chain_is_visible(world, monkeypatch, capsys):
+    monkeypatch.setattr("kg_collect.extract.needs_model", lambda record: True)
+    monkeypatch.setattr(drain, "_supervise", lambda run, *args: run(lambda message: None))
+    monkeypatch.setattr(drain, "_reap_children", lambda: None)
+    pending(world, FIRST, PRESS[0])
+    monkeypatch.setenv('KG_AI_ORDER', 'deepseek')
+    monkeypatch.setenv('KG_EXTRACT_AI', 'auto')
+
+    def factory(cls, meter):
+        return cls(Client(Budget(meter), key='', fallback_key='fixture'))
+
+    monkeypatch.setattr(Adapters, 'for_meter', classmethod(factory))
+    assert cli.main(['--db', str(world.db_path), 'extract-drain', '--until', '15:50', '--deepseek']) == 0
+    report = json.loads(capsys.readouterr().out)
+    assert report['status'] == 'succeeded' and report['ai_docs']['failed']
+    line = (world.db_path.parent / 'logs/extract_drain.log').read_text().splitlines()[-1]
+    assert 'EXTRACT_DRAIN=partial reason=missing_key' in line
