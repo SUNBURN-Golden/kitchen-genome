@@ -1771,5 +1771,17 @@
   "sources": [
    "https://sports.khan.co.kr/article/202610231757003"
   ]
+ },
+ {
+  "id": "lamant",
+  "name": "라망 시크레",
+  "kind": "new_alumni",
+  "applied_at": "2026-12-22",
+  "day_kst": "2026-12-22",
+  "event_id": "ai-link_96458e7f82d1:create",
+  "gate": "checking",
+  "sources": [
+   "https://ksw-news.com/news/articleView.html?idxno=3051725"
+  ]
  }
 ]
