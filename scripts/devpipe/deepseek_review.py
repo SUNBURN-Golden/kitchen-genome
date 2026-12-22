@@ -19,16 +19,17 @@ SENSITIVE = re.compile(
 
 
 def main():
+    """Only quota (75) and unavailability (76) permit fallback. Guards exit 78."""
     key = os.environ.get("DEEPSEEK_API_KEY", "").strip()
-    if not key:
-        sys.exit("DEEPSEEK_API_KEY not set")
     try:
         raw = sys.stdin.buffer.read(MAX_PROMPT + 1)
         if len(raw) > MAX_PROMPT:
-            sys.exit("Review prompt too large")
+            sys.exit(78)
         prompt = raw.decode("utf-8")
-        if SENSITIVE.search(prompt) or key in prompt:
-            sys.exit("Sensitive review prompt blocked")
+        if SENSITIVE.search(prompt) or (key and key in prompt):
+            sys.exit(78)
+        if not key:
+            sys.exit(76)
 
         payload = {
             "model": "deepseek-flash",
@@ -39,28 +40,38 @@ def main():
             "stream": False,
         }
         headers = {"Authorization": "Bearer " + key, "Content-Type": "application/json"}
+    except Exception:
+        # Never forward a prompt if local validation could not complete.
+        sys.exit(1)
+
+    try:
         with closing(http.client.HTTPSConnection("api.deepseek.com", timeout=120)) as conn:
             conn.request("POST", "/chat/completions", body=json.dumps(payload).encode(), headers=headers)
             response = conn.getresponse()
-            if response.status == 402:
-                sys.exit("DeepSeek HTTP 402 payment required")
+            if response.status in (402, 429):
+                sys.exit(75)
             if response.status != 200:
-                sys.exit(f"DeepSeek HTTP {response.status}")
+                sys.exit(76)
             body = response.read(MAX_RESPONSE + 1)
             if len(body) > MAX_RESPONSE:
-                sys.exit("DeepSeek review response too large")
-            data = json.loads(body)
+                sys.exit(1)
+    except (OSError, http.client.HTTPException):
+        sys.exit(76)
+    except Exception:
+        sys.exit(1)
+
+    try:
+        data = json.loads(body)
 
         choice, = data["choices"]
         message = choice["message"]
         content = message["content"]
         if ("error" in data or choice.get("finish_reason") != "stop" or message.get("tool_calls")
                 or not isinstance(content, str) or not content.strip() or key in content):
-            sys.exit("Invalid DeepSeek review")
+            sys.exit(1)
         print(content)
     except Exception:
-        # Transport exceptions and malformed responses can contain credentials.
-        sys.exit("DeepSeek review request or response failed")
+        sys.exit(1)
 
 
 if __name__ == "__main__":
