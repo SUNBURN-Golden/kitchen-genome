@@ -1,13 +1,13 @@
 {
-  "_note": "준태님 확정 규칙 2026-12-16: 작성·수정 Codex gpt-6.3-astra medium; 리뷰 agy Gemini neon medium만(예비 레인 없음, neon 한도 소진 시 리뷰는 대기); 머지된 PR 10개마다 감리 astra high와 neon high 번갈아, neon 차례에 한도 소진이면 astra high로 대체. lane 형식 kind:model:effort.",
+  "_note": "준태님 확정 규칙 2026-12-22: 작성·수정 Codex gpt-6.3-astra medium; 리뷰 agy Gemini neon medium 우선(neon 한도 소진 또는 서비스 장애 시 deepseek-flash high로 대체); 머지된 PR 10개마다 감리 astra high와 neon high 번갈아, neon 차례에 한도 소진이면 astra high로 대체. lane 형식 kind:model:effort.",
   "design":        ["codex:gpt-6.3-astra:medium"],
   "build":         ["codex:gpt-6.3-astra:medium"],
   "review_fix":    ["codex:gpt-6.3-astra:medium"],
-  "design_review": ["agy:gemini-4-neon-medium:medium"],
-  "build_review":  ["agy:gemini-4-neon-medium:medium"],
-  "re_review":     ["agy:gemini-4-neon-medium:medium"],
+  "design_review": ["agy:gemini-4-neon-medium:medium", "deepseek:deepseek-flash:high"],
+  "build_review":  ["agy:gemini-4-neon-medium:medium", "deepseek:deepseek-flash:high"],
+  "re_review":     ["agy:gemini-4-neon-medium:medium", "deepseek:deepseek-flash:high"],
   "audit_rotation": ["codex:gpt-6.3-astra:high", "agy:gemini-4-neon-high:high"],
   "audit_neon_exhausted_fallback": "codex:gpt-6.3-astra:high",
-  "review_on_neon_exhausted": "wait",
+  "review_on_neon_exhausted": "deepseek:deepseek-flash:high",
   "audit_every_prs": 10
 }
