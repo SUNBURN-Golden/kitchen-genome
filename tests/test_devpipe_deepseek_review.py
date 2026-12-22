@@ -2,7 +2,6 @@ import io
 import json
 import os
 from pathlib import Path
-import shutil
 import subprocess
 from unittest.mock import Mock
 
@@ -17,64 +16,86 @@ FAKE = "dummy-test-credential"
 
 def test_review_lanes():
     lanes = json.loads((ROOT / "config/dev_lanes.json").read_text())
-    fallback = "deepseek:deepseek-flash:high"
-    assert lanes["review_on_neon_exhausted"] == fallback
+    fallback = "agy:gemini-4-neon-medium:medium"
+    assert lanes["review_fallback_on_deepseek_unavailable"] == fallback
     for stage in STAGES:
-        assert lanes[stage] == ["agy:gemini-4-neon-medium:medium", fallback]
+        assert lanes[stage] == ["deepseek:deepseek-flash:high", fallback]
 
 
 @pytest.mark.parametrize("stage", STAGES)
-@pytest.mark.parametrize("error,rc,secondary_rc,expected", [
-    ("", 0, 0, None),
-    ("quota exhausted", 1, 0, 75),
-    ("429 rate limited", 1, 1, 75),
-    ("429", 1, 0, 75),
-    ("request 14290", 1, 0, None),
-    ("request a429f", 1, 0, None),
-    ("expected 512 bytes", 1, 0, None),
-    (FAKE, 1, 0, None),
-    ("HTTP 503", 1, 0, 76),
-    ("status: 599", 1, 0, 76),
-    ("connection reset", 1, 0, 76),
-    ("timeout", 1, 0, 76),
-    ("unknown option --print-timeout", 2, 0, None),
-    ("invalid model", 1, 0, None),
-    ("invalid credentials", 75, 0, None),
+@pytest.mark.parametrize("scenario,code,agy_rc", [
+    ("success", 0, None),
+    ("402", 75, 0),
+    ("429", 75, 0),
+    ("missing", 76, 0),
+    ("timeout", 76, 0),
+    ("503", 76, 0),
+    ("sensitive", 78, None),
+    ("oversize", 78, None),
+    ("malformed", 1, None),
+    ("429", 75, 1),
 ])
-def test_stage(tmp_path, stage, error, rc, secondary_rc, expected):
-    # Isolate the real dispatcher from all live providers and user configuration.
+def test_stage(tmp_path, stage, scenario, code, agy_rc):
     scripts = tmp_path / "scripts/devpipe"
     scripts.mkdir(parents=True)
     (tmp_path / "config").mkdir()
-    for path in ("config/dev_lanes.json", "scripts/devpipe/run_stage.sh"):
-        shutil.copy(ROOT / path, tmp_path / path)
-    for name, body in {
-        "agy": 'echo "$ERROR" >&2; exit "$RC"',
-        "codex": "touch unexpected; exit 1",
-        "claude": "touch unexpected; exit 1",
-    }.items():
-        stub = tmp_path / name
-        stub.write_text("#!/bin/sh\n" + body + "\n")
-        stub.chmod(0o755)
-    (scripts / "deepseek_review.py").write_text(
-        "import os, sys, pathlib\n"
-        "pathlib.Path('called').write_text(sys.stdin.read())\n"
-        "sys.exit(int(os.environ['SECONDARY_RC']))\n"
-    )
+    (tmp_path / "config/dev_lanes.json").symlink_to(ROOT / "config/dev_lanes.json")
+    dispatcher = (ROOT / "scripts/devpipe/run_stage.sh").read_text()
+    (scripts / "run_stage.sh").write_text(dispatcher.replace("/home/box/.qwen/token_plan_key", "token"))
+    qwen = "dummy-qwen-fixture"
+    (tmp_path / "token").write_text(qwen)
+    agy = tmp_path / "agy"
+    agy.write_text("""#!/bin/sh
+echo agy >> calls
+test -z "$DEEPSEEK_API_KEY" || exit 2
+echo "$FIXTURE" >&2
+cat token
+exit "$AGY_RC"
+""")
+    agy.chmod(0o755)
+    # Exercise the real helper with an injected HTTP connection.
+    (scripts / "helper.py").symlink_to(ROOT / "scripts/devpipe/deepseek_review.py")
+    (scripts / "deepseek_review.py").write_text("""
+import os, sys, helper
+from unittest.mock import Mock
+with open("calls", "a") as calls:
+    print("deepseek", file=calls)
+print(os.environ["FIXTURE"], file=sys.stderr)
+print(open("token").read())
+scenario = os.environ["SCENARIO"]
+conn = Mock()
+helper.http.client.HTTPSConnection = Mock(return_value=conn)
+if scenario == "timeout":
+    conn.request.side_effect = TimeoutError()
+response = conn.getresponse.return_value
+response.status = int(scenario) if scenario.isdigit() else 200
+response.read.return_value = (b"{" if scenario == "malformed" else
+    b'{"choices":[{"finish_reason":"stop","message":{"content":"PASS"}}]}')
+helper.main()
+""")
     env = dict(HOME=str(tmp_path), PATH=f"{tmp_path}:{os.environ['PATH']}",
-               DEEPSEEK_API_KEY=FAKE, ERROR=error, RC=str(rc), SECONDARY_RC=str(secondary_rc))
-    result = subprocess.run(["bash", scripts / "run_stage.sh", stage, "log", "review this"],
-                            cwd=tmp_path, env=env, text=True, capture_output=True)
-    log = (tmp_path / "log").read_text()
-    assert FAKE not in log + result.stdout + result.stderr
-    assert not (tmp_path / "unexpected").exists()
-    assert result.returncode == (secondary_rc if expected else int(rc != 0))
-    if expected:
-        assert f"(rc={expected})" in log
-        assert "deepseek:deepseek-flash:high" in log
-        assert (tmp_path / "called").read_text() == "review this"
+               FIXTURE=FAKE, SCENARIO=scenario, AGY_RC=str(agy_rc))
+    if scenario != "missing":
+        env["DEEPSEEK_API_KEY"] = FAKE
     else:
-        assert not (tmp_path / "called").exists()
+        env["FIXTURE"] = ""
+    prompt = "Bearer dummy" if scenario == "sensitive" else "review this"
+    # Construct oversized input inside bash to avoid the OS per-argument limit.
+    command = 'printf -v prompt "%180001s" x; source "$0" "$1" log "$prompt"'
+    args = ["bash", scripts / "run_stage.sh", stage, "log", prompt]
+    if scenario == "oversize":
+        args = ["bash", "-c", command, scripts / "run_stage.sh", stage]
+    result = subprocess.run(args, cwd=tmp_path, env=env, text=True, capture_output=True)
+    log = (tmp_path / "log").read_text()
+    output = log + result.stdout + result.stderr
+    assert FAKE not in output and qwen not in output
+    assert (tmp_path / "calls").read_text().splitlines() == (
+        ["deepseek"] if agy_rc is None else ["deepseek", "agy"])
+    assert result.returncode == (0 if code == 0 or agy_rc == 0 else 1)
+    if code:
+        assert f"(rc={code})" in log
+    else:
+        assert "PASS" in log
 
 
 @pytest.fixture
@@ -108,45 +129,44 @@ def test_request(https, capsys):
     assert capsys.readouterr() == ("PASS\n", "")
 
 
-def rejected(capsys):
+def rejected(capsys, code=1):
     with pytest.raises(SystemExit) as exc:
         reviewer.main()
-    assert exc.value.code
+    assert exc.value.code == code
     assert FAKE not in str(exc.value)
     assert capsys.readouterr() == ("", "")
-    return str(exc.value)
 
 
 def test_oversized_response(https, capsys):
     read = https.return_value.getresponse.return_value.read
     read.return_value = read.return_value.ljust(2_000_001)
-    assert "too large" in rejected(capsys)
+    rejected(capsys)
     read.assert_called_once_with(2_000_001)
 
 
-@pytest.mark.parametrize("status", [402, 503, 307])
+@pytest.mark.parametrize("status", [402, 429, 401, 403, 404, 503, 307])
 def test_http_failure(https, capsys, status):
     response = https.return_value.getresponse.return_value
     response.status = status
     response.read.return_value = FAKE.encode()
     response.headers = {"Location": "https://example.invalid/"}
-    assert str(status) in rejected(capsys)
+    rejected(capsys, 75 if status in (402, 429) else 76)
     https.assert_called_once()
     https.return_value.request.assert_called_once()
     response.read.assert_not_called()
 
 
-@pytest.mark.parametrize("prompt", ["한" * 60001, "Bearer dummy", "api_key = dummy",
+@pytest.mark.parametrize("prompt", [FAKE, "한" * 60001, "Bearer dummy", "api_key = dummy",
                                     "user@example.invalid", "010-0000-0000"])
 def test_prompt_blocked(https, monkeypatch, capsys, prompt):
     monkeypatch.setattr(reviewer.sys, "stdin", io.TextIOWrapper(io.BytesIO(prompt.encode())))
-    assert prompt not in rejected(capsys)
+    rejected(capsys, 78)
     https.assert_not_called()
 
 
 def test_missing_key(https, monkeypatch, capsys):
     monkeypatch.delenv("DEEPSEEK_API_KEY", raising=False)
-    assert rejected(capsys) == "DEEPSEEK_API_KEY not set"
+    rejected(capsys, 76)
     https.assert_not_called()
 
 
@@ -162,5 +182,11 @@ def test_invalid_review(https, capsys, content, tools, reason):
 
 def test_transport_error(https, capsys):
     https.return_value.request.side_effect = OSError(FAKE)
-    rejected(capsys)
+    rejected(capsys, 76)
     https.return_value.request.assert_called_once()
+
+def test_guard_precedes_missing_key(https, monkeypatch, capsys):
+    monkeypatch.delenv("DEEPSEEK_API_KEY")
+    monkeypatch.setattr(reviewer.sys, "stdin", io.TextIOWrapper(io.BytesIO(b"Bearer dummy")))
+    rejected(capsys, 78)
+    https.assert_not_called()

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Usage: run_stage.sh <stage> <logfile> <prompt>
-# Tries each runner in config/dev_lanes.json[<stage>] in order until one succeeds. Secrets never logged.
+# Review lanes advance only on quota or availability failures.
 set -uo pipefail
 HERE="$(cd "$(dirname "$0")/../.." && pwd)"
 if [[ -z ${DEEPSEEK_API_KEY:-} && -f "$HOME/.config/pitchboard/env" ]]; then
@@ -46,31 +46,35 @@ run_one() {
     *) echo "unknown runner $1"; return 2 ;;
   esac
 }
-allow_deepseek=false
+# Filter both output streams before writing the log, including on success.
+redact_output() {
+  DEEPSEEK_API_KEY="${DEEPSEEK_API_KEY:-}" python3 -c '
+import os, pathlib, sys
+keys = [os.environb.get(b"DEEPSEEK_API_KEY", b"").strip()]
+try:
+    keys.append(pathlib.Path("/home/box/.qwen/token_plan_key").read_bytes().strip())
+except (FileNotFoundError, PermissionError):
+    pass
+for line in sys.stdin.buffer:
+    for key in keys:
+        if key:
+            line = line.replace(key, b"***")
+    sys.stdout.buffer.write(line)
+'
+}
+
 for lane in "${lanes[@]}"; do
-  if $review && [[ $lane == deepseek:* ]] && ! $allow_deepseek; then break; fi
   echo "[$(date -Is)] $stage -> $lane" >> "$log"
-  if run_one "$lane" >> "$log" 2>&1; then
+  if run_one "$lane" 2>&1 | redact_output >> "$log"; then
     echo "[$(date -Is)] $stage OK via $lane" >> "$log"
     exit 0
   else
     rc=$?
   fi
-  echo "[fallback] $lane failed (rc=$rc)" >> "$log"
-  if $review; then
-    [[ $lane == agy:* && ( $rc == 75 || $rc == 76 ) ]] || break
-    allow_deepseek=true
+  if $review && [[ $rc != 75 && $rc != 76 ]]; then
+    echo "[failed] $lane stopped (rc=$rc)" >> "$log"
+    break
   fi
+  echo "[fallback] $lane failed (rc=$rc)" >> "$log"
 done
-[ -n "${DEEPSEEK_API_KEY:-}" ] && sed -i "s|$DEEPSEEK_API_KEY|***|g" "$log"
-# Redact the Qwen token the same way. Never print it.
-if [ -r /home/box/.qwen/token_plan_key ]; then
-  python3 -c 'import pathlib,sys
-p=pathlib.Path(sys.argv[1]); k=pathlib.Path("/home/box/.qwen/token_plan_key").read_text().strip()
-if k:
-    text=p.read_text()
-    if k in text:
-        p.write_text(text.replace(k,"***"))
-' "$log" || true
-fi
 exit 1
