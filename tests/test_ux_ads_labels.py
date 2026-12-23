@@ -29,31 +29,37 @@ class UxAdsLabelsTests(unittest.TestCase):
             "const SHOW_NEWSLETTER=false;",
             "const news=",
             "const SHOW_VERDICTS=false;",
-            '<a class="btn p" href="#lineage">셰프 DNA 계보도 보기</a>',
+            "셰프나 식당 찾기",
+            "계보만 보기",
         ):
             self.assertIn(retained, app)
 
     def test_spa_headings(self):
         app = read("web/app.js")
-        self.assertIn("<h1>식당 목록</h1>", app)
-        self.assertIn('<h2>셰프 DNA 계보도 <span class="mono">LINEAGE MAP</span></h2>', app)
-        self.assertIn('<h2 style="margin-top:0">셰프 DNA 계보</h2>', app)
-        self.assertIn("'계보 출처'", app)
+        home = read("web/index.html")
+        self.assertIn("계보 식당 수 · 출발 주방별", app)
+        self.assertIn("상세 페이지 열기", app)
+        self.assertIn("디렉터리", home)
         self.assertNotIn("디렉토리", app)
+        self.assertNotIn("디렉토리", home)
 
     def test_korean_navigation_in_all_pages(self):
         pages = sorted((ROOT / "web").rglob("*.html"))
         checked = []
         for path in pages:
             html = path.read_text(encoding="utf-8")
-            if '<html lang="ko">' not in html:
+            if not re.search(r'<html\b[^>]*\blang="ko"', html):
                 continue
             with self.subTest(page=path.relative_to(ROOT)):
                 nav = re.search(r"<nav\b[^>]*>(.*?)</nav>", html, re.S)
                 self.assertIsNotNone(nav)
-                home, directory = ("#/", "#/dir") if path == ROOT / "web/index.html" else ("/", "/directory/")
-                self.assertIn(f'<a href="{home}">셰프 DNA 계보도</a>', nav[1])
-                self.assertIn(f'<a href="{directory}">식당 목록</a>', nav[1])
+                if path == ROOT / "web/index.html":
+                    self.assertIn('href="/directory/"', nav[1])
+                    self.assertIn("디렉터리", nav[1])
+                    self.assertIn('href="/en/"', nav[1])
+                else:
+                    self.assertIn('<a href="/">셰프 DNA 계보도</a>', nav[1])
+                    self.assertIn('<a href="/directory/">식당 목록</a>', nav[1])
                 self.assertNotIn(">계보</a>", nav[1])
                 self.assertNotIn("디렉토리", nav[1])
                 checked.append(path)
@@ -69,8 +75,12 @@ class UxAdsLabelsTests(unittest.TestCase):
                 nav = re.search(r"<nav\b[^>]*>(.*?)</nav>", html, re.S)
                 self.assertIsNotNone(nav)
                 self.assertIn('<a href="/en/directory/">Directory</a>', nav[1])
-                self.assertIn('<a href="/#/">Lineage map</a>', nav[1])
+                self.assertNotIn('href="/#/"', nav[1])
                 self.assertNotIn("DNA", nav[1])
+                if path == ROOT / "web/en/index.html":
+                    self.assertIn('id="kg-map"', html)
+                    self.assertIn("Search chefs or restaurants", html)
+                    self.assertNotIn("Open the interactive lineage map (Korean)", html)
 
     def test_public_pages_have_no_empty_ad_slots(self):
         for path in sorted((ROOT / "web").rglob("*.html")):

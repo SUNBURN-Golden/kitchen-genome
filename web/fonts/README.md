@@ -35,3 +35,10 @@ The subset retains all 2,350 modern Hangul syllables and 51 compatibility jamo
 present in the upstream font, with no Latin or punctuation codepoints. CSS uses
 `unicode-range:U+AC00-D7A3,U+3131-318E`; characters absent from the source fall
 back to the existing system font stack. Latin and punctuation use Excalifont.
+
+## Pretendard
+
+`Pretendard-Regular.woff2`, `Pretendard-Medium.woff2`, `Pretendard-SemiBold.woff2`,
+and `Pretendard-Bold.woff2` are the unmodified static files from
+[orioncactus/pretendard v1.3.9](https://github.com/orioncactus/pretendard/tree/v1.3.9/packages/pretendard/dist/web/static/woff2).
+Licensed under the SIL Open Font License 1.1.
