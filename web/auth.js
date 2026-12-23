@@ -4,7 +4,7 @@ const EN=location.pathname.startsWith('/en/');
 const T=EN?{login:'Log in',logout:'Log out',soon:'Coming soon'}:{login:'로그인',logout:'로그아웃',soon:'준비 중'};
 let meP=null;
 function me(){if(!meP)meP=fetch('/api/me',{credentials:'same-origin'}).then(r=>r.ok?r.json():null).catch(()=>null);return meP}
-async function header(){const nav=document.getElementById('nav');if(!nav)return;let a=nav.querySelector('[data-auth]');if(!a){a=document.createElement('a');a.dataset.auth='1';a.className='auth';nav.appendChild(a)}
+async function header(){const nav=document.getElementById('nav');const host=document.querySelector('.tools')||nav;if(!host)return;let a=host.querySelector('[data-auth]')||(nav&&nav.querySelector('[data-auth]'));if(!a){a=document.createElement('a');a.dataset.auth='1';a.className='auth';host.appendChild(a)}
 a.textContent=T.login;a.href=(EN?'/en/login/':'/login/')+'?next='+encodeURIComponent(location.pathname);const m=await me();
 if(m&&m.user){a.textContent=T.logout;a.href='/auth/logout?next='+encodeURIComponent(location.pathname);a.onclick=async e=>{e.preventDefault();await fetch('/auth/logout',{method:'POST',credentials:'same-origin'}).catch(()=>{});location.reload()}}}
 async function loginPage(){const f=document.getElementById('kg-login');if(!f)return;const box=document.getElementById('kg-news');

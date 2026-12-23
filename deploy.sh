@@ -9,6 +9,7 @@ fi
 mkdir -p node_modules/.cache/wrangler
 python3 scripts/build_pages.py
 python3 scripts/build_pages_en.py
+python3 scripts/build_ccw3.py
 python3 scripts/build_feeds.py
 npx -y wrangler pages deploy web --project-name kitchengenome --branch "${1:-main}" --commit-dirty=true
 for u in https://kitchengenome.pages.dev https://kitchengenome.soulbound.co.kr https://kitchengenome.soulbound.co.kr/api/me; do

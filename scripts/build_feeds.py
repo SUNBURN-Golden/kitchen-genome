@@ -26,6 +26,8 @@ def alt(u):
 sm=['<?xml version="1.0" encoding="UTF-8"?>','<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">']
 for u,m in urls:
     for v in (u,u.replace(BASE,BASE+'/en',1)): sm.append(f'  <url><loc>{x(v)}</loc><lastmod>{m}</lastmod>{alt(u)}</url>')
+# The Korean guide has no English counterpart.
+sm.append(f'  <url><loc>{BASE}/ccw3/</loc></url>')
 sm+=['</urlset>','']
 open(os.path.join(web,'sitemap.xml'),'w',encoding='utf-8').write('\n'.join(sm))
 def pub(r):
@@ -77,4 +79,4 @@ for r in items:
 en+=['</channel></rss>','']
 os.makedirs(os.path.join(web,'en'),exist_ok=True); open(os.path.join(web,'en','rss.xml'),'w',encoding='utf-8').write('\n'.join(en))
 open(os.path.join(web,'robots.txt'),'w').write(f'User-agent: *\nAllow: /\nSitemap: {BASE}/sitemap.xml\n')
-print('feeds:',2*len(urls),'sitemap urls,',len(items),'rss items')
+print('feeds:',2*len(urls)+1,'sitemap urls,',len(items),'rss items')

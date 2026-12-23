@@ -1,6 +1,24 @@
 # Display fonts
 
-Both fonts are self-hosted and licensed under the SIL Open Font License 1.1.
+The site self-hosts its fonts under the SIL Open Font License 1.1.
+
+## Newsreader Regular
+
+`Newsreader-Regular.woff2` is a Latin subset of Newsreader, used for editorial headings.
+`Newsreader-OFL.txt` is the upstream license.
+
+## Noto Serif KR Regular
+
+`NotoSerifKR-Regular.woff2` covers modern Hangul for Korean headings.
+CSS limits it with `unicode-range:U+AC00-D7A3,U+3131-318E,U+3000-303F`.
+`NotoSerifKR-OFL.txt` is the upstream license.
+
+## IBM Plex Mono Regular
+
+`IBMPlexMono-Regular.woff2` is the monospace face for archival labels and dates.
+`IBMPlexMono-OFL.txt` is the upstream license.
+
+## Earlier display fonts
 
 ## Excalifont Regular
 

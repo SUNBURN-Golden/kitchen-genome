@@ -1,0 +1,2421 @@
+{
+  "generated_at": "2026-12-23 13:48 KST",
+  "policy": {
+    "decided": "2026-12-23 준태님 확정",
+    "rule_1": "모태 주방(루트) = 전세계 미쉐린 3스타 (현재 3스타 + 주목할 과거 3스타 이력). 한국 3스타 계열: 밍글스·모수·정식당(뉴욕 3스타)·라연·가온.",
+    "rule_2": "한국 특성 반영: 흑백요리사 시즌 1·2·3 백수저 출연/출연 예정 셰프(시즌3는 식당)의 영업 중인 식당 전부.",
+    "display_rule_3star": "3스타 주방은 검증된 출신/연결 식당이 1곳 이상일 때만 display_ready=true (0곳 페이지 방지).",
+    "display_rule_ccw": "백수저 식당은 영업 중이면 display_ready=true (해당 식당 자체가 모태 주방).",
+    "hubs": "기존 국내 1~2스타 허브(스와니예·에빗 등)는 3스타 뿌리 아래 2세대 허브로 연결. 단 흑백요리사 백수저이면 그 자격으로 모태 주방.",
+    "kr_curated_hub": "Existing 6 Seoul hubs (온지음·권숙수·미토우·레스토랑 알렌·알라 프리마·스시조) + 스시인(이진욱) + 소수헌(박경재, 전 코지마); previously held 4 kitchens also set display_ready=true per JunTae 2026-12-23."
+  },
+  "summary_counts": {
+    "michelin_3star_kr": 5,
+    "michelin_3star_global_overseas_linked": 12,
+    "michelin_3star_global_overseas_display_ready": 10,
+    "ccw_s1_white_chefs_total": 20,
+    "ccw_s1_white_restaurants": 18,
+    "ccw_s2_white_chefs_total": 20,
+    "ccw_s2_white_restaurant_entries": 18,
+    "ccw_s3_white_restaurants_confirmed": 10,
+    "ccw_entries_total_with_overlap": 46,
+    "kitchens_deduped_total": 67,
+    "display_ready_total": 67,
+    "excluded_or_no_restaurant": 4,
+    "michelin_3star_master_pool_current": 163,
+    "kr_curated_hub_added": 8
+  },
+  "michelin_3star_master_pool": {
+    "source": "https://guide.michelin.com/en/restaurants/3-stars-michelin (stored crawl 2026-12-19)",
+    "count": 163,
+    "reusable_as_collector_pool": true,
+    "note": "DB guide_listing/guide_selection/michelin_* 테이블은 0행. 대신 kg_service.db global_page에 미쉐린 전세계 3스타 목록 4페이지(2026-12-19 수집)가 저장돼 있어 여기서 163곳을 추출함 → michelin_3star_pool_raw.json",
+    "file": "michelin_3star_pool_raw.json"
+  },
+  "global_3star_mentioned_but_not_linked": [
+    {
+      "name": "Le Bernardin",
+      "reason": "순위 기사에서 식당 자체만 언급, 한국/추적 셰프 경력 연결 없음"
+    },
+    {
+      "name": "Eleven Madison Park 외 미국 현지 셰프 언급",
+      "reason": "EMP는 송훈 셰프로 연결됨"
+    },
+    {
+      "name": "Coi (코이/코아)",
+      "reason": "국내 기사 일부가 3스타로 표기하나 현재 3스타 목록에 없음. 과거 3스타 여부 미확인 → 보류"
+    },
+    {
+      "name": "Alchemist, Mugaritz, RyuGin, JL Studio, Chao Shang Chao, SingleThread, Addison, The Fat Duck, Arpège",
+      "reason": "현재 3스타 여부와 무관하게 한국/추적 셰프의 근무 경력 연결이 데이터에 없음(단순 언급·협업·방문)"
+    }
+  ],
+  "kitchens": [
+    {
+      "id": "mingles",
+      "name_ko": "밍글스",
+      "name_en": "Mingles",
+      "country": "KR",
+      "city": "서울",
+      "chef_ko": "강민구",
+      "chef_en": "Mingoo Kang",
+      "categories": [
+        "michelin_3star_kr"
+      ],
+      "michelin_status": "서울 3스타 (2026, 현재)",
+      "has_operating_restaurant": true,
+      "existing_kitchen_id": "mingles",
+      "existing_restaurant_id": "mingles_r",
+      "linked_restaurants_in_seed": [
+        {
+          "id": "layered",
+          "name": "레이어드",
+          "chef": "박성배",
+          "lineage_status": "conflict"
+        },
+        {
+          "id": "mamalee",
+          "name": "마마리",
+          "chef": "송하슬람 (宋夏瑟蘭)",
+          "lineage_status": "verified"
+        },
+        {
+          "id": "matthew",
+          "name": "매튜",
+          "chef": "이원석",
+          "lineage_status": "verified"
+        },
+        {
+          "id": "matteo",
+          "name": "마테오견문록",
+          "chef": "신왕열",
+          "lineage_status": "verified"
+        },
+        {
+          "id": "vinho",
+          "name": "빈호",
+          "chef": "전성빈",
+          "lineage_status": "verified"
+        },
+        {
+          "id": "finz",
+          "name": "핀즈",
+          "chef": "김범주 (파티시에)",
+          "lineage_status": "verified"
+        },
+        {
+          "id": "mowa",
+          "name": "모와",
+          "chef": "문원기",
+          "lineage_status": "verified"
+        }
+      ],
+      "verified_alumni_count": 6,
+      "parent_3star_ids": [
+        "martin-berasategui"
+      ],
+      "display_ready": true,
+      "sources": [
+        "https://guide.michelin.com/kr/ko/seoul-capital-area/kr-seoul/restaurant/mingles",
+        "https://guide.michelin.com/en/restaurants/3-stars-michelin",
+        "https://the50.com/restaurants/best-in-the-world/the-list/mingles.html"
+      ],
+      "notes": "강민구 셰프가 스페인 Martín Berasategui에서 수련 (the50 인용문, seed Nobu 항목 ai_reviewed).",
+      "other_restaurants": []
+    },
+    {
+      "id": "mosu",
+      "name_ko": "모수",
+      "name_en": "Mosu",
+      "country": "KR",
+      "city": "서울",
+      "chef_ko": "안성재",
+      "chef_en": "Sung Anh",
+      "categories": [
+        "michelin_3star_kr"
+      ],
+      "michelin_status": "서울 3스타 이력(4년 연속) → 2024 폐업 → 재오픈 후 2026 2스타",
+      "has_operating_restaurant": true,
+      "existing_kitchen_id": "mosu",
+      "existing_restaurant_id": "mosu_r",
+      "linked_restaurants_in_seed": [
+        {
+          "id": "soseoul",
+          "name": "소설한남",
+          "chef": "엄태철",
+          "lineage_status": "verified"
+        },
+        {
+          "id": "bornyon",
+          "name": "본연",
+          "chef": "배경준",
+          "lineage_status": "verified"
+        },
+        {
+          "id": "trid",
+          "name": "트리드",
+          "chef": "강승원",
+          "lineage_status": "verified"
+        },
+        {
+          "id": "mils",
+          "name": "밀스",
+          "chef": "정영훈",
+          "lineage_status": "verified"
+        },
+        {
+          "id": "mao",
+          "name": "마오",
+          "chef": "정영훈",
+          "lineage_status": "verified"
+        }
+      ],
+      "verified_alumni_count": 5,
+      "parent_3star_ids": [
+        "the-french-laundry",
+        "benu"
+      ],
+      "display_ready": true,
+      "sources": [
+        "https://guide.michelin.com/kr/ko/seoul-capital-area/kr-seoul/restaurant/mosu",
+        "https://www.spotvnews.co.kr/news/articleView.html?idxno=802090"
+      ],
+      "notes": "안성재 셰프: 미국 더 프렌치 런드리와 베누 경력 (seed 베누 항목 ai_reviewed 인용문).",
+      "other_restaurants": []
+    },
+    {
+      "id": "jungsik",
+      "name_ko": "정식당",
+      "name_en": "Jungsik",
+      "country": "KR",
+      "city": "서울 (뉴욕 지점 3스타)",
+      "chef_ko": "임정식",
+      "chef_en": "Yim Jungsik",
+      "categories": [
+        "michelin_3star_kr",
+        "michelin_3star_global"
+      ],
+      "michelin_status": "뉴욕 Jungsik New York 3스타 (2026 유지) / 서울 정식당 2스타 (2026)",
+      "has_operating_restaurant": true,
+      "existing_kitchen_id": "jungsik",
+      "existing_restaurant_id": "jungsik_r",
+      "linked_restaurants_in_seed": [
+        {
+          "id": "atomix",
+          "name": "아토믹스",
+          "chef": "박정현",
+          "lineage_status": "verified"
+        },
+        {
+          "id": "atoboy",
+          "name": "아토보이",
+          "chef": "박정현",
+          "lineage_status": "verified"
+        },
+        {
+          "id": "jua",
+          "name": "주아",
+          "chef": "김호영",
+          "lineage_status": "verified"
+        },
+        {
+          "id": "moono",
+          "name": "무노",
+          "chef": "김호영",
+          "lineage_status": "verified"
+        },
+        {
+          "id": "lysee",
+          "name": "리제",
+          "chef": "이은지",
+          "lineage_status": "verified"
+        },
+        {
+          "id": "midolim",
+          "name": "미도림",
+          "chef": "박준희",
+          "lineage_status": "verified"
+        },
+        {
+          "id": "nooyster",
+          "name": "노 오이스터 (No Oyster)",
+          "chef": "김기재",
+          "lineage_status": "unverified"
+        },
+        {
+          "id": "goum",
+          "name": "고움",
+          "chef": "정식당 출신 셰프 (이름 미기재)",
+          "lineage_status": "unverified"
+        }
+      ],
+      "verified_alumni_count": 6,
+      "parent_3star_ids": [],
+      "display_ready": true,
+      "sources": [
+        "https://guide.michelin.com/kr/ko/seoul-capital-area/kr-seoul/restaurant/jungsik511965",
+        "https://guide.michelin.com/en/restaurants/3-stars-michelin",
+        "https://ny.eater.com/news/415507/nyc-michelin-awards-2026"
+      ],
+      "notes": "3스타는 뉴욕 지점 기준. 서울 본점은 2스타.",
+      "other_restaurants": []
+    },
+    {
+      "id": "layeon",
+      "name_ko": "라연",
+      "name_en": "La Yeon",
+      "country": "KR",
+      "city": "서울",
+      "chef_ko": "김성일·차도영",
+      "chef_en": null,
+      "categories": [
+        "michelin_3star_kr"
+      ],
+      "michelin_status": "서울 3스타 이력 (2016~2022, 7년 연속) → 2023~ 2스타",
+      "has_operating_restaurant": true,
+      "existing_kitchen_id": "layeon",
+      "existing_restaurant_id": "layeon_r",
+      "linked_restaurants_in_seed": [],
+      "verified_alumni_count": 0,
+      "parent_3star_ids": [],
+      "display_ready": true,
+      "sources": [
+        "https://guide.michelin.com/kr/ko/seoul-capital-area/kr-seoul/restaurant/la-yeon",
+        "https://biz.heraldcorp.com/article/10689218"
+      ],
+      "notes": "seed 연결 출신 식당 0곳. [2026-12-23 JunTae 지시로 우선 노출 전환]",
+      "other_restaurants": []
+    },
+    {
+      "id": "gaon",
+      "name_ko": "가온",
+      "name_en": "Gaon",
+      "country": "KR",
+      "city": "서울",
+      "chef_ko": "김병진 (전 총괄)",
+      "chef_en": null,
+      "categories": [
+        "michelin_3star_kr"
+      ],
+      "michelin_status": "서울 3스타 이력 (2016~2022) / 2023-01-01부터 무기한 휴업, 2026 미쉐린 서울 목록에 없음",
+      "has_operating_restaurant": false,
+      "existing_kitchen_id": "gaon",
+      "existing_restaurant_id": null,
+      "linked_restaurants_in_seed": [
+        {
+          "id": "gaongaok",
+          "name": "가온가옥",
+          "chef": "박상진",
+          "lineage_status": "related"
+        },
+        {
+          "id": "arari",
+          "name": "아라리",
+          "chef": "이지우",
+          "lineage_status": "related"
+        }
+      ],
+      "verified_alumni_count": 0,
+      "parent_3star_ids": [],
+      "display_ready": true,
+      "sources": [
+        "https://en.wikipedia.org/wiki/Gaon_(restaurant)",
+        "https://v.daum.net/v/fRacDgWIZ7"
+      ],
+      "notes": "연결 2곳(가온가옥·아라리)은 lineage_status=related(가온소사이어티 브랜드)로 독립 출신이 아님. 가온 자체는 휴업 중 → 공개 노출 보류 권장. [2026-12-23 JunTae 지시로 우선 노출 전환]",
+      "other_restaurants": [],
+      "display_note": "휴업 중(2023~) + 연결 2곳이 related(같은 운영사 브랜드) → 노출 보류, 준태님 확인 필요"
+    },
+    {
+      "id": "the-french-laundry",
+      "name_ko": "프렌치 런드리",
+      "name_en": "The French Laundry",
+      "country": "US",
+      "city": "Yountville, CA",
+      "chef_ko": null,
+      "chef_en": "Thomas Keller",
+      "categories": [
+        "michelin_3star_global"
+      ],
+      "michelin_status": "현재 3스타 (저장 목록 2026-12-19)",
+      "has_operating_restaurant": true,
+      "existing_kitchen_id": null,
+      "existing_restaurant_id": null,
+      "linked_restaurants_in_seed": [
+        {
+          "id": "evett_r",
+          "name": "에빗",
+          "chef": "조셉 리저우드"
+        },
+        {
+          "id": "san",
+          "name": "레스토랑 산",
+          "chef": "조승현"
+        },
+        {
+          "id": "mosu_r",
+          "name": "모수",
+          "chef": "안성재"
+        },
+        {
+          "id": "arari",
+          "name": "아라리",
+          "chef": "이지우"
+        }
+      ],
+      "verified_alumni_count": null,
+      "parent_3star_ids": [],
+      "display_ready": true,
+      "sources": [
+        "https://guide.michelin.com/en/restaurants/3-stars-michelin",
+        "http://enewstoday.co.kr/news/articleView.html?idxno=1623848",
+        "https://v.daum.net/v/5PJDjEFYob",
+        "https://v.daum.net/v/54mY74iPWc",
+        "https://news.sbs.co.kr/news/endPage.do?news_id=N1008448690"
+      ],
+      "notes": "현재 3스타 (저장 목록 2026-12-19).",
+      "other_restaurants": [],
+      "extra_linked_chefs": [
+        "이하성 (요리괴물)"
+      ]
+    },
+    {
+      "id": "benu",
+      "name_ko": "베누",
+      "name_en": "Benu",
+      "country": "US",
+      "city": "San Francisco",
+      "chef_ko": "코리 리",
+      "chef_en": "Corey Lee",
+      "categories": [
+        "michelin_3star_global"
+      ],
+      "michelin_status": "현재 3스타",
+      "has_operating_restaurant": true,
+      "existing_kitchen_id": null,
+      "existing_restaurant_id": "kg-87c8ba2adfb7",
+      "linked_restaurants_in_seed": [
+        {
+          "id": "san",
+          "name": "레스토랑 산",
+          "chef": "조승현"
+        },
+        {
+          "id": "eatanic",
+          "name": "이타닉 가든",
+          "chef": "손종원"
+        },
+        {
+          "id": "lamant",
+          "name": "라망 시크레",
+          "chef": "손종원"
+        },
+        {
+          "id": "mosu_r",
+          "name": "모수",
+          "chef": "안성재"
+        }
+      ],
+      "verified_alumni_count": null,
+      "parent_3star_ids": [],
+      "display_ready": true,
+      "sources": [
+        "https://guide.michelin.com/en/restaurants/3-stars-michelin",
+        "https://mk.co.kr/news/business/11980941",
+        "https://thinkfood.co.kr/news/articleView.html?idxno=201731",
+        "https://wikitree.co.kr/articles/1108192"
+      ],
+      "notes": "현재 3스타. seed restaurants에 베누(kg-87c8ba2adfb7) 페이지가 이미 있음 → 모태 주방 승격 후보.",
+      "other_restaurants": [],
+      "extra_linked_chefs": []
+    },
+    {
+      "id": "per-se",
+      "name_ko": "퍼 세",
+      "name_en": "Per Se",
+      "country": "US",
+      "city": "New York",
+      "chef_ko": null,
+      "chef_en": "Thomas Keller",
+      "categories": [
+        "michelin_3star_global"
+      ],
+      "michelin_status": "현재 3스타",
+      "has_operating_restaurant": true,
+      "existing_kitchen_id": null,
+      "existing_restaurant_id": null,
+      "linked_restaurants_in_seed": [
+        {
+          "id": "soigne_r",
+          "name": "스와니예",
+          "chef": "이준"
+        }
+      ],
+      "verified_alumni_count": null,
+      "parent_3star_ids": [],
+      "display_ready": true,
+      "sources": [
+        "https://guide.michelin.com/en/restaurants/3-stars-michelin",
+        "https://marieclairekorea.com/culture/lifestyle/2025/11/netflix-13",
+        "https://guide.michelin.com/kr/ko/article/people/first-day-we-got-our-stars-jun-lee-of-soigne",
+        "http://sisacast.kr/news/articleView.html?idxno=79677"
+      ],
+      "notes": "현재 3스타.",
+      "other_restaurants": [],
+      "extra_linked_chefs": [
+        "심성철 (뉴욕 코치 KOCHI, 흑백요리사2 백수저)"
+      ]
+    },
+    {
+      "id": "quince",
+      "name_ko": "퀸스",
+      "name_en": "Quince",
+      "country": "US",
+      "city": "San Francisco",
+      "chef_ko": null,
+      "chef_en": null,
+      "categories": [
+        "michelin_3star_global"
+      ],
+      "michelin_status": "현재 3스타",
+      "has_operating_restaurant": true,
+      "existing_kitchen_id": null,
+      "existing_restaurant_id": "kg-9227ee7782e5",
+      "linked_restaurants_in_seed": [
+        {
+          "id": "eatanic",
+          "name": "이타닉 가든",
+          "chef": "손종원"
+        },
+        {
+          "id": "lamant",
+          "name": "라망 시크레",
+          "chef": "손종원"
+        }
+      ],
+      "verified_alumni_count": null,
+      "parent_3star_ids": [],
+      "display_ready": true,
+      "sources": [
+        "https://guide.michelin.com/en/restaurants/3-stars-michelin",
+        "https://shinsegaegroupnewsroom.com/escape-hotel-michelin-star",
+        "https://fnnews.com/news/202512280630229240"
+      ],
+      "notes": "현재 3스타. seed restaurants에 퀸스(kg-9227ee7782e5) 있음.",
+      "other_restaurants": [],
+      "extra_linked_chefs": []
+    },
+    {
+      "id": "noma",
+      "name_ko": "노마",
+      "name_en": "Noma",
+      "country": "DK",
+      "city": "Copenhagen",
+      "chef_ko": null,
+      "chef_en": "René Redzepi",
+      "categories": [
+        "michelin_3star_global"
+      ],
+      "michelin_status": "현재 3스타 목록(2026-12-19 저장본)에는 없음 → 과거 3스타/세계 1위 이력 기준",
+      "has_operating_restaurant": true,
+      "existing_kitchen_id": null,
+      "existing_restaurant_id": null,
+      "linked_restaurants_in_seed": [
+        {
+          "id": "eatanic",
+          "name": "이타닉 가든",
+          "chef": "손종원"
+        },
+        {
+          "id": "lamant",
+          "name": "라망 시크레",
+          "chef": "손종원"
+        }
+      ],
+      "verified_alumni_count": null,
+      "parent_3star_ids": [],
+      "display_ready": true,
+      "sources": [
+        "https://biz.heraldcorp.com/article/10912873",
+        "https://fnnews.com/news/202512280630229240",
+        "https://etoday.co.kr/news/view/2236732"
+      ],
+      "notes": "현재 3스타 목록(2026-12-19 저장본)에는 없음 → 과거 3스타/세계 1위 이력 기준. 노출 전 3스타 이력 출처 1건 추가 확인 권장.",
+      "other_restaurants": [],
+      "extra_linked_chefs": [
+        "정혜민 (노마 인턴·테스트 키친)",
+        "크리스티안 바우만 (노마 출신 한국계, 밍글스 협업)"
+      ]
+    },
+    {
+      "id": "jordnaer",
+      "name_ko": "요드니에",
+      "name_en": "Jordnær",
+      "country": "DK",
+      "city": "Gentofte",
+      "chef_ko": null,
+      "chef_en": null,
+      "categories": [
+        "michelin_3star_global"
+      ],
+      "michelin_status": "현재 3스타",
+      "has_operating_restaurant": true,
+      "existing_kitchen_id": null,
+      "existing_restaurant_id": null,
+      "linked_restaurants_in_seed": [
+        {
+          "id": "belong",
+          "name": "빌롱",
+          "chef": "신용우"
+        }
+      ],
+      "verified_alumni_count": null,
+      "parent_3star_ids": [],
+      "display_ready": true,
+      "sources": [
+        "https://guide.michelin.com/en/restaurants/3-stars-michelin",
+        "https://inews24.com/view/zp/2011409",
+        "https://financialpost.co.kr/news/articleView.html?idxno=278458"
+      ],
+      "notes": "현재 3스타. 신용우(빌롱) 경력.",
+      "other_restaurants": [],
+      "extra_linked_chefs": []
+    },
+    {
+      "id": "l-enclume",
+      "name_ko": "렁클룸",
+      "name_en": "L'Enclume",
+      "country": "GB",
+      "city": "Cartmel",
+      "chef_ko": null,
+      "chef_en": null,
+      "categories": [
+        "michelin_3star_global"
+      ],
+      "michelin_status": "현재 3스타",
+      "has_operating_restaurant": true,
+      "existing_kitchen_id": null,
+      "existing_restaurant_id": null,
+      "linked_restaurants_in_seed": [
+        {
+          "id": "belong",
+          "name": "빌롱",
+          "chef": "신용우"
+        }
+      ],
+      "verified_alumni_count": null,
+      "parent_3star_ids": [],
+      "display_ready": true,
+      "sources": [
+        "https://guide.michelin.com/en/restaurants/3-stars-michelin",
+        "https://insight.co.kr/news/576313",
+        "https://inews24.com/view/zp/2011409"
+      ],
+      "notes": "현재 3스타. 신용우(빌롱) 경력.",
+      "other_restaurants": [],
+      "extra_linked_chefs": []
+    },
+    {
+      "id": "eleven-madison-park",
+      "name_ko": "일레븐 매디슨 파크",
+      "name_en": "Eleven Madison Park",
+      "country": "US",
+      "city": "New York",
+      "chef_ko": null,
+      "chef_en": null,
+      "categories": [
+        "michelin_3star_global"
+      ],
+      "michelin_status": "현재 3스타",
+      "has_operating_restaurant": true,
+      "existing_kitchen_id": null,
+      "existing_restaurant_id": null,
+      "linked_restaurants_in_seed": [],
+      "verified_alumni_count": null,
+      "parent_3star_ids": [],
+      "display_ready": true,
+      "sources": [
+        "https://guide.michelin.com/en/restaurants/3-stars-michelin",
+        "https://bntnews.co.kr/article/view/bnt202512160153",
+        "https://fnnews.com/news/202608031054153918"
+      ],
+      "notes": "현재 3스타. 연결 셰프의 식당(송훈파크)은 seed에 없음. [2026-12-23 JunTae 지시로 우선 노출 전환]",
+      "other_restaurants": [],
+      "extra_linked_chefs": [
+        "송훈 (제주 송훈파크/크라운돼지, 흑백요리사2 백수저) — EMP 수셰프 역임"
+      ]
+    },
+    {
+      "id": "martin-berasategui",
+      "name_ko": "마르틴 베라사테기",
+      "name_en": "Martín Berasategui",
+      "country": "ES",
+      "city": "Lasarte-Oria",
+      "chef_ko": null,
+      "chef_en": null,
+      "categories": [
+        "michelin_3star_global"
+      ],
+      "michelin_status": "현재 3스타",
+      "has_operating_restaurant": true,
+      "existing_kitchen_id": null,
+      "existing_restaurant_id": null,
+      "linked_restaurants_in_seed": [
+        {
+          "id": "mingles_r",
+          "name": "밍글스",
+          "chef": "강민구"
+        }
+      ],
+      "verified_alumni_count": null,
+      "parent_3star_ids": [],
+      "display_ready": true,
+      "sources": [
+        "https://guide.michelin.com/en/restaurants/3-stars-michelin",
+        "https://the50.com/restaurants/best-in-the-world/the-list/mingles.html"
+      ],
+      "notes": "현재 3스타.",
+      "other_restaurants": [],
+      "extra_linked_chefs": []
+    },
+    {
+      "id": "the-ledbury",
+      "name_ko": "더 레드버리",
+      "name_en": "The Ledbury",
+      "country": "GB",
+      "city": "London",
+      "chef_ko": null,
+      "chef_en": null,
+      "categories": [
+        "michelin_3star_global"
+      ],
+      "michelin_status": "현재 3스타(저장 목록)",
+      "has_operating_restaurant": true,
+      "existing_kitchen_id": null,
+      "existing_restaurant_id": null,
+      "linked_restaurants_in_seed": [
+        {
+          "id": "evett_r",
+          "name": "에빗",
+          "chef": "조셉 리저우드"
+        }
+      ],
+      "verified_alumni_count": null,
+      "parent_3star_ids": [],
+      "display_ready": true,
+      "sources": [
+        "https://guide.michelin.com/en/restaurants/3-stars-michelin",
+        "https://www.restaurantevett.com/team-evett",
+        "http://enewstoday.co.kr/news/articleView.html?idxno=1357136",
+        "https://celebinfluencernews.com/news/articleView.html?idxno=1061"
+      ],
+      "notes": "현재 3스타(저장 목록). 국내 기사는 조셉·박정현 재직 당시 2스타로 표기 → 3스타 이력 기준 포함, 표기 시 \"현 3스타\" 명시 권장.",
+      "other_restaurants": [],
+      "extra_linked_chefs": [
+        "박정현 (아토믹스) — 기사상 \"미쉐린 2스타\" 시절 경력"
+      ]
+    },
+    {
+      "id": "geranium",
+      "name_ko": "제라늄",
+      "name_en": "Geranium",
+      "country": "DK",
+      "city": "Copenhagen",
+      "chef_ko": null,
+      "chef_en": null,
+      "categories": [
+        "michelin_3star_global"
+      ],
+      "michelin_status": "현재 3스타",
+      "has_operating_restaurant": true,
+      "existing_kitchen_id": null,
+      "existing_restaurant_id": null,
+      "linked_restaurants_in_seed": [
+        {
+          "id": "atomix",
+          "name": "아토믹스",
+          "chef": "박정현(대표) / 이하성(전 수셰프)"
+        }
+      ],
+      "verified_alumni_count": null,
+      "parent_3star_ids": [],
+      "display_ready": true,
+      "sources": [
+        "https://guide.michelin.com/en/restaurants/3-stars-michelin",
+        "http://enewstoday.co.kr/news/articleView.html?idxno=2461334"
+      ],
+      "notes": "현재 3스타. 이하성 셰프 경력(아토믹스 전 수셰프).",
+      "other_restaurants": [],
+      "extra_linked_chefs": []
+    },
+    {
+      "id": "da-vittorio",
+      "name_ko": "다 비토리오",
+      "name_en": "Da Vittorio",
+      "country": "IT",
+      "city": "Brusaporto (Bergamo)",
+      "chef_ko": null,
+      "chef_en": null,
+      "categories": [
+        "michelin_3star_global"
+      ],
+      "michelin_status": "현재 3스타",
+      "has_operating_restaurant": true,
+      "existing_kitchen_id": null,
+      "existing_restaurant_id": null,
+      "linked_restaurants_in_seed": [],
+      "verified_alumni_count": null,
+      "parent_3star_ids": [],
+      "display_ready": true,
+      "sources": [
+        "https://guide.michelin.com/en/restaurants/3-stars-michelin",
+        "https://mingchu.io/people/article-korean/2072"
+      ],
+      "notes": "현재 3스타. 연결 셰프의 식당이 seed restaurants에 없음 → 연결 약함. [2026-12-23 JunTae 지시로 우선 노출 전환]",
+      "other_restaurants": [],
+      "extra_linked_chefs": [
+        "박수지 (페이스트리, 약 1년 근무)"
+      ]
+    },
+    {
+      "id": "yun-seoul",
+      "name_ko": "윤서울",
+      "name_en": "YUN",
+      "country": "KR",
+      "city": "서울 강남",
+      "chef_ko": "김도윤",
+      "chef_en": "Kim Doyun",
+      "categories": [
+        "ccw_s1_white",
+        "ccw_s2_white"
+      ],
+      "michelin_status": "1스타 (미쉐린 가이드 서울 목록, 저장본 2026-12-19)",
+      "has_operating_restaurant": true,
+      "existing_kitchen_id": null,
+      "existing_restaurant_id": "kg-c1e5ca85f2ab",
+      "linked_restaurants_in_seed": [],
+      "verified_alumni_count": null,
+      "parent_3star_ids": [],
+      "display_ready": true,
+      "sources": [
+        "https://namu.wiki/w/%ED%9D%91%EB%B0%B1%EC%9A%94%EB%A6%AC%EC%82%AC:%20%EC%9A%94%EB%A6%AC%20%EA%B3%84%EA%B8%89%20%EC%A0%84%EC%9F%81(%EC%8B%9C%EC%A6%8C%201)/%EC%B0%B8%EA%B0%80%EC%9E%90",
+        "https://tali.kr/%ED%9D%91%EB%B0%B1%EC%9A%94%EB%A6%AC%EC%82%AC-%EC%B6%9C%EC%97%B0%EC%A7%84-%EC%8B%9D%EB%8B%B9-%EB%B0%B1%EC%88%98%EC%A0%80-%ED%9D%91%EC%88%98%EC%A0%80",
+        "https://namu.wiki/w/%ED%9D%91%EB%B0%B1%EC%9A%94%EB%A6%AC%EC%82%AC:%20%EC%9A%94%EB%A6%AC%20%EA%B3%84%EA%B8%89%20%EC%A0%84%EC%9F%81(%EC%8B%9C%EC%A6%8C%202)/%EC%B0%B8%EA%B0%80%EC%9E%90"
+      ],
+      "notes": "시즌2 히든 백수저로 재출연.",
+      "other_restaurants": [
+        "면서울"
+      ]
+    },
+    {
+      "id": "morino-aruyo",
+      "name_ko": "모리노아루요",
+      "name_en": "Morino Aruyo",
+      "country": "KR",
+      "city": "제주 애월",
+      "chef_ko": "김승민",
+      "chef_en": "Kim Seungmin",
+      "categories": [
+        "ccw_s1_white"
+      ],
+      "michelin_status": "미쉐린 서울 목록(저장본 2026-12-19)에서 확인 안 됨",
+      "has_operating_restaurant": true,
+      "existing_kitchen_id": null,
+      "existing_restaurant_id": null,
+      "linked_restaurants_in_seed": [],
+      "verified_alumni_count": null,
+      "parent_3star_ids": [],
+      "display_ready": true,
+      "sources": [
+        "https://namu.wiki/w/%ED%9D%91%EB%B0%B1%EC%9A%94%EB%A6%AC%EC%82%AC:%20%EC%9A%94%EB%A6%AC%20%EA%B3%84%EA%B8%89%20%EC%A0%84%EC%9F%81(%EC%8B%9C%EC%A6%8C%201)/%EC%B0%B8%EA%B0%80%EC%9E%90",
+        "https://tali.kr/%ED%9D%91%EB%B0%B1%EC%9A%94%EB%A6%AC%EC%82%AC-%EC%B6%9C%EC%97%B0%EC%A7%84-%EC%8B%9D%EB%8B%B9-%EB%B0%B1%EC%88%98%EC%A0%80-%ED%9D%91%EC%88%98%EC%A0%80"
+      ],
+      "notes": null,
+      "other_restaurants": []
+    },
+    {
+      "id": "localit",
+      "name_ko": "로컬릿",
+      "name_en": "Localit",
+      "country": "KR",
+      "city": "서울 성동",
+      "chef_ko": "남정석",
+      "chef_en": "Nam Jeongseok",
+      "categories": [
+        "ccw_s1_white"
+      ],
+      "michelin_status": "미쉐린 서울 목록(저장본 2026-12-19)에서 확인 안 됨",
+      "has_operating_restaurant": true,
+      "existing_kitchen_id": null,
+      "existing_restaurant_id": null,
+      "linked_restaurants_in_seed": [],
+      "verified_alumni_count": null,
+      "parent_3star_ids": [],
+      "display_ready": true,
+      "sources": [
+        "https://namu.wiki/w/%ED%9D%91%EB%B0%B1%EC%9A%94%EB%A6%AC%EC%82%AC:%20%EC%9A%94%EB%A6%AC%20%EA%B3%84%EA%B8%89%20%EC%A0%84%EC%9F%81(%EC%8B%9C%EC%A6%8C%201)/%EC%B0%B8%EA%B0%80%EC%9E%90",
+        "https://tali.kr/%ED%9D%91%EB%B0%B1%EC%9A%94%EB%A6%AC%EC%82%AC-%EC%B6%9C%EC%97%B0%EC%A7%84-%EC%8B%9D%EB%8B%B9-%EB%B0%B1%EC%88%98%EC%A0%80-%ED%9D%91%EC%88%98%EC%A0%80"
+      ],
+      "notes": null,
+      "other_restaurants": [
+        "그린볼 (강릉)"
+      ]
+    },
+    {
+      "id": "aux-petits-verres",
+      "name_ko": "오쁘띠베르",
+      "name_en": "Aux Petits Verres",
+      "country": "KR",
+      "city": "서울 종로",
+      "chef_ko": "박준우",
+      "chef_en": "Park Junwoo",
+      "categories": [
+        "ccw_s1_white"
+      ],
+      "michelin_status": "미쉐린 서울 목록(저장본 2026-12-19)에서 확인 안 됨",
+      "has_operating_restaurant": true,
+      "existing_kitchen_id": null,
+      "existing_restaurant_id": null,
+      "linked_restaurants_in_seed": [],
+      "verified_alumni_count": null,
+      "parent_3star_ids": [],
+      "display_ready": true,
+      "sources": [
+        "https://namu.wiki/w/%ED%9D%91%EB%B0%B1%EC%9A%94%EB%A6%AC%EC%82%AC:%20%EC%9A%94%EB%A6%AC%20%EA%B3%84%EA%B8%89%20%EC%A0%84%EC%9F%81(%EC%8B%9C%EC%A6%8C%201)/%EC%B0%B8%EA%B0%80%EC%9E%90",
+        "https://tali.kr/%ED%9D%91%EB%B0%B1%EC%9A%94%EB%A6%AC%EC%82%AC-%EC%B6%9C%EC%97%B0%EC%A7%84-%EC%8B%9D%EB%8B%B9-%EB%B0%B1%EC%88%98%EC%A0%80-%ED%9D%91%EC%88%98%EC%A0%80"
+      ],
+      "notes": "디저트 카페.",
+      "other_restaurants": []
+    },
+    {
+      "id": "gitdeun",
+      "name_ko": "깃든",
+      "name_en": "Gitdeun",
+      "country": "KR",
+      "city": "서울 강북",
+      "chef_ko": "방기수",
+      "chef_en": "Bang Kisoo",
+      "categories": [
+        "ccw_s1_white"
+      ],
+      "michelin_status": "미쉐린 서울 목록(저장본 2026-12-19)에서 확인 안 됨",
+      "has_operating_restaurant": true,
+      "existing_kitchen_id": null,
+      "existing_restaurant_id": null,
+      "linked_restaurants_in_seed": [],
+      "verified_alumni_count": null,
+      "parent_3star_ids": [],
+      "display_ready": true,
+      "sources": [
+        "https://namu.wiki/w/%ED%9D%91%EB%B0%B1%EC%9A%94%EB%A6%AC%EC%82%AC:%20%EC%9A%94%EB%A6%AC%20%EA%B3%84%EA%B8%89%20%EC%A0%84%EC%9F%81(%EC%8B%9C%EC%A6%8C%201)/%EC%B0%B8%EA%B0%80%EC%9E%90",
+        "https://tali.kr/%ED%9D%91%EB%B0%B1%EC%9A%94%EB%A6%AC%EC%82%AC-%EC%B6%9C%EC%97%B0%EC%A7%84-%EC%8B%9D%EB%8B%B9-%EB%B0%B1%EC%88%98%EC%A0%80-%ED%9D%91%EC%88%98%EC%A0%80"
+      ],
+      "notes": "sportskeeda는 방기수를 비채나로 표기했으나 국내 출처(tali·namu)는 깃든. 방기수는 前 비채나 총괄.",
+      "other_restaurants": []
+    },
+    {
+      "id": "gamae-ilsik",
+      "name_ko": "가매일식",
+      "name_en": "Gamae Ilsik",
+      "country": "KR",
+      "city": "광주 서구",
+      "chef_ko": "안유성",
+      "chef_en": "Ahn Youseong",
+      "categories": [
+        "ccw_s1_white"
+      ],
+      "michelin_status": "미쉐린 서울 목록(저장본 2026-12-19)에서 확인 안 됨",
+      "has_operating_restaurant": true,
+      "existing_kitchen_id": null,
+      "existing_restaurant_id": null,
+      "linked_restaurants_in_seed": [],
+      "verified_alumni_count": null,
+      "parent_3star_ids": [],
+      "display_ready": true,
+      "sources": [
+        "https://namu.wiki/w/%ED%9D%91%EB%B0%B1%EC%9A%94%EB%A6%AC%EC%82%AC:%20%EC%9A%94%EB%A6%AC%20%EA%B3%84%EA%B8%89%20%EC%A0%84%EC%9F%81(%EC%8B%9C%EC%A6%8C%201)/%EC%B0%B8%EA%B0%80%EC%9E%90",
+        "https://tali.kr/%ED%9D%91%EB%B0%B1%EC%9A%94%EB%A6%AC%EC%82%AC-%EC%B6%9C%EC%97%B0%EC%A7%84-%EC%8B%9D%EB%8B%B9-%EB%B0%B1%EC%88%98%EC%A0%80-%ED%9D%91%EC%88%98%EC%A0%80"
+      ],
+      "notes": null,
+      "other_restaurants": [
+        "광주옥1947",
+        "장수나주곰탕",
+        "장수회관"
+      ]
+    },
+    {
+      "id": "610-magnolia",
+      "name_ko": "610 매그놀리아",
+      "name_en": "610 Magnolia",
+      "country": "US",
+      "city": "Louisville, KY",
+      "chef_ko": "에드워드 리",
+      "chef_en": "Edward Lee",
+      "categories": [
+        "ccw_s1_white"
+      ],
+      "michelin_status": "미쉐린 서울 목록(저장본 2026-12-19)에서 확인 안 됨",
+      "has_operating_restaurant": true,
+      "existing_kitchen_id": null,
+      "existing_restaurant_id": null,
+      "linked_restaurants_in_seed": [],
+      "verified_alumni_count": null,
+      "parent_3star_ids": [],
+      "display_ready": true,
+      "sources": [
+        "https://namu.wiki/w/%ED%9D%91%EB%B0%B1%EC%9A%94%EB%A6%AC%EC%82%AC:%20%EC%9A%94%EB%A6%AC%20%EA%B3%84%EA%B8%89%20%EC%A0%84%EC%9F%81(%EC%8B%9C%EC%A6%8C%201)/%EC%B0%B8%EA%B0%80%EC%9E%90",
+        "https://tali.kr/%ED%9D%91%EB%B0%B1%EC%9A%94%EB%A6%AC%EC%82%AC-%EC%B6%9C%EC%97%B0%EC%A7%84-%EC%8B%9D%EB%8B%B9-%EB%B0%B1%EC%88%98%EC%A0%80-%ED%9D%91%EC%88%98%EC%A0%80"
+      ],
+      "notes": null,
+      "other_restaurants": [
+        "Nami Modern Korean Steakhouse",
+        "Succotash Prime"
+      ]
+    },
+    {
+      "id": "hongbokak",
+      "name_ko": "홍보각",
+      "name_en": "Hong Bo Gak",
+      "country": "KR",
+      "city": "서울 강남 앰배서더",
+      "chef_ko": "여경래",
+      "chef_en": "Yeo Kyungrae",
+      "categories": [
+        "ccw_s1_white",
+        "ccw_s3_white"
+      ],
+      "michelin_status": "미쉐린 서울 목록(저장본 2026-12-19)에서 확인 안 됨",
+      "has_operating_restaurant": true,
+      "existing_kitchen_id": null,
+      "existing_restaurant_id": null,
+      "linked_restaurants_in_seed": [],
+      "verified_alumni_count": null,
+      "parent_3star_ids": [],
+      "display_ready": true,
+      "sources": [
+        "https://namu.wiki/w/%ED%9D%91%EB%B0%B1%EC%9A%94%EB%A6%AC%EC%82%AC:%20%EC%9A%94%EB%A6%AC%20%EA%B3%84%EA%B8%89%20%EC%A0%84%EC%9F%81(%EC%8B%9C%EC%A6%8C%201)/%EC%B0%B8%EA%B0%80%EC%9E%90",
+        "https://tali.kr/%ED%9D%91%EB%B0%B1%EC%9A%94%EB%A6%AC%EC%82%AC-%EC%B6%9C%EC%97%B0%EC%A7%84-%EC%8B%9D%EB%8B%B9-%EB%B0%B1%EC%88%98%EC%A0%80-%ED%9D%91%EC%88%98%EC%A0%80",
+        "https://www.breaknews.com/1262846"
+      ],
+      "notes": "시즌3 백수저 식당으로 재출연.",
+      "other_restaurants": []
+    },
+    {
+      "id": "chinmil-jeju",
+      "name_ko": "친밀 제주",
+      "name_en": "Chinmil Jeju",
+      "country": "KR",
+      "city": "제주 조천",
+      "chef_ko": "오세득",
+      "chef_en": "Oh Seduk",
+      "categories": [
+        "ccw_s1_white"
+      ],
+      "michelin_status": "미쉐린 서울 목록(저장본 2026-12-19)에서 확인 안 됨",
+      "has_operating_restaurant": true,
+      "existing_kitchen_id": null,
+      "existing_restaurant_id": null,
+      "linked_restaurants_in_seed": [],
+      "verified_alumni_count": null,
+      "parent_3star_ids": [],
+      "display_ready": true,
+      "sources": [
+        "https://namu.wiki/w/%ED%9D%91%EB%B0%B1%EC%9A%94%EB%A6%AC%EC%82%AC:%20%EC%9A%94%EB%A6%AC%20%EA%B3%84%EA%B8%89%20%EC%A0%84%EC%9F%81(%EC%8B%9C%EC%A6%8C%201)/%EC%B0%B8%EA%B0%80%EC%9E%90",
+        "https://tali.kr/%ED%9D%91%EB%B0%B1%EC%9A%94%EB%A6%AC%EC%82%AC-%EC%B6%9C%EC%97%B0%EC%A7%84-%EC%8B%9D%EB%8B%B9-%EB%B0%B1%EC%88%98%EC%A0%80-%ED%9D%91%EC%88%98%EC%A0%80"
+      ],
+      "notes": null,
+      "other_restaurants": [
+        "오팬파이어"
+      ]
+    },
+    {
+      "id": "nagyung-mushroom",
+      "name_ko": "나경버섯",
+      "name_en": "Nakyung Mushroom",
+      "country": "KR",
+      "city": "충남 부여",
+      "chef_ko": "이영숙",
+      "chef_en": "Lee Youngsook",
+      "categories": [
+        "ccw_s1_white"
+      ],
+      "michelin_status": "미쉐린 서울 목록(저장본 2026-12-19)에서 확인 안 됨",
+      "has_operating_restaurant": true,
+      "existing_kitchen_id": null,
+      "existing_restaurant_id": null,
+      "linked_restaurants_in_seed": [],
+      "verified_alumni_count": null,
+      "parent_3star_ids": [],
+      "display_ready": true,
+      "sources": [
+        "https://namu.wiki/w/%ED%9D%91%EB%B0%B1%EC%9A%94%EB%A6%AC%EC%82%AC:%20%EC%9A%94%EB%A6%AC%20%EA%B3%84%EA%B8%89%20%EC%A0%84%EC%9F%81(%EC%8B%9C%EC%A6%8C%201)/%EC%B0%B8%EA%B0%80%EC%9E%90",
+        "https://tali.kr/%ED%9D%91%EB%B0%B1%EC%9A%94%EB%A6%AC%EC%82%AC-%EC%B6%9C%EC%97%B0%EC%A7%84-%EC%8B%9D%EB%8B%B9-%EB%B0%B1%EC%88%98%EC%A0%80-%ED%9D%91%EC%88%98%EC%A0%80"
+      ],
+      "notes": "버섯 농장 겸 식당으로 알려짐 — 식당 영업 형태 재확인 권장.",
+      "other_restaurants": []
+    },
+    {
+      "id": "negi-live",
+      "name_ko": "네기라이브",
+      "name_en": "Negi Live",
+      "country": "KR",
+      "city": "서울 성수",
+      "chef_ko": "장호준",
+      "chef_en": "Jang Hojun",
+      "categories": [
+        "ccw_s1_white"
+      ],
+      "michelin_status": "미쉐린 서울 목록(저장본 2026-12-19)에서 확인 안 됨",
+      "has_operating_restaurant": true,
+      "existing_kitchen_id": null,
+      "existing_restaurant_id": null,
+      "linked_restaurants_in_seed": [],
+      "verified_alumni_count": null,
+      "parent_3star_ids": [],
+      "display_ready": true,
+      "sources": [
+        "https://namu.wiki/w/%ED%9D%91%EB%B0%B1%EC%9A%94%EB%A6%AC%EC%82%AC:%20%EC%9A%94%EB%A6%AC%20%EA%B3%84%EA%B8%89%20%EC%A0%84%EC%9F%81(%EC%8B%9C%EC%A6%8C%201)/%EC%B0%B8%EA%B0%80%EC%9E%90",
+        "https://tali.kr/%ED%9D%91%EB%B0%B1%EC%9A%94%EB%A6%AC%EC%82%AC-%EC%B6%9C%EC%97%B0%EC%A7%84-%EC%8B%9D%EB%8B%B9-%EB%B0%B1%EC%88%98%EC%A0%80-%ED%9D%91%EC%88%98%EC%A0%80"
+      ],
+      "notes": null,
+      "other_restaurants": [
+        "네기다이닝라운지",
+        "네기스키야키",
+        "네기실비",
+        "네기우나기야"
+      ]
+    },
+    {
+      "id": "tianmimi",
+      "name_ko": "티엔미미",
+      "name_en": "Tian Mi Mi",
+      "country": "KR",
+      "city": "서울 서초 강남점",
+      "chef_ko": "정지선",
+      "chef_en": "Jung Jisun",
+      "categories": [
+        "ccw_s1_white"
+      ],
+      "michelin_status": "미쉐린 서울 목록(저장본 2026-12-19)에서 확인 안 됨",
+      "has_operating_restaurant": true,
+      "existing_kitchen_id": null,
+      "existing_restaurant_id": null,
+      "linked_restaurants_in_seed": [],
+      "verified_alumni_count": null,
+      "parent_3star_ids": [],
+      "display_ready": true,
+      "sources": [
+        "https://namu.wiki/w/%ED%9D%91%EB%B0%B1%EC%9A%94%EB%A6%AC%EC%82%AC:%20%EC%9A%94%EB%A6%AC%20%EA%B3%84%EA%B8%89%20%EC%A0%84%EC%9F%81(%EC%8B%9C%EC%A6%8C%201)/%EC%B0%B8%EA%B0%80%EC%9E%90",
+        "https://tali.kr/%ED%9D%91%EB%B0%B1%EC%9A%94%EB%A6%AC%EC%82%AC-%EC%B6%9C%EC%97%B0%EC%A7%84-%EC%8B%9D%EB%8B%B9-%EB%B0%B1%EC%88%98%EC%A0%80-%ED%9D%91%EC%88%98%EC%A0%80"
+      ],
+      "notes": null,
+      "other_restaurants": [
+        "티엔미미 홍대점"
+      ]
+    },
+    {
+      "id": "evett",
+      "name_ko": "에빗",
+      "name_en": "Evett",
+      "country": "KR",
+      "city": "서울 강남",
+      "chef_ko": "조셉 리저우드",
+      "chef_en": "Joseph Lidgerwood",
+      "categories": [
+        "ccw_s1_white",
+        "ccw_s3_white"
+      ],
+      "michelin_status": "2스타 (미쉐린 가이드 서울 목록, 저장본 2026-12-19)",
+      "has_operating_restaurant": true,
+      "existing_kitchen_id": "evett",
+      "existing_restaurant_id": "evett_r",
+      "linked_restaurants_in_seed": [
+        {
+          "id": "belong",
+          "name": "빌롱",
+          "chef": "신용우",
+          "lineage_status": "verified"
+        }
+      ],
+      "verified_alumni_count": 1,
+      "parent_3star_ids": [
+        "the-french-laundry",
+        "the-ledbury"
+      ],
+      "display_ready": true,
+      "sources": [
+        "https://namu.wiki/w/%ED%9D%91%EB%B0%B1%EC%9A%94%EB%A6%AC%EC%82%AC:%20%EC%9A%94%EB%A6%AC%20%EA%B3%84%EA%B8%89%20%EC%A0%84%EC%9F%81(%EC%8B%9C%EC%A6%8C%201)/%EC%B0%B8%EA%B0%80%EC%9E%90",
+        "https://tali.kr/%ED%9D%91%EB%B0%B1%EC%9A%94%EB%A6%AC%EC%82%AC-%EC%B6%9C%EC%97%B0%EC%A7%84-%EC%8B%9D%EB%8B%B9-%EB%B0%B1%EC%88%98%EC%A0%80-%ED%9D%91%EC%88%98%EC%A0%80",
+        "https://www.breaknews.com/1262846"
+      ],
+      "notes": "프렌치 런드리(3★)·레드버리 경력. 레드버리는 국내 기사상 당시 2스타, 현재 3스타.",
+      "other_restaurants": []
+    },
+    {
+      "id": "touch-the-sky",
+      "name_ko": "프렌치 터치더스카이",
+      "name_en": "Touch the Sky",
+      "country": "KR",
+      "city": "서울 여의도 63빌딩",
+      "chef_ko": "조은주",
+      "chef_en": "Cho Eunjoo",
+      "categories": [
+        "ccw_s1_white"
+      ],
+      "michelin_status": "미쉐린 서울 목록(저장본 2026-12-19)에서 확인 안 됨",
+      "has_operating_restaurant": true,
+      "existing_kitchen_id": null,
+      "existing_restaurant_id": null,
+      "linked_restaurants_in_seed": [],
+      "verified_alumni_count": null,
+      "parent_3star_ids": [],
+      "display_ready": true,
+      "sources": [
+        "https://namu.wiki/w/%ED%9D%91%EB%B0%B1%EC%9A%94%EB%A6%AC%EC%82%AC:%20%EC%9A%94%EB%A6%AC%20%EA%B3%84%EA%B8%89%20%EC%A0%84%EC%9F%81(%EC%8B%9C%EC%A6%8C%201)/%EC%B0%B8%EA%B0%80%EC%9E%90",
+        "https://tali.kr/%ED%9D%91%EB%B0%B1%EC%9A%94%EB%A6%AC%EC%82%AC-%EC%B6%9C%EC%97%B0%EC%A7%84-%EC%8B%9D%EB%8B%B9-%EB%B0%B1%EC%88%98%EC%A0%80-%ED%9D%91%EC%88%98%EC%A0%80"
+      ],
+      "notes": null,
+      "other_restaurants": []
+    },
+    {
+      "id": "leebukbang",
+      "name_ko": "리북방",
+      "name_en": "Lee Buk Bang",
+      "country": "KR",
+      "city": "서울 마포",
+      "chef_ko": "최지형",
+      "chef_en": "Choi Jihyung",
+      "categories": [
+        "ccw_s1_white"
+      ],
+      "michelin_status": "미쉐린 선정(스타 없음) (미쉐린 가이드 서울 목록, 저장본 2026-12-19)",
+      "has_operating_restaurant": true,
+      "existing_kitchen_id": null,
+      "existing_restaurant_id": null,
+      "linked_restaurants_in_seed": [],
+      "verified_alumni_count": null,
+      "parent_3star_ids": [],
+      "display_ready": true,
+      "sources": [
+        "https://namu.wiki/w/%ED%9D%91%EB%B0%B1%EC%9A%94%EB%A6%AC%EC%82%AC:%20%EC%9A%94%EB%A6%AC%20%EA%B3%84%EA%B8%89%20%EC%A0%84%EC%9F%81(%EC%8B%9C%EC%A6%8C%201)/%EC%B0%B8%EA%B0%80%EC%9E%90",
+        "https://tali.kr/%ED%9D%91%EB%B0%B1%EC%9A%94%EB%A6%AC%EC%82%AC-%EC%B6%9C%EC%97%B0%EC%A7%84-%EC%8B%9D%EB%8B%B9-%EB%B0%B1%EC%88%98%EC%A0%80-%ED%9D%91%EC%88%98%EC%A0%80"
+      ],
+      "notes": null,
+      "other_restaurants": []
+    },
+    {
+      "id": "choidot",
+      "name_ko": "쵸이닷",
+      "name_en": "Cho.iD Dot",
+      "country": "KR",
+      "city": "서울 강남",
+      "chef_ko": "최현석",
+      "chef_en": "Choi Hyunseok",
+      "categories": [
+        "ccw_s1_white"
+      ],
+      "michelin_status": "미쉐린 서울 목록(저장본 2026-12-19)에서 확인 안 됨",
+      "has_operating_restaurant": true,
+      "existing_kitchen_id": null,
+      "existing_restaurant_id": "kg-8ee5b5e83d9c",
+      "linked_restaurants_in_seed": [],
+      "verified_alumni_count": null,
+      "parent_3star_ids": [],
+      "display_ready": true,
+      "sources": [
+        "https://namu.wiki/w/%ED%9D%91%EB%B0%B1%EC%9A%94%EB%A6%AC%EC%82%AC:%20%EC%9A%94%EB%A6%AC%20%EA%B3%84%EA%B8%89%20%EC%A0%84%EC%9F%81(%EC%8B%9C%EC%A6%8C%201)/%EC%B0%B8%EA%B0%80%EC%9E%90",
+        "https://tali.kr/%ED%9D%91%EB%B0%B1%EC%9A%94%EB%A6%AC%EC%82%AC-%EC%B6%9C%EC%97%B0%EC%A7%84-%EC%8B%9D%EB%8B%B9-%EB%B0%B1%EC%88%98%EC%A0%80-%ED%9D%91%EC%88%98%EC%A0%80"
+      ],
+      "notes": null,
+      "other_restaurants": [
+        "중앙감속기",
+        "달리아 다이닝",
+        "중앙가속기"
+      ]
+    },
+    {
+      "id": "fabri-kitchen",
+      "name_ko": "파브리키친",
+      "name_en": "Fabri Kitchen",
+      "country": "KR",
+      "city": "서울 용산",
+      "chef_ko": "파브리치오 페라리",
+      "chef_en": "Fabrizio Ferrari",
+      "categories": [
+        "ccw_s1_white"
+      ],
+      "michelin_status": "미쉐린 서울 목록(저장본 2026-12-19)에서 확인 안 됨",
+      "has_operating_restaurant": true,
+      "existing_kitchen_id": null,
+      "existing_restaurant_id": null,
+      "linked_restaurants_in_seed": [],
+      "verified_alumni_count": null,
+      "parent_3star_ids": [],
+      "display_ready": true,
+      "sources": [
+        "https://namu.wiki/w/%ED%9D%91%EB%B0%B1%EC%9A%94%EB%A6%AC%EC%82%AC:%20%EC%9A%94%EB%A6%AC%20%EA%B3%84%EA%B8%89%20%EC%A0%84%EC%9F%81(%EC%8B%9C%EC%A6%8C%201)/%EC%B0%B8%EA%B0%80%EC%9E%90",
+        "https://tali.kr/%ED%9D%91%EB%B0%B1%EC%9A%94%EB%A6%AC%EC%82%AC-%EC%B6%9C%EC%97%B0%EC%A7%84-%EC%8B%9D%EB%8B%B9-%EB%B0%B1%EC%88%98%EC%A0%80-%ED%9D%91%EC%88%98%EC%A0%80"
+      ],
+      "notes": null,
+      "other_restaurants": []
+    },
+    {
+      "id": "jinjin",
+      "name_ko": "진진",
+      "name_en": "Jin Jin",
+      "country": "KR",
+      "city": "서울 마포",
+      "chef_ko": "황진선",
+      "chef_en": "Hwang Jinseon",
+      "categories": [
+        "ccw_s1_white"
+      ],
+      "michelin_status": "빕 구르망 (미쉐린 가이드 서울 목록, 저장본 2026-12-19)",
+      "has_operating_restaurant": true,
+      "existing_kitchen_id": null,
+      "existing_restaurant_id": null,
+      "linked_restaurants_in_seed": [],
+      "verified_alumni_count": null,
+      "parent_3star_ids": [],
+      "display_ready": true,
+      "sources": [
+        "https://namu.wiki/w/%ED%9D%91%EB%B0%B1%EC%9A%94%EB%A6%AC%EC%82%AC:%20%EC%9A%94%EB%A6%AC%20%EA%B3%84%EA%B8%89%20%EC%A0%84%EC%9F%81(%EC%8B%9C%EC%A6%8C%201)/%EC%B0%B8%EA%B0%80%EC%9E%90",
+        "https://tali.kr/%ED%9D%91%EB%B0%B1%EC%9A%94%EB%A6%AC%EC%82%AC-%EC%B6%9C%EC%97%B0%EC%A7%84-%EC%8B%9D%EB%8B%B9-%EB%B0%B1%EC%88%98%EC%A0%80-%ED%9D%91%EC%88%98%EC%A0%80"
+      ],
+      "notes": null,
+      "other_restaurants": []
+    },
+    {
+      "id": "goryori-ken",
+      "name_ko": "고료리 켄",
+      "name_en": "Goryori Ken",
+      "country": "KR",
+      "city": "서울 강남",
+      "chef_ko": "김건",
+      "chef_en": "Kim Geon",
+      "categories": [
+        "ccw_s2_white"
+      ],
+      "michelin_status": "1스타 (미쉐린 가이드 서울 목록, 저장본 2026-12-19)",
+      "has_operating_restaurant": true,
+      "existing_kitchen_id": null,
+      "existing_restaurant_id": null,
+      "linked_restaurants_in_seed": [],
+      "verified_alumni_count": null,
+      "parent_3star_ids": [],
+      "display_ready": true,
+      "sources": [
+        "https://namu.wiki/w/%ED%9D%91%EB%B0%B1%EC%9A%94%EB%A6%AC%EC%82%AC:%20%EC%9A%94%EB%A6%AC%20%EA%B3%84%EA%B8%89%20%EC%A0%84%EC%9F%81(%EC%8B%9C%EC%A6%8C%202)/%EC%B0%B8%EA%B0%80%EC%9E%90",
+        "https://www.osen.co.kr/article/G1112706683"
+      ],
+      "notes": null,
+      "other_restaurants": [
+        "이치에",
+        "회현 카페",
+        "회현 식당"
+      ]
+    },
+    {
+      "id": "table-for-four",
+      "name_ko": "테이블포포",
+      "name_en": "Table for Four",
+      "country": "KR",
+      "city": "서울 용산",
+      "chef_ko": "김성운",
+      "chef_en": "Kim Sungwoon",
+      "categories": [
+        "ccw_s2_white"
+      ],
+      "michelin_status": "미쉐린 선정(스타 없음) (미쉐린 가이드 서울 목록, 저장본 2026-12-19)",
+      "has_operating_restaurant": true,
+      "existing_kitchen_id": null,
+      "existing_restaurant_id": "kg-f41d972dd45c",
+      "linked_restaurants_in_seed": [],
+      "verified_alumni_count": null,
+      "parent_3star_ids": [],
+      "display_ready": true,
+      "sources": [
+        "https://namu.wiki/w/%ED%9D%91%EB%B0%B1%EC%9A%94%EB%A6%AC%EC%82%AC:%20%EC%9A%94%EB%A6%AC%20%EA%B3%84%EA%B8%89%20%EC%A0%84%EC%9F%81(%EC%8B%9C%EC%A6%8C%202)/%EC%B0%B8%EA%B0%80%EC%9E%90",
+        "https://www.osen.co.kr/article/G1112706683"
+      ],
+      "notes": null,
+      "other_restaurants": []
+    },
+    {
+      "id": "soul",
+      "name_ko": "소울",
+      "name_en": "Soul",
+      "country": "KR",
+      "city": "서울 용산",
+      "chef_ko": "김희은",
+      "chef_en": "Kim Heeeun",
+      "categories": [
+        "ccw_s2_white"
+      ],
+      "michelin_status": "1스타 (미쉐린 가이드 서울 목록, 저장본 2026-12-19)",
+      "has_operating_restaurant": true,
+      "existing_kitchen_id": null,
+      "existing_restaurant_id": "kg-b5dfdcb370e6",
+      "linked_restaurants_in_seed": [],
+      "verified_alumni_count": null,
+      "parent_3star_ids": [],
+      "display_ready": true,
+      "sources": [
+        "https://namu.wiki/w/%ED%9D%91%EB%B0%B1%EC%9A%94%EB%A6%AC%EC%82%AC:%20%EC%9A%94%EB%A6%AC%20%EA%B3%84%EA%B8%89%20%EC%A0%84%EC%9F%81(%EC%8B%9C%EC%A6%8C%202)/%EC%B0%B8%EA%B0%80%EC%9E%90",
+        "https://www.osen.co.kr/article/G1112706683"
+      ],
+      "notes": null,
+      "other_restaurants": [
+        "에그앤플라워 (seed kg-e4e88631a33e)"
+      ]
+    },
+    {
+      "id": "kongdu",
+      "name_ko": "콩두",
+      "name_en": "Kongdu",
+      "country": "KR",
+      "city": "서울 명동 호텔28",
+      "chef_ko": "박효남",
+      "chef_en": "Park Hyonam",
+      "categories": [
+        "ccw_s2_white"
+      ],
+      "michelin_status": "미쉐린 서울 목록(저장본 2026-12-19)에서 확인 안 됨",
+      "has_operating_restaurant": true,
+      "existing_kitchen_id": null,
+      "existing_restaurant_id": "kg-adccd21339ff",
+      "linked_restaurants_in_seed": [],
+      "verified_alumni_count": null,
+      "parent_3star_ids": [],
+      "display_ready": true,
+      "sources": [
+        "https://namu.wiki/w/%ED%9D%91%EB%B0%B1%EC%9A%94%EB%A6%AC%EC%82%AC:%20%EC%9A%94%EB%A6%AC%20%EA%B3%84%EA%B8%89%20%EC%A0%84%EC%9F%81(%EC%8B%9C%EC%A6%8C%202)/%EC%B0%B8%EA%B0%80%EC%9E%90"
+      ],
+      "notes": null,
+      "other_restaurants": []
+    },
+    {
+      "id": "osteria-samkim",
+      "name_ko": "오스테리아 샘킴",
+      "name_en": "Osteria Sam Kim",
+      "country": "KR",
+      "city": "서울 합정",
+      "chef_ko": "샘 킴",
+      "chef_en": "Sam Kim",
+      "categories": [
+        "ccw_s2_white"
+      ],
+      "michelin_status": "미쉐린 서울 목록(저장본 2026-12-19)에서 확인 안 됨",
+      "has_operating_restaurant": true,
+      "existing_kitchen_id": null,
+      "existing_restaurant_id": "kg-e7fb12e21076",
+      "linked_restaurants_in_seed": [],
+      "verified_alumni_count": null,
+      "parent_3star_ids": [],
+      "display_ready": true,
+      "sources": [
+        "https://namu.wiki/w/%ED%9D%91%EB%B0%B1%EC%9A%94%EB%A6%AC%EC%82%AC:%20%EC%9A%94%EB%A6%AC%20%EA%B3%84%EA%B8%89%20%EC%A0%84%EC%9F%81(%EC%8B%9C%EC%A6%8C%202)/%EC%B0%B8%EA%B0%80%EC%9E%90",
+        "https://www.osen.co.kr/article/G1112706683"
+      ],
+      "notes": null,
+      "other_restaurants": [
+        "뜨라또리아 샘킴"
+      ]
+    },
+    {
+      "id": "eatanic-garden",
+      "name_ko": "이타닉 가든",
+      "name_en": "Eatanic Garden",
+      "country": "KR",
+      "city": "서울 강남 조선팰리스",
+      "chef_ko": "손종원",
+      "chef_en": "Son Jongwon",
+      "categories": [
+        "ccw_s2_white"
+      ],
+      "michelin_status": "1스타 (미쉐린 가이드 서울 목록, 저장본 2026-12-19)",
+      "has_operating_restaurant": true,
+      "existing_kitchen_id": null,
+      "existing_restaurant_id": "eatanic",
+      "linked_restaurants_in_seed": [],
+      "verified_alumni_count": null,
+      "parent_3star_ids": [
+        "quince",
+        "benu",
+        "noma"
+      ],
+      "display_ready": true,
+      "sources": [
+        "https://namu.wiki/w/%ED%9D%91%EB%B0%B1%EC%9A%94%EB%A6%AC%EC%82%AC:%20%EC%9A%94%EB%A6%AC%20%EA%B3%84%EA%B8%89%20%EC%A0%84%EC%9F%81(%EC%8B%9C%EC%A6%8C%202)/%EC%B0%B8%EA%B0%80%EC%9E%90",
+        "https://www.osen.co.kr/article/G1112706683"
+      ],
+      "notes": "손종원: 퀸스·베누·노마 경력 (seed 인용문 다수). 코이(COI)도 경력에 포함되나 COI는 현재 3스타 목록에 없어 제외.",
+      "other_restaurants": [
+        "라망 시크레 (seed lamant, 1스타)"
+      ]
+    },
+    {
+      "id": "lamant-secret",
+      "name_ko": "라망 시크레",
+      "name_en": "L'Amant Secret",
+      "country": "KR",
+      "city": "서울 중구 레스케이프",
+      "chef_ko": "손종원",
+      "chef_en": "Son Jongwon",
+      "categories": [
+        "ccw_s2_white"
+      ],
+      "michelin_status": "1스타 (미쉐린 가이드 서울 목록, 저장본 2026-12-19)",
+      "has_operating_restaurant": true,
+      "existing_kitchen_id": null,
+      "existing_restaurant_id": "lamant",
+      "linked_restaurants_in_seed": [],
+      "verified_alumni_count": null,
+      "parent_3star_ids": [
+        "quince",
+        "benu",
+        "noma"
+      ],
+      "display_ready": true,
+      "sources": [
+        "https://namu.wiki/w/%ED%9D%91%EB%B0%B1%EC%9A%94%EB%A6%AC%EC%82%AC:%20%EC%9A%94%EB%A6%AC%20%EA%B3%84%EA%B8%89%20%EC%A0%84%EC%9F%81(%EC%8B%9C%EC%A6%8C%202)/%EC%B0%B8%EA%B0%80%EC%9E%90"
+      ],
+      "notes": "손종원의 두 번째 식당. 대표 항목은 이타닉 가든으로 두고 이쪽은 동일 셰프 중복으로 표시.",
+      "other_restaurants": [],
+      "duplicate_of_chef": "eatanic-garden"
+    },
+    {
+      "id": "songhoon-park",
+      "name_ko": "송훈파크 (크라운돼지)",
+      "name_en": "Songhoon Park (Crown Pig)",
+      "country": "KR",
+      "city": "제주",
+      "chef_ko": "송훈",
+      "chef_en": "Song Hoon",
+      "categories": [
+        "ccw_s2_white"
+      ],
+      "michelin_status": "미쉐린 서울 목록(저장본 2026-12-19)에서 확인 안 됨",
+      "has_operating_restaurant": true,
+      "existing_kitchen_id": null,
+      "existing_restaurant_id": null,
+      "linked_restaurants_in_seed": [],
+      "verified_alumni_count": null,
+      "parent_3star_ids": [
+        "eleven-madison-park"
+      ],
+      "display_ready": true,
+      "sources": [
+        "https://www.preview.ph/culture/entertainment/culinary-class-wars-season-2-white-spoon-chefs-a5158-20251126-dyn",
+        "https://enter.etoday.co.kr/news/view/289622"
+      ],
+      "notes": "나무위키 시즌2 참가자 문서에는 송훈 운영 식당 미기재. preview.ph는 Crown Pig, 이투데이는 \"송훈파크(크라운돼지)\" 운영으로 보도.",
+      "other_restaurants": []
+    },
+    {
+      "id": "kochi",
+      "name_ko": "코치",
+      "name_en": "KOCHI",
+      "country": "US",
+      "city": "New York",
+      "chef_ko": "심성철",
+      "chef_en": "Shim Sungchul",
+      "categories": [
+        "ccw_s2_white"
+      ],
+      "michelin_status": "뉴욕 미쉐린 1스타 (2021~, 기사 기준)",
+      "has_operating_restaurant": true,
+      "existing_kitchen_id": null,
+      "existing_restaurant_id": null,
+      "linked_restaurants_in_seed": [],
+      "verified_alumni_count": null,
+      "parent_3star_ids": [
+        "per-se"
+      ],
+      "display_ready": true,
+      "sources": [
+        "https://namu.wiki/w/%ED%9D%91%EB%B0%B1%EC%9A%94%EB%A6%AC%EC%82%AC:%20%EC%9A%94%EB%A6%AC%20%EA%B3%84%EA%B8%89%20%EC%A0%84%EC%9F%81(%EC%8B%9C%EC%A6%8C%202)/%EC%B0%B8%EA%B0%80%EC%9E%90",
+        "https://www.osen.co.kr/article/G1112706683",
+        "https://www.preview.ph/culture/entertainment/culinary-class-wars-season-2-white-spoon-chefs-a5158-20251126-dyn"
+      ],
+      "notes": "퍼 세 출신 (insightkorea·sisacast).",
+      "other_restaurants": [
+        "MARI",
+        "Mari.ne",
+        "Gui",
+        "Hwaro",
+        "DONDON"
+      ]
+    },
+    {
+      "id": "bongraeheon",
+      "name_ko": "봉래헌",
+      "name_en": "Bongraeheon",
+      "country": "KR",
+      "city": "서울 강서 메이필드호텔",
+      "chef_ko": "이금희",
+      "chef_en": "Lee Geumhee",
+      "categories": [
+        "ccw_s2_white"
+      ],
+      "michelin_status": "미쉐린 서울 목록(저장본 2026-12-19)에서 확인 안 됨",
+      "has_operating_restaurant": true,
+      "existing_kitchen_id": null,
+      "existing_restaurant_id": "kg-c6c3b922c53e",
+      "linked_restaurants_in_seed": [],
+      "verified_alumni_count": null,
+      "parent_3star_ids": [],
+      "display_ready": true,
+      "sources": [
+        "https://namu.wiki/w/%ED%9D%91%EB%B0%B1%EC%9A%94%EB%A6%AC%EC%82%AC:%20%EC%9A%94%EB%A6%AC%20%EA%B3%84%EA%B8%89%20%EC%A0%84%EC%9F%81(%EC%8B%9C%EC%A6%8C%202)/%EC%B0%B8%EA%B0%80%EC%9E%90"
+      ],
+      "notes": null,
+      "other_restaurants": []
+    },
+    {
+      "id": "soigne",
+      "name_ko": "스와니예",
+      "name_en": "Soigné",
+      "country": "KR",
+      "city": "서울 강남",
+      "chef_ko": "이준",
+      "chef_en": "Jun Lee",
+      "categories": [
+        "ccw_s2_white",
+        "ccw_s3_white"
+      ],
+      "michelin_status": "2스타 (미쉐린 가이드 서울 목록, 저장본 2026-12-19)",
+      "has_operating_restaurant": true,
+      "existing_kitchen_id": "soigne",
+      "existing_restaurant_id": "soigne_r",
+      "linked_restaurants_in_seed": [
+        {
+          "id": "orzo",
+          "name": "오스테리아 오르조",
+          "chef": "김호윤",
+          "lineage_status": "verified"
+        },
+        {
+          "id": "legume",
+          "name": "레귬",
+          "chef": "성시우",
+          "lineage_status": "verified"
+        },
+        {
+          "id": "italianclub",
+          "name": "더 이탈리안 클럽",
+          "chef": "김호윤",
+          "lineage_status": "verified"
+        },
+        {
+          "id": "origin_numbers",
+          "name": "칸티크",
+          "chef": "이찬양",
+          "lineage_status": "verified"
+        }
+      ],
+      "verified_alumni_count": 4,
+      "parent_3star_ids": [
+        "per-se"
+      ],
+      "display_ready": true,
+      "sources": [
+        "https://namu.wiki/w/%ED%9D%91%EB%B0%B1%EC%9A%94%EB%A6%AC%EC%82%AC:%20%EC%9A%94%EB%A6%AC%20%EA%B3%84%EA%B8%89%20%EC%A0%84%EC%9F%81(%EC%8B%9C%EC%A6%8C%202)/%EC%B0%B8%EA%B0%80%EC%9E%90",
+        "https://www.osen.co.kr/article/G1112706683",
+        "https://www.breaknews.com/1262846"
+      ],
+      "notes": "퍼 세(3★) 경력.",
+      "other_restaurants": [
+        "루드베키아",
+        "도우룸"
+      ]
+    },
+    {
+      "id": "buttumak-jjageuli",
+      "name_ko": "부뚜막 짜글이",
+      "name_en": "Buttumak Jjageuli",
+      "country": "KR",
+      "city": "경기 파주",
+      "chef_ko": "임성근",
+      "chef_en": "Im Seongkeun",
+      "categories": [
+        "ccw_s2_white"
+      ],
+      "michelin_status": "미쉐린 서울 목록(저장본 2026-12-19)에서 확인 안 됨",
+      "has_operating_restaurant": true,
+      "existing_kitchen_id": null,
+      "existing_restaurant_id": null,
+      "linked_restaurants_in_seed": [],
+      "verified_alumni_count": null,
+      "parent_3star_ids": [],
+      "display_ready": true,
+      "sources": [
+        "https://namu.wiki/w/%ED%9D%91%EB%B0%B1%EC%9A%94%EB%A6%AC%EC%82%AC:%20%EC%9A%94%EB%A6%AC%20%EA%B3%84%EA%B8%89%20%EC%A0%84%EC%9F%81(%EC%8B%9C%EC%A6%8C%202)/%EC%B0%B8%EA%B0%80%EC%9E%90"
+      ],
+      "notes": null,
+      "other_restaurants": [
+        "박포갈비",
+        "오른카페"
+      ]
+    },
+    {
+      "id": "kaden",
+      "name_ko": "우동 카덴",
+      "name_en": "Udon Kaden",
+      "country": "KR",
+      "city": "서울 마포",
+      "chef_ko": "정호영",
+      "chef_en": "Jung Hoyoung",
+      "categories": [
+        "ccw_s2_white"
+      ],
+      "michelin_status": "미쉐린 서울 목록(저장본 2026-12-19)에서 확인 안 됨",
+      "has_operating_restaurant": true,
+      "existing_kitchen_id": null,
+      "existing_restaurant_id": "kg-99a00a9a7711",
+      "linked_restaurants_in_seed": [],
+      "verified_alumni_count": null,
+      "parent_3star_ids": [],
+      "display_ready": true,
+      "sources": [
+        "https://namu.wiki/w/%ED%9D%91%EB%B0%B1%EC%9A%94%EB%A6%AC%EC%82%AC:%20%EC%9A%94%EB%A6%AC%20%EA%B3%84%EA%B8%89%20%EC%A0%84%EC%9F%81(%EC%8B%9C%EC%A6%8C%202)/%EC%B0%B8%EA%B0%80%EC%9E%90",
+        "https://www.osen.co.kr/article/G1112706683"
+      ],
+      "notes": null,
+      "other_restaurants": []
+    },
+    {
+      "id": "namu-malmo",
+      "name_ko": "나무",
+      "name_en": "Namu",
+      "country": "SE",
+      "city": "Malmö",
+      "chef_ko": "제니 월든",
+      "chef_en": "Jennie Walldén",
+      "categories": [
+        "ccw_s2_white"
+      ],
+      "michelin_status": "미쉐린 서울 목록(저장본 2026-12-19)에서 확인 안 됨",
+      "has_operating_restaurant": true,
+      "existing_kitchen_id": null,
+      "existing_restaurant_id": null,
+      "linked_restaurants_in_seed": [],
+      "verified_alumni_count": null,
+      "parent_3star_ids": [],
+      "display_ready": true,
+      "sources": [
+        "https://namu.wiki/w/%ED%9D%91%EB%B0%B1%EC%9A%94%EB%A6%AC%EC%82%AC:%20%EC%9A%94%EB%A6%AC%20%EA%B3%84%EA%B8%89%20%EC%A0%84%EC%9F%81(%EC%8B%9C%EC%A6%8C%202)/%EC%B0%B8%EA%B0%80%EC%9E%90"
+      ],
+      "notes": null,
+      "other_restaurants": []
+    },
+    {
+      "id": "cheonsanghyun-cheonsang",
+      "name_ko": "천상현의 천상",
+      "name_en": "Cheonsanghyun-ui Cheonsang",
+      "country": "KR",
+      "city": "서울 서초",
+      "chef_ko": "천상현",
+      "chef_en": "Cheon Sanghyun",
+      "categories": [
+        "ccw_s2_white"
+      ],
+      "michelin_status": "미쉐린 서울 목록(저장본 2026-12-19)에서 확인 안 됨",
+      "has_operating_restaurant": true,
+      "existing_kitchen_id": null,
+      "existing_restaurant_id": null,
+      "linked_restaurants_in_seed": [],
+      "verified_alumni_count": null,
+      "parent_3star_ids": [],
+      "display_ready": true,
+      "sources": [
+        "https://namu.wiki/w/%ED%9D%91%EB%B0%B1%EC%9A%94%EB%A6%AC%EC%82%AC:%20%EC%9A%94%EB%A6%AC%20%EA%B3%84%EA%B8%89%20%EC%A0%84%EC%9F%81(%EC%8B%9C%EC%A6%8C%202)/%EC%B0%B8%EA%B0%80%EC%9E%90"
+      ],
+      "notes": null,
+      "other_restaurants": [
+        "천상현의 천상 영암멋집"
+      ]
+    },
+    {
+      "id": "kojacha",
+      "name_ko": "코자차",
+      "name_en": "Kojacha",
+      "country": "KR",
+      "city": "서울 강남",
+      "chef_ko": "최유강",
+      "chef_en": "Choi Yugang",
+      "categories": [
+        "ccw_s2_white"
+      ],
+      "michelin_status": "미쉐린 선정(스타 없음) (미쉐린 가이드 서울 목록, 저장본 2026-12-19)",
+      "has_operating_restaurant": true,
+      "existing_kitchen_id": null,
+      "existing_restaurant_id": null,
+      "linked_restaurants_in_seed": [],
+      "verified_alumni_count": null,
+      "parent_3star_ids": [],
+      "display_ready": true,
+      "sources": [
+        "https://namu.wiki/w/%ED%9D%91%EB%B0%B1%EC%9A%94%EB%A6%AC%EC%82%AC:%20%EC%9A%94%EB%A6%AC%20%EA%B3%84%EA%B8%89%20%EC%A0%84%EC%9F%81(%EC%8B%9C%EC%A6%8C%202)/%EC%B0%B8%EA%B0%80%EC%9E%90",
+        "https://www.osen.co.kr/article/G1112706683"
+      ],
+      "notes": "나무위키: 2022-2024 미슐랭 1스타. 저장 목록에서는 스타 없는 선정.",
+      "other_restaurants": []
+    },
+    {
+      "id": "haobin",
+      "name_ko": "호빈",
+      "name_en": "Haobin",
+      "country": "KR",
+      "city": "서울 중구 앰배서더 풀만",
+      "chef_ko": "후덕죽",
+      "chef_en": "Hu Deokjuk",
+      "categories": [
+        "ccw_s2_white"
+      ],
+      "michelin_status": "미쉐린 선정(스타 없음) (미쉐린 가이드 서울 목록, 저장본 2026-12-19)",
+      "has_operating_restaurant": true,
+      "existing_kitchen_id": null,
+      "existing_restaurant_id": "kg-7d71e7aa6feb",
+      "linked_restaurants_in_seed": [],
+      "verified_alumni_count": null,
+      "parent_3star_ids": [],
+      "display_ready": true,
+      "sources": [
+        "https://namu.wiki/w/%ED%9D%91%EB%B0%B1%EC%9A%94%EB%A6%AC%EC%82%AC:%20%EC%9A%94%EB%A6%AC%20%EA%B3%84%EA%B8%89%20%EC%A0%84%EC%9F%81(%EC%8B%9C%EC%A6%8C%202)/%EC%B0%B8%EA%B0%80%EC%9E%90",
+        "https://www.osen.co.kr/article/G1112706683"
+      ],
+      "notes": null,
+      "other_restaurants": []
+    },
+    {
+      "id": "mokran",
+      "name_ko": "목란",
+      "name_en": "Mokran",
+      "country": "KR",
+      "city": "서울",
+      "chef_ko": "이연복",
+      "chef_en": "Lee Yeonbok",
+      "categories": [
+        "ccw_s3_white"
+      ],
+      "michelin_status": "미쉐린 서울 목록(저장본 2026-12-19)에서 확인 안 됨",
+      "has_operating_restaurant": true,
+      "existing_kitchen_id": null,
+      "existing_restaurant_id": "kg-449bc361bfc8",
+      "linked_restaurants_in_seed": [],
+      "verified_alumni_count": null,
+      "parent_3star_ids": [],
+      "display_ready": true,
+      "sources": [
+        "https://www.breaknews.com/1262846",
+        "https://www.sportschosun.com/entertainment/2026-12-22/202612220100126520009519"
+      ],
+      "notes": null,
+      "other_restaurants": []
+    },
+    {
+      "id": "bicena",
+      "name_ko": "비채나",
+      "name_en": "Bicena",
+      "country": "KR",
+      "city": "서울",
+      "chef_ko": "전광식",
+      "chef_en": "Jeon Kwangsik",
+      "categories": [
+        "ccw_s3_white"
+      ],
+      "michelin_status": "1스타 (미쉐린 가이드 서울 목록, 저장본 2026-12-19)",
+      "has_operating_restaurant": true,
+      "existing_kitchen_id": null,
+      "existing_restaurant_id": null,
+      "linked_restaurants_in_seed": [],
+      "verified_alumni_count": null,
+      "parent_3star_ids": [
+        "gaon"
+      ],
+      "display_ready": true,
+      "sources": [
+        "https://www.breaknews.com/1262846",
+        "https://www.alphabiz.co.kr/news/articleView.html?idxno=204996"
+      ],
+      "notes": "전광식: 미쉐린 3스타 한식당 가온 수셰프·원년 멤버 (famtimes, hotelrestaurant). 셰프명은 X 게시물·나무위키 기준이며 언론 예고편 기사에는 셰프명 미기재.",
+      "other_restaurants": []
+    },
+    {
+      "id": "lespoir",
+      "name_ko": "레스쁘아 (레스쁘아 뒤 이브)",
+      "name_en": "L'Espoir du Hibou",
+      "country": "KR",
+      "city": "서울",
+      "chef_ko": "임기학",
+      "chef_en": "Lim Kihak",
+      "categories": [
+        "ccw_s3_white"
+      ],
+      "michelin_status": "미쉐린 서울 목록(저장본 2026-12-19)에서 확인 안 됨",
+      "has_operating_restaurant": true,
+      "existing_kitchen_id": null,
+      "existing_restaurant_id": null,
+      "linked_restaurants_in_seed": [],
+      "verified_alumni_count": null,
+      "parent_3star_ids": [],
+      "display_ready": true,
+      "sources": [
+        "https://www.breaknews.com/1262846",
+        "https://www.alphabiz.co.kr/news/articleView.html?idxno=204996"
+      ],
+      "notes": "셰프명은 X 게시물 기준.",
+      "other_restaurants": []
+    },
+    {
+      "id": "kang-minchul-restaurant",
+      "name_ko": "강민철 레스토랑",
+      "name_en": "KANG MINCHUL Restaurant",
+      "country": "KR",
+      "city": "서울 청담",
+      "chef_ko": "강민철",
+      "chef_en": "Kang Minchul",
+      "categories": [
+        "ccw_s3_white"
+      ],
+      "michelin_status": "1스타 (미쉐린 가이드 서울 목록, 저장본 2026-12-19)",
+      "has_operating_restaurant": true,
+      "existing_kitchen_id": null,
+      "existing_restaurant_id": null,
+      "linked_restaurants_in_seed": [],
+      "verified_alumni_count": null,
+      "parent_3star_ids": [
+        "pierre-gagnaire"
+      ],
+      "display_ready": true,
+      "sources": [
+        "https://www.breaknews.com/1262846"
+      ],
+      "notes": "위키피디아: 프랑스에서 로뷔숑·뒤카스·피에르 가니에르 밑에서 수련. 특정 매장(3스타 가니에르 파리) 근무 여부는 명시되지 않아 \"가니에르\" 연결은 참고용.",
+      "other_restaurants": [
+        "기와강 (1스타)"
+      ]
+    },
+    {
+      "id": "gagen",
+      "name_ko": "가겐",
+      "name_en": "GAGGEN",
+      "country": "KR",
+      "city": "서울 강남",
+      "chef_ko": "원진희·최현아",
+      "chef_en": "Won Jinhee / Choi Hyunah",
+      "categories": [
+        "ccw_s3_white"
+      ],
+      "michelin_status": "1스타 (미쉐린 가이드 서울 목록, 저장본 2026-12-19)",
+      "has_operating_restaurant": true,
+      "existing_kitchen_id": null,
+      "existing_restaurant_id": "kg-f95872352f8d",
+      "linked_restaurants_in_seed": [],
+      "verified_alumni_count": null,
+      "parent_3star_ids": [],
+      "display_ready": true,
+      "sources": [
+        "https://www.breaknews.com/1262846",
+        "https://cooknchefnews.com/news/view/1065581542191632"
+      ],
+      "notes": "미쉐린 등재명은 \"GAGGEN by Choi Junho\"(투자자명). 셰프는 원진희·최현아.",
+      "other_restaurants": []
+    },
+    {
+      "id": "yeast",
+      "name_ko": "와이스트 (공식 상호 이스트)",
+      "name_en": "y'east",
+      "country": "KR",
+      "city": "서울",
+      "chef_ko": "조영동",
+      "chef_en": "Cho Youngdong",
+      "categories": [
+        "ccw_s3_white"
+      ],
+      "michelin_status": "1스타 (미쉐린 가이드 서울 목록, 저장본 2026-12-19)",
+      "has_operating_restaurant": true,
+      "existing_kitchen_id": null,
+      "existing_restaurant_id": "yeast",
+      "linked_restaurants_in_seed": [],
+      "verified_alumni_count": null,
+      "parent_3star_ids": [],
+      "display_ready": true,
+      "sources": [
+        "https://www.breaknews.com/1262846"
+      ],
+      "notes": null,
+      "other_restaurants": []
+    },
+    {
+      "id": "samwon-garden",
+      "name_ko": "삼원가든",
+      "name_en": "Samwon Garden",
+      "country": "KR",
+      "city": "서울 강남",
+      "chef_ko": "김형석 (X 게시물 기준)",
+      "chef_en": "Kim Hyungseok",
+      "categories": [
+        "ccw_s3_white"
+      ],
+      "michelin_status": "미쉐린 선정(스타 없음) (미쉐린 가이드 서울 목록, 저장본 2026-12-19)",
+      "has_operating_restaurant": true,
+      "existing_kitchen_id": null,
+      "existing_restaurant_id": null,
+      "linked_restaurants_in_seed": [],
+      "verified_alumni_count": null,
+      "parent_3star_ids": [],
+      "display_ready": true,
+      "sources": [
+        "https://www.breaknews.com/1262846",
+        "https://www.sportschosun.com/entertainment/2026-12-22/202612220100126520009519"
+      ],
+      "notes": null,
+      "other_restaurants": []
+    },
+    {
+      "id": "onjium",
+      "name_ko": "온지음",
+      "name_en": "Onjium",
+      "country": "KR",
+      "city": "Seoul",
+      "chef_ko": "조은희·박성배",
+      "chef_en": "Cho Eun-hee & Park Sung-bae",
+      "categories": [
+        "kr_curated_hub"
+      ],
+      "michelin_status": "미쉐린 1스타",
+      "has_operating_restaurant": true,
+      "existing_kitchen_id": "onjium",
+      "existing_restaurant_id": "onjium_r",
+      "linked_restaurants_in_seed": [
+        {
+          "id": "on",
+          "name": "레스토랑 온"
+        },
+        {
+          "id": "odre",
+          "name": "오드레"
+        },
+        {
+          "id": "wanchun",
+          "name": "완춘"
+        }
+      ],
+      "verified_alumni_count": 3,
+      "parent_3star_ids": [],
+      "display_ready": true,
+      "sources": [
+        "data/seed.json (existing Kitchen Genome curated origin kitchen)"
+      ],
+      "notes": "2026-12-23 JunTae 지시로 모태 주방 유지·포함",
+      "other_restaurants": []
+    },
+    {
+      "id": "kwonsooksoo",
+      "name_ko": "권숙수",
+      "name_en": "Kwonsooksoo",
+      "country": "KR",
+      "city": "Seoul",
+      "chef_ko": "권우중",
+      "chef_en": "Kwon Woo-joong",
+      "categories": [
+        "kr_curated_hub"
+      ],
+      "michelin_status": "미쉐린 2스타",
+      "has_operating_restaurant": true,
+      "existing_kitchen_id": "kwonsooksoo",
+      "existing_restaurant_id": null,
+      "linked_restaurants_in_seed": [
+        {
+          "id": "iter",
+          "name": "이테르 라클라스"
+        },
+        {
+          "id": "iter_md",
+          "name": "이테르 명동"
+        },
+        {
+          "id": "oct19",
+          "name": "10월 19일"
+        },
+        {
+          "id": "oddhouse",
+          "name": "오드하우스"
+        }
+      ],
+      "verified_alumni_count": 4,
+      "parent_3star_ids": [],
+      "display_ready": true,
+      "sources": [
+        "data/seed.json (existing Kitchen Genome curated origin kitchen)"
+      ],
+      "notes": "2026-12-23 JunTae 지시로 모태 주방 유지·포함",
+      "other_restaurants": []
+    },
+    {
+      "id": "mitou",
+      "name_ko": "미토우",
+      "name_en": "Mitou",
+      "country": "KR",
+      "city": "Seoul",
+      "chef_ko": "권영운·김보미",
+      "chef_en": "Kwon Young-woon & Kim Bo-mi",
+      "categories": [
+        "kr_curated_hub"
+      ],
+      "michelin_status": "미쉐린 2스타",
+      "has_operating_restaurant": true,
+      "existing_kitchen_id": "mitou",
+      "existing_restaurant_id": "mitou_r",
+      "linked_restaurants_in_seed": [],
+      "verified_alumni_count": 0,
+      "parent_3star_ids": [],
+      "display_ready": true,
+      "sources": [
+        "data/seed.json (existing Kitchen Genome curated origin kitchen)"
+      ],
+      "notes": "2026-12-23 JunTae 지시로 모태 주방 유지·포함",
+      "other_restaurants": []
+    },
+    {
+      "id": "allen",
+      "name_ko": "레스토랑 알렌",
+      "name_en": "Restaurant Allen",
+      "country": "KR",
+      "city": "Seoul",
+      "chef_ko": "서현민",
+      "chef_en": "Suh Hyun-min",
+      "categories": [
+        "kr_curated_hub"
+      ],
+      "michelin_status": "미쉐린 2스타",
+      "has_operating_restaurant": true,
+      "existing_kitchen_id": "allen",
+      "existing_restaurant_id": "allen_r",
+      "linked_restaurants_in_seed": [],
+      "verified_alumni_count": 0,
+      "parent_3star_ids": [],
+      "display_ready": true,
+      "sources": [
+        "data/seed.json (existing Kitchen Genome curated origin kitchen)"
+      ],
+      "notes": "2026-12-23 JunTae 지시로 모태 주방 유지·포함",
+      "other_restaurants": []
+    },
+    {
+      "id": "allaprima",
+      "name_ko": "알라 프리마",
+      "name_en": "Alla Prima",
+      "country": "KR",
+      "city": "Seoul",
+      "chef_ko": "김진혁",
+      "chef_en": "Kim Jin-hyuk",
+      "categories": [
+        "kr_curated_hub"
+      ],
+      "michelin_status": "미쉐린 2스타",
+      "has_operating_restaurant": true,
+      "existing_kitchen_id": "allaprima",
+      "existing_restaurant_id": "allaprima_r",
+      "linked_restaurants_in_seed": [],
+      "verified_alumni_count": 0,
+      "parent_3star_ids": [],
+      "display_ready": true,
+      "sources": [
+        "data/seed.json (existing Kitchen Genome curated origin kitchen)"
+      ],
+      "notes": "2026-12-23 JunTae 지시로 모태 주방 유지·포함",
+      "other_restaurants": []
+    },
+    {
+      "id": "sushicho",
+      "name_ko": "스시조",
+      "name_en": "Sushi Cho",
+      "country": "KR",
+      "city": "Seoul",
+      "chef_ko": "",
+      "chef_en": "",
+      "categories": [
+        "kr_curated_hub"
+      ],
+      "michelin_status": "웨스틴 조선 서울 대표 스시야",
+      "has_operating_restaurant": true,
+      "existing_kitchen_id": "sushicho",
+      "existing_restaurant_id": null,
+      "linked_restaurants_in_seed": [
+        {
+          "id": "goni",
+          "name": "스시 고니"
+        }
+      ],
+      "verified_alumni_count": 1,
+      "parent_3star_ids": [],
+      "display_ready": true,
+      "sources": [
+        "data/seed.json (existing Kitchen Genome curated origin kitchen)"
+      ],
+      "notes": "2026-12-23 JunTae 지시로 모태 주방 유지·포함",
+      "other_restaurants": []
+    },
+    {
+      "id": "sushi-in",
+      "name_ko": "스시인",
+      "name_en": "Sushi In",
+      "country": "KR",
+      "city": "Seoul",
+      "chef_ko": "이진욱",
+      "chef_en": "Lee Jin-wook",
+      "categories": [
+        "kr_curated_hub"
+      ],
+      "michelin_status": "미쉐린 비선정(강남 대표 하이엔드 스시 오마카세)",
+      "has_operating_restaurant": true,
+      "existing_kitchen_id": null,
+      "existing_restaurant_id": null,
+      "linked_restaurants_in_seed": [],
+      "verified_alumni_count": 0,
+      "parent_3star_ids": [],
+      "display_ready": true,
+      "sources": [
+        "https://magazine.hankyung.com/business/article/202612175600b"
+      ],
+      "notes": "조선호텔 스시조 출신 이진욱 셰프(2016년 압구정 개업). 2026-12-23 JunTae 지시로 모태 주방 추가.",
+      "other_restaurants": []
+    },
+    {
+      "id": "sosuheon",
+      "name_ko": "소수헌",
+      "name_en": "Sosuheon",
+      "country": "KR",
+      "city": "Seoul",
+      "chef_ko": "박경재",
+      "chef_en": "Park Kyung-jae",
+      "categories": [
+        "kr_curated_hub"
+      ],
+      "michelin_status": "미쉐린 1스타 (2025, 전 코지마 미쉐린 2스타·2023 멘토 셰프 어워드)",
+      "has_operating_restaurant": true,
+      "existing_kitchen_id": null,
+      "existing_restaurant_id": "sosuheon",
+      "linked_restaurants_in_seed": [],
+      "verified_alumni_count": 0,
+      "parent_3star_ids": [],
+      "display_ready": true,
+      "sources": [
+        "https://cooknchefnews.com/news/view/1065590534958931",
+        "https://www.donga.com/news/Culture/article/all/20171109/87178104/1"
+      ],
+      "notes": "신라호텔 아리아께·청담 코지마(2스타)를 거친 박경재 셰프의 현 한옥 스시 오마카세(서울 중구 만리동). 2026-12-23 JunTae 지시로 모태 주방 추가.",
+      "other_restaurants": [
+        "코지마 (전 업장, 청담 분더샵)"
+      ]
+    }
+  ],
+  "excluded_or_no_restaurant": [
+    {
+      "chef_ko": "선경 롱게스트",
+      "chef_en": "Seonkyung Longest",
+      "season": "ccw_s1_white",
+      "has_operating_restaurant": false,
+      "reason": "출연 당시부터 운영 식당 없음(tali \"현재 없음\"). 유튜브 크리에이터.",
+      "sources": [
+        "https://tali.kr/%ED%9D%91%EB%B0%B1%EC%9A%94%EB%A6%AC%EC%82%AC-%EC%B6%9C%EC%97%B0%EC%A7%84-%EC%8B%9D%EB%8B%B9-%EB%B0%B1%EC%88%98%EC%A0%80-%ED%9D%91%EC%88%98%EC%A0%80",
+        "https://en.namu.wiki/w/%EC%84%A0%EA%B2%BD%20%EB%A1%B1%EA%B2%8C%EC%8A%A4%ED%8A%B8"
+      ]
+    },
+    {
+      "chef_ko": "최강록",
+      "chef_en": "Choi Kangrok",
+      "season": "ccw_s1_white, ccw_s2_white(히든)",
+      "has_operating_restaurant": false,
+      "reason": "식당 네오가 2024년 12월 폐업. 흑백요리사2 우승 후 \"식당 오픈 계획은 없어\"라고 밝힘.",
+      "sources": [
+        "https://www.newsis.com/view/NISX20250213_0003064940",
+        "https://www.youtube.com/watch?v=D6K-o4qOvPo"
+      ]
+    },
+    {
+      "chef_ko": "선재스님",
+      "chef_en": "Ven. Sunjae",
+      "season": "ccw_s2_white",
+      "has_operating_restaurant": false,
+      "reason": "나무위키상 운영처가 \"선재사찰음식문화연구원\"(양평) — 일반 영업 식당이 아닌 연구원으로 판단. 식당 여부 재확인 필요.",
+      "sources": [
+        "https://namu.wiki/w/%ED%9D%91%EB%B0%B1%EC%9A%94%EB%A6%AC%EC%82%AC:%20%EC%9A%94%EB%A6%AC%20%EA%B3%84%EA%B8%89%20%EC%A0%84%EC%9F%81(%EC%8B%9C%EC%A6%8C%202)/%EC%B0%B8%EA%B0%80%EC%9E%90"
+      ]
+    },
+    {
+      "chef_ko": "레이먼 킴",
+      "chef_en": "Raymon Kim",
+      "season": "ccw_s2_white",
+      "has_operating_restaurant": false,
+      "reason": "나무위키 시즌2 참가자 문서에 운영 식당 미기재, 현재 운영 식당을 확인할 공개 출처를 찾지 못함(과거 운영 식당은 있었음). 식당 확인 시 추가.",
+      "sources": [
+        "https://namu.wiki/w/%ED%9D%91%EB%B0%B1%EC%9A%94%EB%A6%AC%EC%82%AC:%20%EC%9A%94%EB%A6%AC%20%EA%B3%84%EA%B8%89%20%EC%A0%84%EC%9F%81(%EC%8B%9C%EC%A6%8C%202)/%EC%B0%B8%EA%B0%80%EC%9E%90"
+      ]
+    }
+  ],
+  "existing_non_matching_kitchens": [],
+  "existing_13_mapping": [
+    {
+      "existing_kitchen_id": "mingles",
+      "name_ko": "밍글스",
+      "michelin_in_seed": "3스타 (2026)",
+      "linked_count": 7,
+      "matches_new_rule": true,
+      "new_categories": [
+        "michelin_3star_kr"
+      ],
+      "verdict": "유지",
+      "parent_3star_ids": [
+        "martin-berasategui"
+      ]
+    },
+    {
+      "existing_kitchen_id": "jungsik",
+      "name_ko": "정식당",
+      "michelin_in_seed": "2스타 (2026)",
+      "linked_count": 8,
+      "matches_new_rule": true,
+      "new_categories": [
+        "michelin_3star_kr",
+        "michelin_3star_global"
+      ],
+      "verdict": "유지",
+      "parent_3star_ids": []
+    },
+    {
+      "existing_kitchen_id": "mosu",
+      "name_ko": "모수",
+      "michelin_in_seed": "2스타 (2026)",
+      "linked_count": 5,
+      "matches_new_rule": true,
+      "new_categories": [
+        "michelin_3star_kr"
+      ],
+      "verdict": "유지",
+      "parent_3star_ids": [
+        "the-french-laundry",
+        "benu"
+      ]
+    },
+    {
+      "existing_kitchen_id": "soigne",
+      "name_ko": "스와니예",
+      "michelin_in_seed": "2스타 (2026)",
+      "linked_count": 4,
+      "matches_new_rule": true,
+      "new_categories": [
+        "ccw_s2_white",
+        "ccw_s3_white"
+      ],
+      "verdict": "유지",
+      "parent_3star_ids": [
+        "per-se"
+      ]
+    },
+    {
+      "existing_kitchen_id": "onjium",
+      "name_ko": "온지음",
+      "michelin_in_seed": "1스타 (2026)",
+      "linked_count": 3,
+      "matches_new_rule": false,
+      "new_categories": [],
+      "verdict": "새 기준(3스타·흑백요리사 백수저) 어디에도 해당 없음 → 2세대 허브/일반 주방으로 재분류 검토",
+      "parent_3star_ids": []
+    },
+    {
+      "existing_kitchen_id": "kwonsooksoo",
+      "name_ko": "권숙수",
+      "michelin_in_seed": "2스타 (2026)",
+      "linked_count": 4,
+      "matches_new_rule": false,
+      "new_categories": [],
+      "verdict": "새 기준(3스타·흑백요리사 백수저) 어디에도 해당 없음 → 2세대 허브/일반 주방으로 재분류 검토",
+      "parent_3star_ids": []
+    },
+    {
+      "existing_kitchen_id": "layeon",
+      "name_ko": "라연",
+      "michelin_in_seed": "2스타 (2026)",
+      "linked_count": 0,
+      "matches_new_rule": true,
+      "new_categories": [
+        "michelin_3star_kr"
+      ],
+      "verdict": "유지",
+      "parent_3star_ids": []
+    },
+    {
+      "existing_kitchen_id": "gaon",
+      "name_ko": "가온",
+      "michelin_in_seed": "현재 미쉐린 서울 목록에 없음 (2026-10-20 확인)",
+      "linked_count": 2,
+      "matches_new_rule": true,
+      "new_categories": [
+        "michelin_3star_kr"
+      ],
+      "verdict": "유지",
+      "parent_3star_ids": []
+    },
+    {
+      "existing_kitchen_id": "evett",
+      "name_ko": "에빗",
+      "michelin_in_seed": "2스타 (2026)",
+      "linked_count": 1,
+      "matches_new_rule": true,
+      "new_categories": [
+        "ccw_s1_white",
+        "ccw_s3_white"
+      ],
+      "verdict": "유지",
+      "parent_3star_ids": [
+        "the-french-laundry",
+        "the-ledbury"
+      ]
+    },
+    {
+      "existing_kitchen_id": "mitou",
+      "name_ko": "미토우",
+      "michelin_in_seed": "2스타 + 그린스타 (2026)",
+      "linked_count": 0,
+      "matches_new_rule": false,
+      "new_categories": [],
+      "verdict": "새 기준(3스타·흑백요리사 백수저) 어디에도 해당 없음 → 2세대 허브/일반 주방으로 재분류 검토",
+      "parent_3star_ids": []
+    },
+    {
+      "existing_kitchen_id": "allen",
+      "name_ko": "레스토랑 알렌",
+      "michelin_in_seed": "2스타 (2026)",
+      "linked_count": 0,
+      "matches_new_rule": false,
+      "new_categories": [],
+      "verdict": "새 기준(3스타·흑백요리사 백수저) 어디에도 해당 없음 → 2세대 허브/일반 주방으로 재분류 검토",
+      "parent_3star_ids": []
+    },
+    {
+      "existing_kitchen_id": "allaprima",
+      "name_ko": "알라 프리마",
+      "michelin_in_seed": "2스타 (2026)",
+      "linked_count": 0,
+      "matches_new_rule": false,
+      "new_categories": [],
+      "verdict": "새 기준(3스타·흑백요리사 백수저) 어디에도 해당 없음 → 2세대 허브/일반 주방으로 재분류 검토",
+      "parent_3star_ids": []
+    },
+    {
+      "existing_kitchen_id": "sushicho",
+      "name_ko": "스시조",
+      "michelin_in_seed": "블루리본 3리본 (2027)",
+      "linked_count": 1,
+      "matches_new_rule": false,
+      "new_categories": [],
+      "verdict": "새 기준(3스타·흑백요리사 백수저) 어디에도 해당 없음 → 2세대 허브/일반 주방으로 재분류 검토",
+      "parent_3star_ids": []
+    }
+  ],
+  "ccw_s3_note": "시즌3는 40개 식당(식당당 4명) 대항전. 2026-12-22 메인 예고편·언론과 나무위키 역대 백수저 표에 백수저 식당 10곳만 확인됨. 백수저 식당이 20곳인지, 나머지 명단은 공개 전이라 미확인."
+}

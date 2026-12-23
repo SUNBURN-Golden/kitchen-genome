@@ -114,6 +114,25 @@ def public_seed(seed):
         row['kitchen'] = original if original in kitchens else edges[0]['kitchen_id'] if edges else None
         if edges:
             row['type'] = 'alumni'
+    by_id = {row['id']: row for row in result['restaurants']}
+    for kitchen in result['kitchens']:
+        for link in kitchen.get('linked_restaurants') or ():
+            rid = link.get('id') if isinstance(link, dict) else link
+            row = by_id.get(rid)
+            if not row:
+                continue
+            if any(edge.get('kitchen_id') == kitchen['id'] for edge in row.get('origins') or ()):
+                continue
+            status = (link.get('lineage_status') if isinstance(link, dict) else None) or 'unverified'
+            row.setdefault('origins', []).append({
+                'kitchen_id': kitchen['id'], 'chef_id': None,
+                'chef_name': (link.get('chef') if isinstance(link, dict) else None) or row.get('chef'),
+                'chef_name_en': row.get('chef_en'), 'role': row.get('role'), 'period': row.get('period'),
+                'lineage_status': status, 'career_checking': [], 'evidence': [],
+            })
+            if row.get('kitchen') not in kitchens:
+                row['kitchen'] = kitchen['id']
+            row['type'] = 'alumni'
     canonical_paths = {f'/{kind}/{row["id"]}/' for kind, key in (('r', 'restaurants'), ('k', 'kitchens')) for row in result[key]}
     allowed = re.compile(r'/[rk]/[a-z0-9_-]+/', re.I)
     result['route_aliases'] = {old: target for old, target in projection.get('route_aliases', {}).items()

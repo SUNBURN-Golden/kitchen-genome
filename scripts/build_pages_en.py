@@ -34,9 +34,12 @@ def page(kopath,title,desc,body,ld):
 <link rel="alternate" type="application/rss+xml" title="Kitchen Genome" href="/en/rss.xml"><link rel="stylesheet" href="/style.css">
 <script type="application/ld+json">{json.dumps(ld,ensure_ascii=False).replace("</","<\\/")}</script></head><body>
 <header class="top"><div class="wrap bar"><a class="logo" href="/en/" aria-label="Kitchen Genome home">{LOGO}<span class="wm">Kitchen Genome<small>SEOUL CHEF LINEAGE</small></span></a>
-<nav id="nav" aria-label="Main"><a href="/en/">Home</a><a href="/en/directory/">Directory</a><a href="/#/">Lineage map</a><a href="{kopath}" hreflang="ko" lang="ko">한국어</a></nav></div></header>
+<nav id="nav" aria-label="Main"><a href="/en/">Home</a><a href="/en/directory/">Directory</a><a href="/#/">Lineage map</a><a href="{kopath}" hreflang="ko" lang="ko">한국어</a></nav>
+<div class="tools"><button type="button" class="iconbtn" data-theme-toggle aria-pressed="false">Dark</button></div></div></header>
 <main class="wrap">{body}</main>
-<footer class="wrap foot">Kitchen Genome · Every link between a kitchen and a chef cites a public source and a check date. Spotted an error? <a href="/#/submit">Tell us</a> (form in Korean).</footer><script src="/auth.js"></script></body></html>
+<footer class="wrap foot">Kitchen Genome · Every link between a kitchen and a chef cites a public source and a check date.</footer>
+<nav class="dock" aria-label="Shortcuts"><a href="/en/">Home</a><a href="/en/directory/">Directory</a><a href="/#/rising">Rising</a><a href="/#/saved">Saved</a></nav>
+<script src="/site.js"></script><script src="/auth.js"></script></body></html>
 '''
 def link(u,t): return f'<a href="{e(u)}" rel="nofollow noopener" target="_blank">{e(t)}</a>'
 def srcs(r):
@@ -106,7 +109,7 @@ def kpage(k):
     else:
         title=f"{kn(k)}: Alumni Chef Lineage | Kitchen Genome"
         desc=f"{kn(k)} origin kitchen page. No restaurants opened or led by {kn(k)} alumni are recorded yet."
-    mi=michelin(k.get('michelin'))
+    mi=michelin(k.get('michelin')) or (k.get('michelin_en') if k.get('michelin_en') and k.get('michelin_en')!=k.get('michelin') else None)
     if mi:
         desc+=f" {kn(k)}: {mi}."
     lis=''.join(f'<li><a href="/en/r/{r["id"]}/">{e(r["name_en"])}</a>{" <span class=tag>Closed</span>" if r.get("closed_at") else ""}'+(f' · {e(crew)}' if (crew:=kitchen_crews(r,k["id"],True)) else '')+(f' · {e(area(r))}' if area(r) else '')+kitchen_badge(r, k['id'], True)+'</li>' for r in al)
@@ -130,7 +133,7 @@ def alumni_label(k, *, home=False):
         return f"{count} alumni restaurants" if count else "no alumni restaurants recorded yet"
     return str(count) if count else "No records yet"
 def dirpage():
-    kp='/directory/'; desc=f"All {len(R)} restaurants opened or led by alumni of {len(K)} top Seoul kitchens, grouped by where the chef trained."
+    kp='/directory/'; desc=f"All {len(R)} restaurants opened or led by alumni of {len(K)} origin kitchens, grouped by where the chef trained."
     sec=''.join(f'<section class="card"><h2><a href="/en/k/{k["id"]}/">{e(kn(k))}</a> <small class="muted">{alumni_label(k)}</small></h2><ul>'+''.join(f'<li><a href="/en/r/{r["id"]}/">{e(r["name_en"])}</a>'+(f' · {e(crew)}' if (crew:=kitchen_crews(r,k["id"],True)) else '')+kitchen_badge(r, k['id'], True)+'</li>' for r in R if is_alum(r, k['id']))+'</ul></section>' for k in d['kitchens'])
     other = [r for r in R if not r['origins']]
     if other:
@@ -140,11 +143,11 @@ def dirpage():
     return '/en'+kp,page(kp,'Seoul Chef Lineage Directory — Restaurants by Alumni of Top Kitchens | Kitchen Genome',desc,body,{'@context':'https://schema.org','@type':'CollectionPage','name':'Kitchen Genome directory','url':BASE+'/en'+kp,'inLanguage':'en'})
 def home():
     sr=[r for r in R if r.get('city')=='서울']
-    desc=f"Who trained where, and which restaurants they opened or lead: {len(R)} restaurants by alumni of {len(K)} acclaimed kitchens such as Mingles, Jungsik and Mosu, each with sources."
+    desc=f"Who trained where, and which restaurants they opened or lead: {len(R)} restaurants by alumni of {len(K)} origin kitchens such as Mingles, Jungsik and Mosu, each with sources."
     ks=''.join(f'<li><a href="/en/k/{k["id"]}/">{e(kn(k))}</a> · {alumni_label(k, home=True)}</li>' for k in d['kitchens'])
     body=f'''<section class="card"><h1>Kitchen Genome: Seoul’s chef family tree</h1>
 <p class="lead">Great restaurants train great cooks, and many of them go on to open places of their own. Kitchen Genome follows those paths: which chefs worked at Seoul’s most acclaimed kitchens, and where they cook now.</p>
-<p>If you loved a tasting menu at a MICHELIN-starred restaurant, the chef who ran its kitchen line may now serve a smaller, more affordable menu across town. We track {len(R)} restaurants ({len(sr)} in Seoul) tied to {len(K)} origin kitchens. Every link cites a public source, such as the MICHELIN Guide, press interviews or the restaurant’s own channels, and shows when we last checked it. Where a restaurant has not yet confirmed a detail, we say so.</p>
+<p>If you loved a tasting menu at a MICHELIN-starred restaurant, the chef who ran its kitchen line may now serve a smaller, more affordable menu across town. We track {len(R)} restaurants ({len(sr)} in Seoul) tied to {len(K)} origin kitchens, including MICHELIN three-star kitchens, Culinary Class Wars white-spoon kitchens, and Seoul core kitchens. Every link cites a public source, such as the MICHELIN Guide, press interviews or the restaurant’s own channels, and shows when we last checked it. Where a restaurant has not yet confirmed a detail, we say so.</p>
 <p class="cta"><a class="btn p" href="/en/directory/">Browse all restaurants</a> <a class="btn g" href="/#/">Open the interactive lineage map (Korean)</a></p></section>
 <section class="card"><h2>Start from a kitchen you know</h2><ul>{ks}</ul></section>
 <section class="card"><h2>How to read it</h2><p>Names use the restaurant’s or chef’s official English form where we found one (MICHELIN Guide, the restaurant’s site or Instagram). Some follow the spelling used in English-language press or guides. Otherwise Korean words use Revised Romanization, marked “romanized”, and loanwords get a plain English spelling, marked “transliterated”. Roles and dates come from the cited sources; “not confirmed” means we could not find them yet.</p></section>'''

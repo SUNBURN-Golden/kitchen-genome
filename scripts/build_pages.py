@@ -18,18 +18,23 @@ def kname(r): k=K.get(r.get('kitchen')); return k['name'] if k else None
 def chef(r): return None if bad(r.get('chef')) else r['chef']
 def role(r): v=r.get('role'); return None if bad(v) or v=='출신' else v
 LOGO='<svg class="mark" viewBox="0 0 24 32" width="18" height="24" aria-hidden="true"><path d="M6 2C6 10 18 10 18 16S6 22 6 30" /><path d="M18 2C18 10 6 10 6 16S18 22 18 30" /><path class="r" d="M8 6H16M8 26H16" /></svg>'
-def page(path,title,desc,body,ld):
+def page(path,title,desc,body,ld,*,has_english=True):
     url=BASE+path; en=BASE+'/en'+(path if path!='/' else '/')
+    alternates = f'<link rel="alternate" hreflang="ko" href="{url}"><link rel="alternate" hreflang="en" href="{en}"><link rel="alternate" hreflang="x-default" href="{url}">' if has_english else ''
+    en_path = '/en' + path if has_english else '/en/'
     return f'''<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark">
-<title>{e(title)}</title><meta name="description" content="{e(desc)}"><link rel="canonical" href="{url}"><link rel="alternate" hreflang="ko" href="{url}"><link rel="alternate" hreflang="en" href="{en}"><link rel="alternate" hreflang="x-default" href="{url}">
+<title>{e(title)}</title><meta name="description" content="{e(desc)}"><link rel="canonical" href="{url}">{alternates}
 <meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}"><meta property="og:url" content="{url}"><meta property="og:type" content="website"><meta property="og:site_name" content="키친 게놈"><meta property="og:locale" content="ko_KR">
 <meta name="theme-color" content="#FAF8F3" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#161513" media="(prefers-color-scheme: dark)">
 <link rel="alternate" type="application/rss+xml" title="키친 게놈" href="/rss.xml"><link rel="stylesheet" href="/style.css">
 <script type="application/ld+json">{json.dumps(ld,ensure_ascii=False).replace("</","<\\/")}</script></head><body>
 <header class="top"><div class="wrap bar"><a class="logo" href="/" aria-label="키친 게놈 홈">{LOGO}<span class="wm">키친 게놈<small>KITCHEN GENOME</small></span></a>
-<nav id="nav" aria-label="주요 메뉴"><a href="/">셰프 DNA 계보도</a><a href="/directory/">식당 목록</a><a href="/#/rising">다음에 뜰 집</a><a href="/#/submit">제보</a><a href="/en{path}" hreflang="en" lang="en">EN</a></nav></div></header>
+<nav id="nav" aria-label="주요 메뉴"><a href="/">셰프 DNA 계보도</a><a href="/directory/">식당 목록</a><a href="/#/rising">다음에 뜰 집</a><a href="{en_path}" hreflang="en" lang="en">EN</a></nav>
+<div class="tools"><button type="button" class="iconbtn" data-theme-toggle aria-pressed="false">다크</button></div></div></header>
 <main class="wrap">{body}</main>
-<footer class="wrap foot">키친 게놈 · 계보마다 출처와 확인일을 붙였어요. 틀린 곳이 있으면 <a href="/#/submit">제보</a>해 주세요.</footer><script src="/auth.js"></script></body></html>
+<footer class="wrap foot">키친 게놈 · 계보마다 출처와 확인일을 붙였어요.</footer>
+<nav class="dock" aria-label="바로가기"><a href="/">계보도</a><a href="/directory/">식당 목록</a><a href="/#/rising">다음에 뜰 집</a><a href="/#/saved">저장</a></nav>
+<script src="/site.js"></script><script src="/auth.js"></script></body></html>
 '''
 def link(u,t): return f'<a href="{e(u)}" rel="nofollow noopener" target="_blank">{e(t)}</a>'
 def srcs(r):
@@ -44,7 +49,7 @@ def aisec(x):
     items=x.get('ai_reviewed') or []
     if not items: return ''
     return ('<h2>AI 검토 소식</h2><ul class="ai-reviewed">'+''.join(f'<li><span class="tag ai">AI 검토</span> {e(i.get("label_ko") or i["label"])} · “{e(i["quote"])}”'+(f' · {e(i["date"])}' if i.get('date') else '')+f' ({link(i["src"],"출처")})</li>' for i in items)
-            +'</ul><p class="muted">AI가 원문 인용을 검토해 자동으로 올린 정보예요. 사람이 확인하기 전이라 틀린 곳이 있으면 제보해 주세요.</p>')
+            +'</ul><p class="muted">AI가 원문 인용을 검토해 자동으로 올린 정보예요. 사람이 확인하기 전이라 틀린 곳이 있을 수 있어요.</p>')
 def rtitle(r):
     c=chef(r); k=kname(r)
     return f"{r['name']}"+(f" {c} 셰프" if c else '')+(f" — {k} 출신" if k else '')+" | 키친 게놈"
@@ -105,9 +110,18 @@ def kpage(k):
     if not bad(k.get('michelin')):
         desc+=f" {k['michelin']}."
     lis=''.join(f'<li><a href="/r/{r["id"]}/">{e(r["name"])}</a>{" <span class=tag>폐업</span>" if r.get("closed_at") else ""} · {e(kitchen_crews(r,k["id"]) or "셰프 미확인")}{kitchen_badge(r, k["id"])} · {e(" ".join(v for v in (r.get("area"),r.get("cuisine")) if not bad(v)))}</li>' for r in al)
+    cats=k.get('categories') or []
+    badges=''.join(f'<span class="tag">{lab}</span>' for lab,ok in (('미슐랭 3스타','michelin_3star_kr' in cats or 'michelin_3star_global' in cats),('흑백요리사 백수저',any(str(c).startswith('ccw_') for c in cats)),('서울 핵심 주방','kr_curated_hub' in cats)) if ok)
+    parents=[K[pid] for pid in (k.get('parent_ids') or []) if pid in K]
+    children=[c for c in d['kitchens'] if k['id'] in (c.get('parent_ids') or [])]
+    chain=''
+    if parents:
+        chain+='<div class="chain"><p class="kicker">이전 주방</p>'+''.join(f'<a href="/k/{p["id"]}/"><span>{e(p["name"])}</span><small>이전 단계</small></a>' for p in parents)+'</div>'
+    if children:
+        chain+='<div class="chain"><p class="kicker">이어진 주방</p>'+''.join(f'<a href="/k/{c["id"]}/"><span>{e(c["name"])}</span><small>다음 단계</small></a>' for c in children)+'</div>'
     body=f'''<article class="card"><p class="muted">출신 주방</p><h1>{e(k['name'])} <small class="muted">{e(k.get('en',''))}</small></h1>
-<p class="lead">{e(desc)}</p><dl><dt>미쉐린</dt><dd>{e(k.get('michelin') or '미확인')}{(' · '+link(k['michelin_src'],'출처')) if k.get('michelin_src') else ''}</dd><dt>자료 확인일</dt><dd>{e(latest(k,*al,fallback=d['generated']))}</dd></dl>
-<h2>출신 셰프가 열거나 이끄는 식당</h2><ul>{lis or '<li>아직 수집된 기록이 없어요</li>'}</ul>{career_html(k,K)}{aisec(k)}
+<p class="lead">{e(desc)}</p><p>{badges}</p><dl><dt>미쉐린</dt><dd>{e(k.get('michelin') or '미확인')}{(' · '+link(k['michelin_src'],'출처')) if k.get('michelin_src') else ''}</dd><dt>자료 확인일</dt><dd>{e(latest(k,*al,fallback=d['generated']))}</dd></dl>
+{chain}<h2>출신 셰프가 열거나 이끄는 식당</h2><ul>{lis or '<li>아직 수집된 기록이 없어요</li>'}</ul>{career_html(k,K)}{aisec(k)}
 <p class="cta"><a class="btn p" href="/#/k/{e(k['id'])}">셰프 DNA 계보도 보기</a> <a class="btn g" href="/directory/">전체 식당 목록</a></p></article>'''
     ld={'@context':'https://schema.org','@type':'Restaurant','@id':BASE+path+'#kitchen','name':k['name'],'alternateName':k.get('en'),'url':BASE+path,
         'subjectOf':{'@type':'ItemList','numberOfItems':len(al),'itemListElement':[{'@type':'ListItem','position':i+1,'url':f'{BASE}/r/{r["id"]}/','name':r['name']} for i,r in enumerate(al)]}}
@@ -116,17 +130,18 @@ def alumni_label(k):
     count=sum(is_alum(r, k['id']) for r in R)
     return f"{count}곳" if count else "기록 없음"
 def dirpage():
-    path='/directory/'; desc=f"서울 최고 주방 {len(K)}곳 출신 셰프들이 열거나 이끄는 식당 {len(R)}곳 전체 목록. 출신 주방별로 정리했어요."
+    path='/directory/'; desc=f"모태 주방 {len(K)}곳 출신 셰프들이 열거나 이끄는 식당 {len(R)}곳 전체 목록. 출신 주방별로 정리했어요."
     sec=''.join(f'<section class="card"><h2><a href="/k/{k["id"]}/">{e(k["name"])}</a> <small class="muted">{alumni_label(k)}</small></h2><ul>'+''.join(f'<li><a href="/r/{r["id"]}/">{e(r["name"])}</a> · {e(kitchen_crews(r,k["id"]) or "셰프 미확인")}'+kitchen_badge(r, k['id'])+'</li>' for r in R if is_alum(r, k['id']))+'</ul></section>' for k in d['kitchens'])
     other=[r for r in R if r.get('kitchen') not in K]
     if other: sec+='<section class="card"><h2>출신 주방 미확인</h2><ul>'+''.join(f'<li><a href="/r/{r["id"]}/">{e(r["name"])}</a></li>' for r in other)+'</ul></section>'
     if d.get('ai_reviewed_unlinked'): sec+='<section class="card">'+aisec({'ai_reviewed':d['ai_reviewed_unlinked']})+'</section>'
-    body=f'<h1>식당 목록</h1><p class="lead">{e(desc)}</p>{sec}<p class="cta"><a class="btn p" href="/#/dir">식당 목록 (필터)</a></p>'
+    body=f'<h1>식당 목록</h1><p class="lead">{e(desc)}</p><p class="muted">미슐랭 3스타, 흑백요리사 백수저, 서울 핵심 주방은 계보도에서 나눠 볼 수 있어요.</p>{sec}<p class="cta"><a class="btn p" href="/#/dir">식당 목록 (필터)</a></p>'
     ld={'@context':'https://schema.org','@type':'CollectionPage','name':'키친 게놈 식당 목록','url':BASE+path}
     return path,page(path,'셰프 계보 식당 목록 | 키친 게놈',desc,body,ld)
-for sub in ('r','k','directory'): shutil.rmtree(os.path.join(web,sub),ignore_errors=True)
-out=[rpage(r) for r in R]+[kpage(k) for k in d['kitchens']]+[dirpage()]
-out.extend(alias_pages(d, BASE))
-for path,html in out:
-    p=os.path.join(web,path.strip('/'),'index.html'); os.makedirs(os.path.dirname(p),exist_ok=True); open(p,'w',encoding='utf-8').write(html)
-print('pages:',len(out))
+if __name__ == '__main__':
+    for sub in ('r','k','directory'): shutil.rmtree(os.path.join(web,sub),ignore_errors=True)
+    out=[rpage(r) for r in R]+[kpage(k) for k in d['kitchens']]+[dirpage()]
+    out.extend(alias_pages(d, BASE))
+    for path,html in out:
+        p=os.path.join(web,path.strip('/'),'index.html'); os.makedirs(os.path.dirname(p),exist_ok=True); open(p,'w',encoding='utf-8').write(html)
+    print('pages:',len(out))
