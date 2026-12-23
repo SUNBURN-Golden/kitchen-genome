@@ -43,12 +43,15 @@ def test_env_overrides_config(monkeypatch):
     assert ds.configured_backup() == 'qwen'
 
 
-def test_auto_client_uses_grok_cli_when_present(monkeypatch, conn):
+def test_auto_client_grok_banned_even_when_cli_present(monkeypatch, conn):
     monkeypatch.setenv('KG_AI_BACKUP', 'grok')
     monkeypatch.setattr(grok, 'cli_path', lambda: '/usr/bin/cursor-agent')
+    assert grok.available() == ''
     c = Client(Budget(meter(conn)), key='', transport=http_transport)
-    assert c.fallback_provider == 'grok' and c.fallback_model == grok.GROK_MODEL
-    assert c.fallback_transport is grok.grok_transport and c.fallback_available and c.configured
+    assert c.fallback_provider == 'grok'
+    assert c.fallback_transport is None
+    assert not c.fallback_available
+    assert not c.configured
 
 
 def test_auto_client_without_cli_has_no_backup(monkeypatch, conn):

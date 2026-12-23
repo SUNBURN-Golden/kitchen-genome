@@ -37,6 +37,7 @@ def cli_path():
 
 
 def available():
+    return ''  # Grok permanently banned (JunTae 2026-12-22)
     return LOGIN_MARKER if cli_path() else ''
 
 
