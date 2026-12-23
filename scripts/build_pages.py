@@ -23,13 +23,14 @@ def page(path,title,desc,body,ld):
     return f'''<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark">
 <title>{e(title)}</title><meta name="description" content="{e(desc)}"><link rel="canonical" href="{url}"><link rel="alternate" hreflang="ko" href="{url}"><link rel="alternate" hreflang="en" href="{en}"><link rel="alternate" hreflang="x-default" href="{url}">
 <meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}"><meta property="og:url" content="{url}"><meta property="og:type" content="website"><meta property="og:site_name" content="키친 게놈"><meta property="og:locale" content="ko_KR">
-<meta name="theme-color" content="#FAF8F3" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#161513" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#F7F4ED">
 <link rel="alternate" type="application/rss+xml" title="키친 게놈" href="/rss.xml"><link rel="stylesheet" href="/style.css">
+<script>try{{if(localStorage.getItem("kg-theme")==="dark")document.documentElement.dataset.theme="dark"}}catch(e){{}}</script>
 <script type="application/ld+json">{json.dumps(ld,ensure_ascii=False).replace("</","<\\/")}</script></head><body>
-<header class="top"><div class="wrap bar"><a class="logo" href="/" aria-label="키친 게놈 홈">{LOGO}<span class="wm">키친 게놈<small>KITCHEN GENOME</small></span></a>
-<nav id="nav" aria-label="주요 메뉴"><a href="/">셰프 DNA 계보도</a><a href="/directory/">식당 목록</a><a href="/#/rising">다음에 뜰 집</a><a href="/#/submit">제보</a><a href="/en{path}" hreflang="en" lang="en">EN</a></nav></div></header>
+<header class="top"><div class="wrap bar"><a class="logo" href="/" aria-label="키친 게놈 홈"><span class="dot"></span><span class="wm">키친 게놈<small>KITCHEN GENOME</small></span></a>
+<nav id="nav" aria-label="주요 메뉴"><a href="/">셰프 DNA 계보도</a><a href="/directory/">식당 목록</a><a href="/directory/">디렉터리</a><span class="seg"><a href="{path}" hreflang="ko">한국어</a><a href="/en{path}" hreflang="en" lang="en">EN</a></span><button type="button" class="theme-btn" data-theme-toggle>다크</button></nav></div></header>
 <main class="wrap">{body}</main>
-<footer class="wrap foot">키친 게놈 · 계보마다 출처와 확인일을 붙였어요. 틀린 곳이 있으면 <a href="/#/submit">제보</a>해 주세요.</footer><script src="/auth.js"></script></body></html>
+<footer class="wrap foot">키친 게놈 · 계보마다 출처와 확인일을 붙였어요.</footer><script src="/auth.js"></script></body></html>
 '''
 def link(u,t): return f'<a href="{e(u)}" rel="nofollow noopener" target="_blank">{e(t)}</a>'
 def srcs(r):
@@ -71,7 +72,7 @@ def rpage(r):
 <dl>{''.join(f'<dt>{a}</dt><dd>{b}</dd>' for a,b in rows)}</dl>
 {f'<p class="note muted">{e(r["note"])}{chk(r,"note")}</p>' if r.get('note') else ''}
 {('<h2>셰프 근무 이력</h2><ul>'+''.join(f'<li>{e(c["date"])} · {e(c["text"])} ({link(c["src"],"source" if True else "")})</li>' for c in r.get('chef_career',[]))+'</ul>') if r.get('chef_career') else ''}{('<h2>사제 관계</h2><ul>'+''.join(f'<li>{e(c.get("text",""))} ({link(c["src"],"source")})</li>' for c in r.get('chef_mentorship',[]))+'</ul>') if r.get('chef_mentorship') else ''}{lineage(r)}{career_html(r,K)}{aisec(r)}<h2>출처</h2><ul>{''.join(f'<li>{link(u,lab)}</li>' for lab,u in srcs(r)) or '<li>공개 출처 수집 중</li>'}</ul>
-<p class="cta"><a class="btn p" href="/#/r/{e(r['id'])}">인터랙티브 계보에서 보기</a>{f' <a class="btn g" href="/k/{k["id"]}/">{e(k["name"])} 출신 전체</a>' if k else ''}</p></article>
+<p class="cta"><a class="btn p" href="/#/r/{e(r['id'])}">계보 지도에서 보기</a>{f' <a class="btn g" href="/k/{k["id"]}/">{e(k["name"])} 출신 전체</a>' if k else ''}</p></article>
 {sibs}'''
     rest={'@type':'Restaurant','@id':BASE+path+'#restaurant','name':r['name'],'url':BASE+path}
     if not bad(r.get('cuisine')): rest['servesCuisine']=r['cuisine']

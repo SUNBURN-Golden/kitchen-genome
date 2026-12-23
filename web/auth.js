@@ -15,6 +15,14 @@ f.querySelectorAll('[data-provider]').forEach(b=>{const p=b.dataset.provider;
  b.addEventListener('click',()=>{location.href='/auth/'+p+'/start?news='+(box&&box.checked?'1':'0')+'&next='+encodeURIComponent(next)})});
 const note=document.getElementById('kg-auth-note');if(note&&anyOff&&!cfg.google)note.hidden=false;
 if(m&&m.user&&note){note.hidden=false;note.textContent=(EN?'Signed in as ':'로그인됨: ')+m.user.email}}
+function theme(){
+ const root=document.documentElement;
+ const apply=t=>{root.dataset.theme=t;localStorage.setItem('kg-theme',t);
+  document.querySelectorAll('[data-theme-toggle],#theme-btn').forEach(b=>{if(b.id==='theme-btn')return;b.textContent=t==='dark'?(EN?'Light':'라이트'):(EN?'Dark':'다크')})};
+ try{if(localStorage.getItem('kg-theme')==='dark')root.dataset.theme='dark'}catch(e){}
+ apply(root.dataset.theme==='dark'?'dark':'light');
+ document.querySelectorAll('[data-theme-toggle]').forEach(b=>b.onclick=()=>apply(root.dataset.theme==='dark'?'light':'dark'));
+}
 window.KGAuth={me};
-document.addEventListener('DOMContentLoaded',()=>{header();loginPage()});
+document.addEventListener('DOMContentLoaded',()=>{theme();header();loginPage()});
 })();
