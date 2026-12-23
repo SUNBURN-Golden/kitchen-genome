@@ -1783,5 +1783,17 @@
   "sources": [
    "https://ksw-news.com/news/articleView.html?idxno=3051725"
   ]
+ },
+ {
+  "id": "eatanic",
+  "name": "이타닉 가든",
+  "kind": "new_alumni",
+  "applied_at": "2026-12-24",
+  "day_kst": "2026-12-24",
+  "event_id": "ai-link_89151845273d:create",
+  "gate": "checking",
+  "sources": [
+   "https://etoday.co.kr/news/view/2625732"
+  ]
  }
 ]
