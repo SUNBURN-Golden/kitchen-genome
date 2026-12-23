@@ -26,6 +26,7 @@
 <body class="map-body">
 <div id="kg-map" class="kg-app" data-lang="en">
   <div class="map-col">
+    <svg id="kg-dust" aria-hidden="true"></svg>
     <div class="map-stage" id="stage">
       <div class="map-world" id="world">
         <svg id="tracks" aria-hidden="true"></svg>
@@ -36,16 +37,15 @@
       <div class="hud-row">
         <a class="brand" href="/en/" aria-label="Kitchen Genome home"><i></i><span>Kitchen Genome</span></a>
         <div class="search">
-          <input id="q" type="search" placeholder="Search chefs, restaurants, kitchens" autocomplete="off" aria-label="Search chefs, restaurants, kitchens">
+          <input id="q" type="search" placeholder="Search chefs or restaurants" autocomplete="off" aria-label="Search chefs or restaurants">
           <div class="suggest" id="suggest" hidden></div>
         </div>
         <nav class="hud-actions" id="nav" aria-label="Main">
-          <a href="/en/directory/">Directory</a>
-          <button type="button" id="saved-btn">Saved</button>
           <span class="seg" role="group" aria-label="Language">
             <a href="/" hreflang="ko" lang="ko">한국어</a>
             <a class="on" href="/en/" hreflang="en">EN</a>
           </span>
+          <a href="/en/directory/">Directory</a>
           <button type="button" class="theme-btn" id="theme-btn">Dark</button>
         </nav>
       </div>

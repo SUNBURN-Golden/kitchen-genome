@@ -31,34 +31,39 @@ const news=()=>!SHOW_NEWSLETTER?"":`<section class="card" id="news"><h2 style="m
 
 const EN=document.documentElement.lang==='en';
 const T=EN?{
- search:'Search chefs, restaurants, kitchens',dir:'Directory',saved:'Saved',dark:'Dark',light:'Light',
- all:'All',legend:'Alumni count by origin kitchen',open:'Open',close:'Close',save:'Save',savedOn:'Saved',
- focus:'Focus this lineage',detail:'Open detail page',chef:'Chef',district:'District',opened:'Opened',
+ search:'Search chefs or restaurants',dir:'Directory',saved:'Saved',dark:'Dark',light:'Light',
+ all:'All',legend:'Alumni count · by origin kitchen',open:'Open',close:'Close',save:'Save',savedOn:'Saved',
+ focus:k=>`Focus ${k} lineage`,detail:'Open detail page →',chef:'Chef',district:'District',opened:'Opened',
  sources:'Sources',from:k=>`— From ${k}`,kitchen:'Origin kitchen',alumni:'Alumni restaurants',
  verified:'Verified sources',empty:'No restaurants recorded yet.',none:'No saved restaurants yet.',
- sheet:(n,k)=>`${n} · ${k} lineage`,unconfirmed:'Not confirmed',closed:'Closed',michelin:'MICHELIN'
+ sheet:(n,k)=>`${n} · ${k} lineage`,unconfirmed:'Not confirmed',closed:'Closed',michelin:'MICHELIN',
+ selectedR:'Selected restaurant',selectedK:'Selected kitchen',lineageSources:'Lineage sources',
+ siblings:'From the same kitchen',cityFallback:'Seoul'
 }:{
- search:'셰프·식당·출발 주방 찾기',dir:'디렉터리',saved:'저장',dark:'다크',light:'라이트',
- all:'전체',legend:'출발 주방별 계보 식당 수',open:'열기',close:'닫기',save:'저장',savedOn:'저장됨',
- focus:'이 주방 계보만 보기',detail:'상세 페이지 열기',chef:'셰프',district:'지역',opened:'개업',
+ search:'셰프나 식당 찾기',dir:'디렉터리',saved:'저장',dark:'다크',light:'라이트',
+ all:'전체',legend:'계보 식당 수 · 출발 주방별',open:'열기',close:'닫기',save:'저장',savedOn:'저장됨',
+ focus:k=>`${k} 계보만 보기`,detail:'상세 페이지 열기 →',chef:'셰프',district:'지역',opened:'개업',
  sources:'출처',from:k=>`— ${k}에서 이어진 계보`,kitchen:'출발 주방',alumni:'계보 식당',
  verified:'확인된 출처',empty:'아직 수집된 식당 기록이 없어요.',none:'저장한 식당이 아직 없어요.',
- sheet:(n,k)=>`${n} · ${k} 계보`,unconfirmed:'미확인',closed:'폐업',michelin:'미쉐린'
+ sheet:(n,k)=>`${n} · ${k} 계보`,unconfirmed:'미확인',closed:'폐업',michelin:'미쉐린',
+ selectedR:'선택한 식당',selectedK:'선택한 주방',lineageSources:'계보 출처',
+ siblings:'같은 주방에서 나온 식당',cityFallback:'서울'
 };
-const HUE={mosu:'#B8291E',mingles:'#D95F18',jungsik:'#C48312',soigne:'#2B6B4F',onjium:'#255C8A',kwonsooksoo:'#255C8A',
- layeon:'#7A5138',gaon:'#8C4A2F',evett:'#3E6A45',mitou:'#9A6230',allen:'#4F5E52',allaprima:'#6B5344',sushicho:'#2F5D6E'};
-const DARK_HUE=['#bd2600','#e06c1a','#ffb036','#c9842a','#fff556','#e06c1a','#bd2600','#e06c1a','#ffb036','#c9842a','#fff556','#e06c1a','#bd2600'];
+const HUE={mosu:'#B82600',mingles:'#C85A0E',jungsik:'#B57600',soigne:'#8A6D00',onjium:'#2B6B4F',kwonsooksoo:'#255C8A',
+ layeon:'#6E4B3A',gaon:'#2B6B4F',evett:'#255C8A',mitou:'#6E4B3A',allen:'#2B6B4F',allaprima:'#255C8A',sushicho:'#6E4B3A'};
+const DARK_HUE={mosu:'#bd2600',mingles:'#e06c1a',jungsik:'#ffb036',soigne:'#fff556',onjium:'#e06c1a',kwonsooksoo:'#ffb036',
+ layeon:'#bd2600',gaon:'#e06c1a',evett:'#ffb036',mitou:'#fff556',allen:'#e06c1a',allaprima:'#bd2600',sushicho:'#ffb036'};
+const SPOT={
+ mingles:[0.30,0.30],jungsik:[0.62,0.24],mosu:[0.20,0.58],soigne:[0.48,0.56],
+ kwonsooksoo:[0.78,0.40],onjium:[0.70,0.68],gaon:[0.40,0.80],evett:[0.86,0.18],
+ sushicho:[0.90,0.62],layeon:[0.08,0.16],mitou:[0.94,0.84],allen:[0.10,0.84],allaprima:[0.52,0.08]
+};
+const CHIP_ORDER=['mosu','mingles','jungsik','soigne','onjium','kwonsooksoo','gaon','evett','sushicho','layeon','mitou','allen','allaprima'];
 const pathPrefix=EN?'/en':'';
 const kName=k=>EN?(k.name_en||k.en||k.name):k.name;
 const rName=r=>EN?(r.name_en||r.name):r.name;
 const chefName=r=>EN?(r.chef_en||r.chef):r.chef;
-const hueOf=id=>{
- if(document.documentElement.dataset.theme==='dark'){
-  const i=Math.max(0,kitchens.findIndex(k=>k.id===id));
-  return DARK_HUE[i%DARK_HUE.length];
- }
- return HUE[id]||'#7A5138';
-};
+const hueOf=id=>document.documentElement.dataset.theme==='dark'?(DARK_HUE[id]||'#e06c1a'):(HUE[id]||'#6E4B3A');
 const alumniOf=kid=>alumni.filter(a=>member(a,kid));
 const srcList=r=>{
  const out=[];const add=u=>{u=sourceUrl(u);if(u&&!out.includes(u))out.push(u)};
@@ -81,100 +86,95 @@ const districtOf=r=>{
  if(EN) return AREA[r.area]||CITY[r.city]||[r.area,r.city].filter(v=>v&&v!=='미확인').join(' · ')||T.unconfirmed;
  return [r.area,r.city].filter(v=>v&&v!=='미확인').join(' · ')||T.unconfirmed;
 };
+const cityOf=r=>EN?(CITY[r.city]||r.city||T.cityFallback):(r.city&&r.city!=='미확인'?r.city:T.cityFallback);
+function hostLabel(u){
+ try{
+  const host=new URL(u).hostname.replace(/^www\./,'');
+  const names={
+   'guide.michelin.com':EN?'MICHELIN Guide':'미쉐린 가이드',
+   'bluer.co.kr':EN?'Blue Ribbon':'블루리본',
+   'esquirekorea.co.kr':EN?'Esquire Korea':'에스콰이어'
+  };
+  return names[host]||host;
+ }catch{return EN?'Source':'출처'}
+}
 
 const state={scale:1,x:0,y:0,sel:{type:'r',id:'vinho'},filter:'',query:'',sheet:false,savedOpen:false};
-const nodes={}; // id -> {x,y,kind,kid,w,h}
-let worldW=1600,worldH=1100;
+const nodes={};
+let worldW=1400,worldH=980;
 
 function plateW(label,hub){
  const n=(label||'').length;
- const raw=hub?28+n*(EN?7.2:13):22+n*(EN?6.6:12.2);
- return Math.min(hub?132:148,Math.max(hub?52:44,raw));
+ const raw=hub?18+n*(EN?7.4:13.2):16+n*(EN?6.8:12.4);
+ return Math.min(hub?140:156,Math.max(hub?48:40,raw));
 }
 function activeKid(){
  if(state.filter)return state.filter;
  if(state.sel.type==='k')return state.sel.id;
  return (nodes['r:'+state.sel.id]||{}).kid||'';
 }
-function alumniLabeled(kid){
- if(window.matchMedia('(max-width:899px)').matches) return false;
- return state.scale>=1.18||kid===activeKid();
-}
-function restLabeled(rest,kid){
- if(state.sel.type==='r'&&state.sel.id===rest.id) return true;
- return alumniLabeled(kid);
-}
 function layout(){
  const stage=$('#stage');
- const vw=stage?stage.clientWidth:1040, vh=stage?stage.clientHeight:860;
+ const vw=stage?stage.clientWidth:1100, vh=stage?stage.clientHeight:860;
  const mobile=vw<900;
- const counts=kitchens.map(k=>({k,n:alumniOf(k.id).length})).sort((a,b)=>b.n-a.n||a.k.id.localeCompare(b.k.id));
- const cols=mobile?3:4;
- const rows=Math.ceil(counts.length/cols);
- const cellW=mobile?Math.max(124,(vw-20)/cols):Math.max(230,(vw-48)/cols);
- const cellH=mobile?Math.max(118,(vh-250)/rows):Math.max(168,(vh-250)/rows);
- counts.forEach((row,i)=>{
-  const col=i%cols, r=Math.floor(i/cols);
-  const cx=cellW*(col+.5)+8, cy=cellH*(r+.42)+8;
-  const kid=row.k.id, n=row.n;
-  const hw=plateW(kName(row.k),true);
-  nodes['k:'+kid]={x:cx,y:cy,kind:'k',kid,w:hw,h:26,r:16+Math.min(n,8)*2.2,lx:cx,ly:cy+28};
+ worldW=mobile?980:1480;
+ worldH=mobile?1180:980;
+ kitchens.forEach(k=>{
+  const spot=SPOT[k.id]||[0.5,0.5];
+  const cx=spot[0]*worldW, cy=spot[1]*worldH;
+  const n=alumniOf(k.id).length;
+  const hw=plateW(kName(k),true);
+  nodes['k:'+k.id]={x:cx,y:cy,kind:'k',kid:k.id,w:hw,h:22,r:n?22+Math.min(n,8)*1.8:14,lx:cx,ly:cy};
   const ring=n>5?2:1;
-  alumniOf(kid).forEach((rest,j)=>{
+  alumniOf(k.id).forEach((rest,j)=>{
    const ringI=ring===2?(j%2):0;
    const idx=ring===2?Math.floor(j/2):j;
    const total=ring===2?Math.ceil(n/2):Math.max(n,1);
-   const ang=-Math.PI/2 + (idx/total)*Math.PI*2 + (ringI?Math.PI/total:0);
-   const rad=(mobile?62:78)+ringI*(mobile?36:46)+(n>6?8:0);
+   const ang=-Math.PI/2+(idx/total)*Math.PI*2+(ringI?Math.PI/total:0)+(k.id.length%5)*0.11;
+   const rad=(mobile?108:128)+ringI*(mobile?58:72)+(n>6?12:0);
    const x=cx+Math.cos(ang)*rad, y=cy+Math.sin(ang)*rad;
    const w=plateW(rName(rest),false);
-   const lx=x+Math.cos(ang)*(mobile?22:28), ly=y+Math.sin(ang)*(mobile?18:22);
-   nodes['r:'+rest.id]={x,y,kind:'r',kid,id:rest.id,w,h:24,lx,ly};
-  });
- });
- worldW=cellW*cols+16; worldH=cellH*rows+24;
- collide();
- separateFromHubs();
-}
-function separateFromHubs(){
- const hubs=kitchens.map(k=>nodes['k:'+k.id]).filter(Boolean);
- kitchens.forEach(k=>{
-  alumniOf(k.id).forEach(rest=>{
-   const n=nodes['r:'+rest.id]; if(!n||!restLabeled(rest,k.id))return;
-   hubs.forEach(hub=>{
-    const hx=hub.lx??hub.x, hy=hub.ly??hub.y;
-    const dx=(n.lx??n.x)-hx, dy=(n.ly??n.y)-hy;
-    const needX=(n.w+hub.w)/2+10, needY=(n.h+hub.h)/2+12;
-    if(Math.abs(dx)<needX && Math.abs(dy)<needY){
-     const ang=Math.atan2((n.y-hub.y)||dy|| -1,(n.x-hub.x)||dx||0);
-     n.lx=hx+Math.cos(ang)*(needX+8);
-     n.ly=hy+Math.sin(ang)*(needY+10);
-    }
-    const cdx=(n.lx??n.x)-hub.x, cdy=(n.ly??n.y)-hub.y;
-    const dist=Math.hypot(cdx,cdy)||1;
-    const minD=hub.r+20+n.h/2;
-    if(dist<minD){n.lx=hub.x+cdx/dist*minD; n.ly=hub.y+cdy/dist*minD}
-   });
+   const lx=x+Math.cos(ang)*(mobile?34:40), ly=y+Math.sin(ang)*(mobile?26:32);
+   nodes['r:'+rest.id]={x,y,kind:'r',kid:k.id,id:rest.id,w,h:22,lx,ly};
   });
  });
 }
-function collide(){
- const list=Object.values(nodes).filter(n=>n.kind==='k'||restLabeled({id:n.id},n.kid));
- for(let iter=0;iter<60;iter++){
+function collide(scale){
+ const s=Math.max(scale||state.scale||1,.35);
+ const list=Object.values(nodes);
+ for(let iter=0;iter<120;iter++){
   for(let i=0;i<list.length;i++)for(let j=i+1;j<list.length;j++){
    const a=list[i],b=list[j];
    const ax=a.lx??a.x, ay=a.ly??a.y, bx=b.lx??b.x, by=b.ly??b.y;
    const dx=bx-ax, dy=by-ay;
-   const ox=(a.w+b.w)/2+8-Math.abs(dx), oy=(a.h+b.h)/2+10-Math.abs(dy);
+   const aw=a.w/s, ah=a.h/s, bw=b.w/s, bh=b.h/s;
+   const ox=(aw+bw)/2+14/s-Math.abs(dx), oy=(ah+bh)/2+12/s-Math.abs(dy);
    if(ox>0&&oy>0){
-    const push=Math.min(ox,oy)*0.5;
-    if(a.kind==='k'&&b.kind!=='k'){b.lx=bx+(dx===0?1:(dx<0?-1:1))*push;b.ly=by+(Math.abs(dy)<1?0:(dy<0?-1:1))*push*.35}
-    else if(b.kind==='k'&&a.kind!=='k'){a.lx=ax-(dx===0?1:(dx<0?-1:1))*push;a.ly=ay-(Math.abs(dy)<1?0:(dy<0?-1:1))*push*.35}
-    else if(ox<oy){const s=dx===0?1:(dx<0?-1:1);a.lx=ax-s*push;b.lx=bx+s*push}
-    else{const s=dy===0?1:(dy<0?-1:1);a.ly=ay-s*push;b.ly=by+s*push}
+    const push=Math.min(ox,oy)*0.55;
+    if(a.kind==='k'&&b.kind!=='k'){b.lx=bx+(dx===0?1:Math.sign(dx))*push;b.ly=by+(Math.abs(dy)<1?0:Math.sign(dy))*push}
+    else if(b.kind==='k'&&a.kind!=='k'){a.lx=ax-(dx===0?1:Math.sign(dx))*push;a.ly=ay-(Math.abs(dy)<1?0:Math.sign(dy))*push}
+    else if(ox<oy){const g=dx===0?1:Math.sign(dx);a.lx=ax-g*push;b.lx=bx+g*push}
+    else{const g=dy===0?1:Math.sign(dy);a.ly=ay-g*push;b.ly=by+g*push}
    }
   }
  }
+ kitchens.forEach(k=>{
+  const hub=nodes['k:'+k.id]; if(!hub)return;
+  alumniOf(k.id).forEach(rest=>{
+   const n=nodes['r:'+rest.id]; if(!n)return;
+   const dx=n.x-hub.x, dy=n.y-hub.y, dist=Math.hypot(dx,dy)||1;
+   const minD=hub.r+48;
+   if(dist<minD){n.x=hub.x+dx/dist*minD;n.y=hub.y+dy/dist*minD}
+   const hx=hub.lx, hy=hub.ly;
+   const pdx=(n.lx??n.x)-hx, pdy=(n.ly??n.y)-hy;
+   const needX=(n.w+hub.w)/(2*s)+8/s, needY=(n.h+hub.h)/(2*s)+8/s;
+   if(Math.abs(pdx)<needX && Math.abs(pdy)<needY){
+    const ang=Math.atan2(pdy|| (n.y-hub.y) || -1, pdx || (n.x-hub.x) || 1);
+    n.lx=hx+Math.cos(ang)*(needX+6/s);
+    n.ly=hy+Math.sin(ang)*(needY+6/s);
+   }
+  });
+ });
 }
 
 function savedIds(){try{return JSON.parse(localStorage.getItem('kg-saved')||'[]')}catch{return []}}
@@ -184,7 +184,22 @@ function applyTheme(theme){
  document.documentElement.dataset.theme=theme;
  localStorage.setItem('kg-theme',theme);
  const btn=$('#theme-btn'); if(btn) btn.textContent=theme==='dark'?T.light:T.dark;
+ paintDust();
  paint();
+}
+function paintDust(){
+ const svg=$('#kg-dust'), stage=$('#stage'); if(!svg||!stage)return;
+ const w=stage.clientWidth, h=stage.clientHeight;
+ svg.setAttribute('viewBox',`0 0 ${w} ${h}`);
+ svg.setAttribute('width',w); svg.setAttribute('height',h);
+ let seed=23, html='';
+ const rnd=()=>{seed=(seed*48271)%2147483647;return (seed-1)/2147483646};
+ const fill=document.documentElement.dataset.theme==='dark'?'#3a444c':'#DFD8CA';
+ for(let i=0;i<240;i++){
+  const x=(rnd()*w).toFixed(1), y=(rnd()*h).toFixed(1), r=(0.55+rnd()*0.85).toFixed(2);
+  html+=`<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" opacity="0.45"/>`;
+ }
+ svg.innerHTML=html;
 }
 function fit(){
  const stage=$('#stage'); if(!stage)return;
@@ -192,41 +207,27 @@ function fit(){
  const legend=$('#legend');
  const mobile=stage.clientWidth<900;
  const sheetOpen=mobile&&state.sheet;
- const top=(hud?hud.offsetHeight:108)+14;
- const bottom=sheetOpen?Math.round(stage.clientHeight*0.56)+12:((legend?legend.offsetHeight:90)+ (mobile?58:18));
- const left=12, right=48;
+ const top=(hud?hud.offsetHeight:96)+10;
+ const bottom=sheetOpen?Math.round(stage.clientHeight*0.52)+8:((legend?legend.offsetHeight:64)+(mobile?56:16));
+ const left=16, right=52;
  const vw=stage.clientWidth, vh=stage.clientHeight;
  const availW=Math.max(120,vw-left-right), availH=Math.max(120,vh-top-bottom);
  let minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity;
- Object.values(nodes).forEach(n=>{
-   const labeled=n.kind==='k'||restLabeled({id:n.id},n.kid);
-  const hw=labeled?(n.w||40)/2:10, hh=labeled?(n.h||24)/2:10;
-  const x=n.lx??n.x, y=n.ly??n.y;
-  minX=Math.min(minX,x-hw,n.x-16); minY=Math.min(minY,y-hh,n.y-16);
-  maxX=Math.max(maxX,x+hw,n.x+16); maxY=Math.max(maxY,y+hh,n.y+16);
- });
- if(!isFinite(minX)){minX=0;minY=0;maxX=worldW;maxY=worldH}
+ let sGuess=mobile?.42:.72;
+ for(let pass=0;pass<3;pass++){
+  minX=Infinity;minY=Infinity;maxX=-Infinity;maxY=-Infinity;
+  Object.values(nodes).forEach(n=>{
+   const hw=(n.w||40)/(2*sGuess), hh=(n.h||22)/(2*sGuess);
+   const x=n.lx??n.x, y=n.ly??n.y;
+   minX=Math.min(minX,x-hw,n.x-18); minY=Math.min(minY,y-hh,n.y-18);
+   maxX=Math.max(maxX,x+hw,n.x+18); maxY=Math.max(maxY,y+hh,n.y+18);
+  });
+  if(!isFinite(minX)){minX=0;minY=0;maxX=worldW;maxY=worldH}
+  const bw=Math.max(80,maxX-minX), bh=Math.max(80,maxY-minY);
+  sGuess=Math.min(availW/bw,availH/bh,1.05);
+ }
  const bw=Math.max(80,maxX-minX), bh=Math.max(80,maxY-minY);
- let minScale=.42;
- const hubs=Object.values(nodes).filter(n=>n.kind==='k');
- for(let i=0;i<hubs.length;i++)for(let j=i+1;j<hubs.length;j++){
-  const a=hubs[i], b=hubs[j];
-  const dx=Math.abs((a.lx??a.x)-(b.lx??b.x)), dy=Math.abs((a.ly??a.y)-(b.ly??b.y));
-  if(dx<(a.w+b.w)/2+8 && dy>0) minScale=Math.max(minScale, ((a.h+b.h)/2+8)/Math.max(dy,1));
-  if(dy<(a.h+b.h)/2+8 && dx>0) minScale=Math.max(minScale, ((a.w+b.w)/2+8)/Math.max(dx,1));
- }
- const fitScale=Math.min(availW/bw,availH/bh,1.12);
- state.scale=Math.max(.42, fitScale);
- if(!mobile && minScale>state.scale){
-  state.scale=Math.min(1.12,minScale);
-  const focus=nodes[state.sel.type==='k'?'k:'+state.sel.id:'r:'+state.sel.id];
-  if(focus){
-   state.x=left+availW/2-(focus.lx??focus.x)*state.scale;
-   state.y=top+availH/2-(focus.ly??focus.y)*state.scale;
-   drawCam();
-   return;
-  }
- }
+ state.scale=Math.max(mobile?.22:.46, sGuess);
  state.x=left+(availW-bw*state.scale)/2-minX*state.scale;
  state.y=top+(availH-bh*state.scale)/2-minY*state.scale;
  drawCam();
@@ -236,32 +237,34 @@ function drawCam(){
 }
 function nudgeClear(){
  const stage=$('#stage'); if(!stage)return;
- const plates=[...document.querySelectorAll('.node:not(.quiet) .plate, .node.hub .plate')];
+ const plates=[...document.querySelectorAll('.node .plate')];
  if(!plates.length)return;
  const hud=document.querySelector('.hud');
  const legend=$('#legend');
  const sheet=$('#sheet');
  const sr=stage.getBoundingClientRect();
  let top=sr.top+8, bottom=sr.bottom-8;
- if(hud) top=Math.max(top, hud.getBoundingClientRect().bottom+8);
- if(legend && getComputedStyle(legend).opacity!=='0' && getComputedStyle(legend).display!=='none'){
+ if(hud) top=Math.max(top, hud.getBoundingClientRect().bottom+6);
+ if(legend && getComputedStyle(legend).display!=='none'){
   const lr=legend.getBoundingClientRect();
-  if(lr.height>0) bottom=Math.min(bottom, lr.top-8);
+  if(lr.height>0) bottom=Math.min(bottom, lr.top-6);
  }
- if(sheet && sheet.classList.contains('open')) bottom=Math.min(bottom, sheet.getBoundingClientRect().top-8);
- let minY=Infinity, maxY=-Infinity;
- plates.forEach(p=>{const r=p.getBoundingClientRect(); minY=Math.min(minY,r.top); maxY=Math.max(maxY,r.bottom);});
- let dy=0;
+ if(sheet && sheet.classList.contains('open')) bottom=Math.min(bottom, sheet.getBoundingClientRect().top-6);
+ let minY=Infinity, maxY=-Infinity, minX=Infinity, maxX=-Infinity;
+ plates.forEach(p=>{const r=p.getBoundingClientRect(); minY=Math.min(minY,r.top); maxY=Math.max(maxY,r.bottom); minX=Math.min(minX,r.left); maxX=Math.max(maxX,r.right);});
+ let dy=0, dx=0;
  if(maxY>bottom) dy-=maxY-bottom;
  if(minY+dy<top) dy+=top-(minY+dy);
- if(dy){state.y+=dy; drawCam();}
+ if(minX<sr.left+8) dx+=sr.left+8-minX;
+ if(maxX>sr.right-8) dx-=maxX-(sr.right-8);
+ if(dx||dy){state.x+=dx; state.y+=dy; drawCam();}
 }
 function focusNode(key,zoom){
  const n=nodes[key]; const stage=$('#stage'); if(!n||!stage)return;
- const s=zoom||Math.max(state.scale,0.95);
- state.scale=Math.min(1.6,s);
- state.x=stage.clientWidth/2-n.x*state.scale;
- state.y=stage.clientHeight/2-n.y*state.scale;
+ const s=zoom||Math.max(state.scale,0.92);
+ state.scale=Math.min(1.55,s);
+ state.x=stage.clientWidth/2-(n.lx??n.x)*state.scale;
+ state.y=stage.clientHeight/2-(n.ly??n.y)*state.scale;
  drawCam();
 }
 
@@ -269,27 +272,43 @@ function paint(){
  const svg=$('#tracks'), box=$('#nodes'); if(!svg||!box)return;
  svg.setAttribute('width',worldW); svg.setAttribute('height',worldH);
  svg.style.width=worldW+'px'; svg.style.height=worldH+'px';
- const activeKid=state.sel.type==='k'?state.sel.id:(nodes['r:'+state.sel.id]||{}).kid;
+ const kidActive=activeKid();
  const filter=state.filter;
- let tracks='', html='';
+ const dark=document.documentElement.dataset.theme==='dark';
+ let defs='<defs>';
+ kitchens.forEach(k=>{
+  const color=hueOf(k.id);
+  defs+=`<radialGradient id="halo-${esc(k.id)}" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="${color}" stop-opacity=".42"/><stop offset="70%" stop-color="${color}" stop-opacity=".12"/><stop offset="100%" stop-color="${color}" stop-opacity="0"/></radialGradient>`;
+ });
+ defs+='</defs>';
+ let tracks=defs, html='';
  kitchens.forEach(k=>{
   const hub=nodes['k:'+k.id]; if(!hub)return;
   const color=hueOf(k.id);
-  const dim=filter&&filter!==k.id || (!filter&&activeKid&&activeKid!==k.id);
-  tracks+=`<circle class="halo" cx="${hub.x}" cy="${hub.y}" r="${hub.r+18}" fill="${color}"/>`;
+  const dim=!!((filter&&filter!==k.id) || (!filter&&kidActive&&kidActive!==k.id));
+  const clusterOn=!dim;
+  tracks+=`<circle class="halo" cx="${hub.x}" cy="${hub.y}" r="${hub.r+26}" fill="url(#halo-${esc(k.id)})" opacity="${dim?0.35:1}"/>`;
   tracks+=`<circle class="hub-dot" cx="${hub.x}" cy="${hub.y}" r="${hub.r}" fill="${color}"/>`;
+  if(state.sel.type==='k'&&state.sel.id===k.id){
+   tracks+=`<circle class="ring" cx="${hub.x}" cy="${hub.y}" r="${hub.r+5}" fill="none" stroke="${dark?'#fff':'#1C1917'}" stroke-width="1.6"/>`;
+   tracks+=`<circle class="ring" cx="${hub.x}" cy="${hub.y}" r="${hub.r+9}" fill="none" stroke="${dark?'#fff':'#1C1917'}" stroke-width="1"/>`;
+  }
   alumniOf(k.id).forEach(rest=>{
    const n=nodes['r:'+rest.id]; if(!n)return;
-   const mx=(hub.x+n.x)/2, my=(hub.y+n.y)/2 - 18;
-   tracks+=`<path class="track" d="M${hub.x} ${hub.y} Q ${mx} ${my} ${n.x} ${n.y}" stroke="${color}"/>`;
-   tracks+=`<circle class="rest-dot" cx="${n.x}" cy="${n.y}" r="5.5" fill="${color}"/>`;
+   const mx=(hub.x+n.x)/2 + (n.y-hub.y)*0.18;
+   const my=(hub.y+n.y)/2 - (n.x-hub.x)*0.12;
    const on=state.sel.type==='r'&&state.sel.id===rest.id;
-   const labeled=restLabeled(rest,k.id);
-   const left=labeled?n.lx:n.x, top=labeled?n.ly:n.y;
-   html+=`<button type="button" class="node rest${dim?' dim':''}${on?' on':''}${labeled?'':' quiet'}" data-kind="r" data-id="${esc(rest.id)}" style="left:${left}px;top:${top}px;color:${color}" aria-label="${esc(rName(rest))}"><span class="plate">${esc(rName(rest))}</span></button>`;
+   tracks+=`<path class="track${clusterOn?' on':''}${dim?' dim':''}" d="M${hub.x} ${hub.y} Q ${mx} ${my} ${n.x} ${n.y}" stroke="${color}"/>`;
+   tracks+=`<circle class="rest-dot" cx="${n.x}" cy="${n.y}" r="${on?5.2:4.2}" fill="${color}" opacity="${dim?0.35:1}"/>`;
+   if(on){
+    tracks+=`<circle class="ring" cx="${n.x}" cy="${n.y}" r="8.5" fill="none" stroke="${dark?'#fff':'#1C1917'}" stroke-width="1.6"/>`;
+    tracks+=`<circle class="ring" cx="${n.x}" cy="${n.y}" r="12" fill="none" stroke="${dark?'#fff':'#1C1917'}" stroke-width="1"/>`;
+   }
+   const dx=(n.lx-n.x).toFixed(1), dy=(n.ly-n.y).toFixed(1);
+   html+=`<button type="button" class="node rest${dim?' dim':''}${on?' on':''}" data-kind="r" data-id="${esc(rest.id)}" style="left:${n.x}px;top:${n.y}px;--dx:${dx};--dy:${dy};color:${color}" aria-label="${esc(rName(rest))}"><span class="plate">${esc(rName(rest))}</span></button>`;
   });
   const on=state.sel.type==='k'&&state.sel.id===k.id;
-  html+=`<button type="button" class="node hub${dim?' dim':''}${on?' on':''}" data-kind="k" data-id="${esc(k.id)}" style="left:${hub.lx}px;top:${hub.ly}px;color:${color}" aria-label="${esc(kName(k))}"><span class="plate">${esc(kName(k))}</span></button>`;
+  html+=`<button type="button" class="node hub${dim?' dim':''}${on?' on':''}" data-kind="k" data-id="${esc(k.id)}" style="left:${hub.x}px;top:${hub.y}px;color:${color}" aria-label="${esc(kName(k))}"><span class="plate">${esc(kName(k))}</span></button>`;
  });
  svg.innerHTML=tracks; box.innerHTML=html;
  box.querySelectorAll('.node').forEach(b=>b.onclick=e=>{e.stopPropagation();select(b.dataset.kind,b.dataset.id,true)});
@@ -303,33 +322,44 @@ function paint(){
 function select(kind,id,focus){
  state.sel={type:kind,id};
  if(kind==='k') state.filter=id;
- layout();
+ layout(); collide(state.scale);
  if(focus) focusNode(kind==='k'?'k:'+id:'r:'+id);
  if(window.matchMedia('(max-width:899px)').matches){state.sheet=true}
  paint();
  history.replaceState(null,'',`${pathPrefix}/#/${kind}/${id}`);
 }
 
-function cites(urls){
- return urls.length?`<div class="cites">${urls.map((u,i)=>`<a href="${esc(u)}" target="_blank" rel="noopener">${String(i+1).padStart(2,'0')}</a>`).join('')}</div>`:'';
+function sourceRows(urls){
+ if(!urls.length)return '';
+ return `<section class="src-block"><h2>${esc(T.lineageSources)}</h2><div class="src-rows">${urls.map((u,i)=>`<a class="src-row" href="${esc(u)}" target="_blank" rel="noopener"><span>${String(i+1).padStart(2,'0')}</span><em>${esc(hostLabel(u))}</em></a>`).join('')}</div></section>`;
+}
+function specRows(rows){
+ return `<dl class="spec">${rows.map(([k,v])=>`<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>`;
 }
 function inspectorHtml(){
  if(state.sel.type==='k'){
   const k=K[state.sel.id]; if(!k)return '';
   const list=alumniOf(k.id);
-  const srcs=new Set(); list.forEach(r=>srcList(r).forEach(u=>srcs.add(u)));
-  if(k.michelin_src) srcs.add(k.michelin_src);
-  return `<p class="insp-kicker">${esc(T.kitchen)}</p>
-   <h1 class="insp-title">${esc(kName(k))}</h1>
-   <p class="insp-sub">${esc(EN?(k.name||''):(k.name_en||k.en||''))}</p>
-   ${starLabel(k.michelin)?`<span class="badge">${esc(starLabel(k.michelin))}</span>`:''}
-   <dl class="spec"><dt>${esc(T.alumni)}</dt><dd>${list.length}</dd>
-   <dt>${esc(T.verified)}</dt><dd>${srcs.size}</dd>
-   <dt>${esc(T.michelin)}</dt><dd>${esc(k.michelin||T.unconfirmed)}</dd></dl>
-   ${cites([...srcs].slice(0,8))}
-   ${list.length?`<ul class="alum-list">${list.map(r=>`<li><button type="button" data-jump="${esc(r.id)}"><span>${esc(rName(r))}</span><small>${esc(chefName(r)||T.unconfirmed)}</small></button></li>`).join('')}</ul>`:`<p class="muted">${esc(T.empty)}</p>`}
-   <div class="actions"><button type="button" data-focus="${esc(k.id)}">${esc(T.focus)}</button>
-   <a class="pri" href="${pathPrefix}/k/${esc(k.id)}/">${esc(T.detail)}</a></div>`;
+  const srcs=[]; list.forEach(r=>srcList(r).forEach(u=>{if(!srcs.includes(u))srcs.push(u)}));
+  if(k.michelin_src&&sourceUrl(k.michelin_src)&&!srcs.includes(k.michelin_src)) srcs.push(k.michelin_src);
+  const color=hueOf(k.id);
+  const star=starLabel(k.michelin);
+  return `<div class="insp" style="--cluster:${color}">
+   <div class="insp-head"><span>${esc(T.selectedK)}</span><a class="insp-go" href="${pathPrefix}/k/${esc(k.id)}/" aria-label="${esc(T.detail)}">›</a></div>
+   <div class="insp-body">
+    <p class="insp-kicker"><i></i>${esc(T.kitchen)}</p>
+    <div class="insp-title-row"><h1 class="insp-title">${esc(kName(k))}</h1></div>
+    <p class="insp-sub">${esc(EN?(k.name||''):(k.name_en||k.en||''))}</p>
+    ${star?`<span class="badge star">${esc(star)}</span>`:''}
+    ${specRows([[T.alumni,String(list.length)],[T.verified,String(srcs.length)],[T.michelin,k.michelin||T.unconfirmed]])}
+    ${sourceRows(srcs.slice(0,8))}
+    <section class="src-block"><h2>${esc(T.alumni)}</h2>
+    ${list.length?`<div class="sibs">${list.map(r=>`<button type="button" data-jump="${esc(r.id)}">${esc(rName(r))}</button>`).join('')}</div>`:`<p class="muted">${esc(T.empty)}</p>`}
+    </section>
+   </div>
+   <div class="insp-foot"><button type="button" class="focus-cta" data-focus="${esc(k.id)}">${esc(T.focus(kName(k)))}</button>
+   <a class="detail-link" href="${pathPrefix}/k/${esc(k.id)}/">${esc(T.detail)}</a></div>
+  </div>`;
  }
  const r=restaurants.find(x=>x.id===state.sel.id)||restaurants.find(x=>x.id==='vinho');
  if(!r)return '';
@@ -338,21 +368,22 @@ function inspectorHtml(){
  const sibs=k?alumniOf(k.id).filter(x=>x.id!==r.id):[];
  const saved=savedIds().includes(r.id);
  const star=starLabel(r.michelin);
- return `<p class="insp-kicker">${esc(k?T.from(kName(k)):'')}</p>
-  <h1 class="insp-title">${esc(rName(r))}${r.closed_at?` <span class="badge">${esc(T.closed)}</span>`:''}</h1>
-  <p class="insp-sub">${esc(EN?r.name:(r.name_en||''))}</p>
-  ${star?`<span class="badge">${esc(star)}</span>`:''} ${badgeUi(r)}
-  <dl class="spec"><dt>${esc(T.chef)}</dt><dd>${esc(chefName(r)||T.unconfirmed)}</dd>
-  <dt>${esc(T.district)}</dt><dd>${esc(districtOf(r))}</dd>
-  <dt>${esc(T.opened)}</dt><dd>${esc(openedOf(r))}</dd>
-  <dt>${esc(T.sources)}</dt><dd>${srcList(r).length}</dd></dl>
-  ${cites(srcList(r))}
-  ${sibs.length?`<div class="sibs">${sibs.map(s=>`<button type="button" data-jump="${esc(s.id)}">${esc(rName(s))}</button>`).join('')}</div>`:''}
-  <div class="actions">
-   <button type="button" data-save="${esc(r.id)}">${saved?esc(T.savedOn):esc(T.save)}</button>
-   ${k?`<button type="button" data-focus="${esc(k.id)}">${esc(T.focus)}</button>`:''}
-   <a class="pri" href="${pathPrefix}/r/${esc(r.id)}/">${esc(T.detail)}</a>
-  </div>`;
+ const color=k?hueOf(k.id):'#C85A0E';
+ const sub=`${EN?(r.name_en||r.name): (r.name_en||'')} · ${cityOf(r)}`.replace(/^ · /,'');
+ return `<div class="insp" style="--cluster:${color}">
+  <div class="insp-head"><span>${esc(T.selectedR)}</span><a class="insp-go" href="${pathPrefix}/r/${esc(r.id)}/" aria-label="${esc(T.detail)}">›</a></div>
+  <div class="insp-body">
+   <p class="insp-kicker"><i></i>${esc(k?T.from(kName(k)):'')}</p>
+   <div class="insp-title-row"><h1 class="insp-title">${esc(rName(r))}</h1><button type="button" class="save-ico" data-save="${esc(r.id)}" aria-pressed="${saved}">${saved?esc(T.savedOn):esc(T.save)}</button></div>
+   <p class="insp-sub">${esc(sub)}${r.closed_at?` · ${esc(T.closed)}`:''}</p>
+   ${star?`<span class="badge star">${esc(star)}</span>`:''}
+   ${specRows([[T.chef,chefName(r)||T.unconfirmed],[T.district,districtOf(r)],[T.opened,openedOf(r)],[T.sources,String(srcList(r).length)]])}
+   ${sourceRows(srcList(r))}
+   ${sibs.length?`<section class="src-block"><h2>${esc(T.siblings)}</h2><div class="sibs">${sibs.map(s=>`<button type="button" data-jump="${esc(s.id)}">${esc(rName(s))}</button>`).join('')}</div></section>`:''}
+  </div>
+  <div class="insp-foot">${k?`<button type="button" class="focus-cta" data-focus="${esc(k.id)}">${esc(T.focus(kName(k)))}</button>`:''}
+  <a class="detail-link" href="${pathPrefix}/r/${esc(r.id)}/">${esc(T.detail)}</a></div>
+ </div>`;
 }
 function bindInspector(root){
  if(!root)return;
@@ -379,18 +410,18 @@ function renderInspector(){
 }
 function renderChips(){
  const el=$('#chips'); if(!el)return;
+ const ordered=CHIP_ORDER.map(id=>K[id]).filter(Boolean);
  el.innerHTML=`<button type="button" class="chip${state.filter?'':' on'}" data-filter="">${esc(T.all)}</button>`+
-  kitchens.map(k=>`<button type="button" class="chip${state.filter===k.id?' on':''}" data-filter="${esc(k.id)}"><i style="background:${hueOf(k.id)}"></i>${esc(kName(k))}</button>`).join('');
+  ordered.map(k=>`<button type="button" class="chip${state.filter===k.id?' on':''}" data-filter="${esc(k.id)}"><i style="background:${hueOf(k.id)}"></i>${esc(kName(k))}</button>`).join('');
  el.querySelectorAll('[data-filter]').forEach(b=>b.onclick=()=>{
   state.filter=b.dataset.filter;
   if(state.filter) select('k',state.filter,true);
-  else {if(state.sel.type==='k') state.sel={type:'r',id:'vinho'}; paint(); fit();}
+  else {state.filter=''; if(state.sel.type==='k') state.sel={type:'r',id:'vinho'}; layout(); collide(state.scale); paint(); fit(); paint();}
  });
 }
 function renderLegend(){
  const el=$('#legend'); if(!el)return;
- const rows=kitchens.map(k=>[k,alumniOf(k.id).length]).sort((a,b)=>b[1]-a[1]);
- el.innerHTML=`<b>${esc(T.legend)}</b>`+rows.map(([k,n])=>`<span><i style="background:${hueOf(k.id)}"></i>${esc(kName(k))} · ${n}</span>`).join('');
+ el.innerHTML=`<b>${esc(T.legend)}</b><i class="heat" aria-hidden="true"></i><div class="axis"><span>1</span><span>3</span><span>5</span><span>7+</span></div>`;
 }
 function renderSaved(){
  const d=$('#saved-drawer'); if(!d)return;
@@ -452,12 +483,12 @@ function bindMap(){
  },{passive:false});
  $('#zin').onclick=()=>{state.scale=Math.min(2.4,state.scale*1.15);drawCam()};
  $('#zout').onclick=()=>{state.scale=Math.max(.3,state.scale/1.15);drawCam()};
- $('#zreset').onclick=()=>{state.filter='';fit();paint()};
+ $('#zreset').onclick=()=>{state.filter='';layout();fit();collide(state.scale);paint();fit();paint()};
  $('#theme-btn').onclick=()=>applyTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');
- $('#saved-btn').onclick=()=>{state.savedOpen=!state.savedOpen;renderSaved()};
+ const savedBtn=$('#saved-btn'); if(savedBtn) savedBtn.onclick=()=>{state.savedOpen=!state.savedOpen;renderSaved()};
  $('#q').addEventListener('input',renderSuggest);
  $('#sheet-bar').onclick=()=>{state.sheet=!state.sheet;renderInspector()};
- addEventListener('resize',()=>{layout();fit();layout();fit();paint()});
+ addEventListener('resize',()=>{paintDust();layout();fit();collide(state.scale);layout();fit();collide(state.scale);paint()});
 }
 
 function readHash(){
@@ -475,7 +506,9 @@ function boot(){
  const theme=localStorage.getItem('kg-theme')==='dark'?'dark':'light';
  document.documentElement.dataset.theme=theme;
  const btn=$('#theme-btn'); if(btn) btn.textContent=theme==='dark'?T.light:T.dark;
- layout(); readHash(); bindMap(); paint(); fit(); layout(); paint(); fit(); paint();
+ const q=$('#q'); if(q){q.placeholder=T.search; q.setAttribute('aria-label',T.search)}
+ paintDust();
+ layout(); readHash(); bindMap(); fit(); collide(state.scale); fit(); collide(state.scale); paint(); fit(); collide(state.scale); paint();
  if(location.hash) focusNode(state.sel.type==='k'?'k:'+state.sel.id:'r:'+state.sel.id);
 }
 if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot); else boot();

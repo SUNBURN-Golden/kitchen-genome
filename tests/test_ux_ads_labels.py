@@ -29,15 +29,15 @@ class UxAdsLabelsTests(unittest.TestCase):
             "const SHOW_NEWSLETTER=false;",
             "const news=",
             "const SHOW_VERDICTS=false;",
-            "셰프·식당·출발 주방 찾기",
-            "이 주방 계보만 보기",
+            "셰프나 식당 찾기",
+            "계보만 보기",
         ):
             self.assertIn(retained, app)
 
     def test_spa_headings(self):
         app = read("web/app.js")
         home = read("web/index.html")
-        self.assertIn("출발 주방별 계보 식당 수", app)
+        self.assertIn("계보 식당 수 · 출발 주방별", app)
         self.assertIn("상세 페이지 열기", app)
         self.assertIn("디렉터리", home)
         self.assertNotIn("디렉토리", app)
@@ -79,7 +79,7 @@ class UxAdsLabelsTests(unittest.TestCase):
                 self.assertNotIn("DNA", nav[1])
                 if path == ROOT / "web/en/index.html":
                     self.assertIn('id="kg-map"', html)
-                    self.assertIn("Search chefs, restaurants, kitchens", html)
+                    self.assertIn("Search chefs or restaurants", html)
                     self.assertNotIn("Open the interactive lineage map (Korean)", html)
 
     def test_public_pages_have_no_empty_ad_slots(self):

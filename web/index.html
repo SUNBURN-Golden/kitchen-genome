@@ -22,6 +22,7 @@
 <body class="map-body">
 <div id="kg-map" class="kg-app" data-lang="ko">
   <div class="map-col">
+    <svg id="kg-dust" aria-hidden="true"></svg>
     <div class="map-stage" id="stage">
       <div class="map-world" id="world">
         <svg id="tracks" aria-hidden="true"></svg>
@@ -32,16 +33,15 @@
       <div class="hud-row">
         <a class="brand" href="/" aria-label="키친 게놈 홈"><i></i><span>Kitchen Genome</span></a>
         <div class="search">
-          <input id="q" type="search" placeholder="셰프·식당·출발 주방 찾기" autocomplete="off" aria-label="셰프·식당·출발 주방 찾기">
+          <input id="q" type="search" placeholder="셰프나 식당 찾기" autocomplete="off" aria-label="셰프나 식당 찾기">
           <div class="suggest" id="suggest" hidden></div>
         </div>
         <nav class="hud-actions" id="nav" aria-label="주요 메뉴">
-          <a href="/directory/">디렉터리</a>
-          <button type="button" id="saved-btn">저장</button>
           <span class="seg" role="group" aria-label="언어">
             <a class="on" href="/" hreflang="ko">한국어</a>
             <a href="/en/" hreflang="en" lang="en">EN</a>
           </span>
+          <a href="/directory/">디렉터리</a>
           <button type="button" class="theme-btn" id="theme-btn">다크</button>
         </nav>
       </div>
