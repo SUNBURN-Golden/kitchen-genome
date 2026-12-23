@@ -96,8 +96,14 @@ def rpage(r):
     return path,page(path,rtitle(r),rdesc(r),body,{'@context':'https://schema.org','@graph':g})
 def kpage(k):
     path=f"/k/{k['id']}/"; al=[r for r in R if is_alum(r, k['id'])]
-    title=f"{k['name']} 출신 셰프와 식당 {len(al)}곳 | 키친 게놈"
-    desc=f"{k['name']}({k.get('en','')}) 주방을 거친 셰프들이 열거나 이끄는 식당 {len(al)}곳을 출처와 함께 정리했어요."+(f" {k['michelin']}." if not bad(k.get('michelin')) else '')
+    if al:
+        title=f"{k['name']} 출신 셰프와 식당 {len(al)}곳 | 키친 게놈"
+        desc=f"{k['name']}({k.get('en','')}) 주방을 거친 셰프들이 열거나 이끄는 식당 {len(al)}곳을 출처와 함께 정리했어요."
+    else:
+        title=f"{k['name']} 출신 셰프 계보 | 키친 게놈"
+        desc=f"{k['name']}({k.get('en','')}) 출신 주방을 소개해요. 출신 셰프가 열거나 이끄는 식당은 아직 수집된 기록이 없어요."
+    if not bad(k.get('michelin')):
+        desc+=f" {k['michelin']}."
     lis=''.join(f'<li><a href="/r/{r["id"]}/">{e(r["name"])}</a>{" <span class=tag>폐업</span>" if r.get("closed_at") else ""} · {e(kitchen_crews(r,k["id"]) or "셰프 미확인")}{kitchen_badge(r, k["id"])} · {e(" ".join(v for v in (r.get("area"),r.get("cuisine")) if not bad(v)))}</li>' for r in al)
     body=f'''<article class="card"><p class="muted">출신 주방</p><h1>{e(k['name'])} <small class="muted">{e(k.get('en',''))}</small></h1>
 <p class="lead">{e(desc)}</p><dl><dt>미쉐린</dt><dd>{e(k.get('michelin') or '미확인')}{(' · '+link(k['michelin_src'],'출처')) if k.get('michelin_src') else ''}</dd><dt>자료 확인일</dt><dd>{e(latest(k,*al,fallback=d['generated']))}</dd></dl>
@@ -106,9 +112,12 @@ def kpage(k):
     ld={'@context':'https://schema.org','@type':'Restaurant','@id':BASE+path+'#kitchen','name':k['name'],'alternateName':k.get('en'),'url':BASE+path,
         'subjectOf':{'@type':'ItemList','numberOfItems':len(al),'itemListElement':[{'@type':'ListItem','position':i+1,'url':f'{BASE}/r/{r["id"]}/','name':r['name']} for i,r in enumerate(al)]}}
     return path,page(path,title,desc,body,ld)
+def alumni_label(k):
+    count=sum(is_alum(r, k['id']) for r in R)
+    return f"{count}곳" if count else "기록 없음"
 def dirpage():
     path='/directory/'; desc=f"서울 최고 주방 {len(K)}곳 출신 셰프들이 열거나 이끄는 식당 {len(R)}곳 전체 목록. 출신 주방별로 정리했어요."
-    sec=''.join(f'<section class="card"><h2><a href="/k/{k["id"]}/">{e(k["name"])}</a> <small class="muted">{sum(is_alum(r, k["id"]) for r in R)}곳</small></h2><ul>'+''.join(f'<li><a href="/r/{r["id"]}/">{e(r["name"])}</a> · {e(kitchen_crews(r,k["id"]) or "셰프 미확인")}'+kitchen_badge(r, k['id'])+'</li>' for r in R if is_alum(r, k['id']))+'</ul></section>' for k in d['kitchens'])
+    sec=''.join(f'<section class="card"><h2><a href="/k/{k["id"]}/">{e(k["name"])}</a> <small class="muted">{alumni_label(k)}</small></h2><ul>'+''.join(f'<li><a href="/r/{r["id"]}/">{e(r["name"])}</a> · {e(kitchen_crews(r,k["id"]) or "셰프 미확인")}'+kitchen_badge(r, k['id'])+'</li>' for r in R if is_alum(r, k['id']))+'</ul></section>' for k in d['kitchens'])
     other=[r for r in R if r.get('kitchen') not in K]
     if other: sec+='<section class="card"><h2>출신 주방 미확인</h2><ul>'+''.join(f'<li><a href="/r/{r["id"]}/">{e(r["name"])}</a></li>' for r in other)+'</ul></section>'
     if d.get('ai_reviewed_unlinked'): sec+='<section class="card">'+aisec({'ai_reviewed':d['ai_reviewed_unlinked']})+'</section>'

@@ -100,9 +100,15 @@ def rpage(r):
 def bad_chef(r): return bool(re.search('미기재|출신|팀',r.get('chef') or ''))
 def kpage(k):
     kp=f"/k/{k['id']}/"; al=[r for r in R if is_alum(r, k['id'])]
-    title=f"{kn(k)} Alumni Restaurants — {len(al)} Places by {kn(k)}-Trained Chefs | Kitchen Genome"
+    if al:
+        title=f"{kn(k)} Alumni Restaurants — {len(al)} Places by {kn(k)}-Trained Chefs | Kitchen Genome"
+        desc=f"Where did chefs from {kn(k)} go? {len(al)} restaurants opened or led by {kn(k)} alumni, with sources."
+    else:
+        title=f"{kn(k)}: Alumni Chef Lineage | Kitchen Genome"
+        desc=f"{kn(k)} origin kitchen page. No restaurants opened or led by {kn(k)} alumni are recorded yet."
     mi=michelin(k.get('michelin'))
-    desc=f"Where did chefs from {kn(k)} go? {len(al)} restaurants opened or led by {kn(k)} alumni, with sources."+(f" {kn(k)}: {mi}." if mi else '')
+    if mi:
+        desc+=f" {kn(k)}: {mi}."
     lis=''.join(f'<li><a href="/en/r/{r["id"]}/">{e(r["name_en"])}</a>{" <span class=tag>Closed</span>" if r.get("closed_at") else ""}'+(f' · {e(crew)}' if (crew:=kitchen_crews(r,k["id"],True)) else '')+(f' · {e(area(r))}' if area(r) else '')+kitchen_badge(r, k['id'], True)+'</li>' for r in al)
     body=f'''<article class="card"><p class="muted">Origin kitchen</p><h1>{e(kn(k))} <small class="muted" lang="ko">{e(k['name'])}</small></h1>
 <p class="lead">{e(desc)}</p><dl><dt>MICHELIN</dt><dd>{e(mi or 'Not confirmed')}{(' · '+link(k['michelin_src'].replace('/kr/ko/','/kr/en/'),'source')) if k.get('michelin_src') else ''}</dd><dt>Data checked</dt><dd>{e(latest(k,*al,fallback=d['generated']))}</dd></dl>
@@ -118,9 +124,14 @@ def aisec(x):
     if not items: return ''
     return ('<h2>AI-reviewed updates</h2><ul class="ai-reviewed">'+''.join(f'<li><span class="tag ai">AI-reviewed</span> {e(AI_LABEL_EN.get(i["label"],i["label"]))} · “{e(i["quote"])}”'+(f' · {e(i["date"])}' if i.get('date') else '')+f' ({link(i["src"],"source")})</li>' for i in items)
             +'</ul><p class="muted">Published automatically after an AI review of the original quote; not yet checked by a person. Quotes are shown in the original Korean.</p>')
+def alumni_label(k, *, home=False):
+    count=sum(is_alum(r, k['id']) for r in R)
+    if home:
+        return f"{count} alumni restaurants" if count else "no alumni restaurants recorded yet"
+    return str(count) if count else "No records yet"
 def dirpage():
     kp='/directory/'; desc=f"All {len(R)} restaurants opened or led by alumni of {len(K)} top Seoul kitchens, grouped by where the chef trained."
-    sec=''.join(f'<section class="card"><h2><a href="/en/k/{k["id"]}/">{e(kn(k))}</a> <small class="muted">{sum(is_alum(r, k["id"]) for r in R)}</small></h2><ul>'+''.join(f'<li><a href="/en/r/{r["id"]}/">{e(r["name_en"])}</a>'+(f' · {e(crew)}' if (crew:=kitchen_crews(r,k["id"],True)) else '')+kitchen_badge(r, k['id'], True)+'</li>' for r in R if is_alum(r, k['id']))+'</ul></section>' for k in d['kitchens'])
+    sec=''.join(f'<section class="card"><h2><a href="/en/k/{k["id"]}/">{e(kn(k))}</a> <small class="muted">{alumni_label(k)}</small></h2><ul>'+''.join(f'<li><a href="/en/r/{r["id"]}/">{e(r["name_en"])}</a>'+(f' · {e(crew)}' if (crew:=kitchen_crews(r,k["id"],True)) else '')+kitchen_badge(r, k['id'], True)+'</li>' for r in R if is_alum(r, k['id']))+'</ul></section>' for k in d['kitchens'])
     other = [r for r in R if not r['origins']]
     if other:
         sec += '<section class="card"><h2>Other restaurants</h2><ul>' + ''.join(
@@ -130,7 +141,7 @@ def dirpage():
 def home():
     sr=[r for r in R if r.get('city')=='서울']
     desc=f"Who trained where, and which restaurants they opened or lead: {len(R)} restaurants by alumni of {len(K)} acclaimed kitchens such as Mingles, Jungsik and Mosu, each with sources."
-    ks=''.join(f'<li><a href="/en/k/{k["id"]}/">{e(kn(k))}</a> · {sum(is_alum(r, k["id"]) for r in R)} alumni restaurants</li>' for k in d['kitchens'])
+    ks=''.join(f'<li><a href="/en/k/{k["id"]}/">{e(kn(k))}</a> · {alumni_label(k, home=True)}</li>' for k in d['kitchens'])
     body=f'''<section class="card"><h1>Kitchen Genome: Seoul’s chef family tree</h1>
 <p class="lead">Great restaurants train great cooks, and many of them go on to open places of their own. Kitchen Genome follows those paths: which chefs worked at Seoul’s most acclaimed kitchens, and where they cook now.</p>
 <p>If you loved a tasting menu at a MICHELIN-starred restaurant, the chef who ran its kitchen line may now serve a smaller, more affordable menu across town. We track {len(R)} restaurants ({len(sr)} in Seoul) tied to {len(K)} origin kitchens. Every link cites a public source, such as the MICHELIN Guide, press interviews or the restaurant’s own channels, and shows when we last checked it. Where a restaurant has not yet confirmed a detail, we say so.</p>
