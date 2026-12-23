@@ -26,16 +26,16 @@ def opened(r):
 LOGO='<svg class="mark" viewBox="0 0 24 32" width="18" height="24" aria-hidden="true"><path d="M6 2C6 10 18 10 18 16S6 22 6 30" /><path d="M18 2C18 10 6 10 6 16S18 22 18 30" /><path class="r" d="M8 6H16M8 26H16" /></svg>'
 def page(kopath,title,desc,body,ld):
     en=BASE+'/en'+kopath; ko=BASE+kopath
-    return f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark">
+    return f'''<!doctype html><html lang="en" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark light">
 <title>{e(title)}</title><meta name="description" content="{e(desc)}"><link rel="canonical" href="{en}">
 <link rel="alternate" hreflang="ko" href="{ko}"><link rel="alternate" hreflang="en" href="{en}"><link rel="alternate" hreflang="x-default" href="{ko}">
 <meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}"><meta property="og:url" content="{en}"><meta property="og:type" content="website"><meta property="og:site_name" content="Kitchen Genome"><meta property="og:locale" content="en_US"><meta property="og:locale:alternate" content="ko_KR">
-<meta name="theme-color" content="#F7F4ED">
+<meta name="theme-color" content="#1e2428">
+<script>try{{document.documentElement.dataset.theme=localStorage.getItem("kg-theme")==="light"?"light":"dark"}}catch(e){{document.documentElement.dataset.theme="dark"}}</script>
 <link rel="alternate" type="application/rss+xml" title="Kitchen Genome" href="/en/rss.xml"><link rel="stylesheet" href="/style.css">
-<script>try{{if(localStorage.getItem("kg-theme")==="dark")document.documentElement.dataset.theme="dark"}}catch(e){{}}</script>
 <script type="application/ld+json">{json.dumps(ld,ensure_ascii=False).replace("</","<\\/")}</script></head><body>
 <header class="top"><div class="wrap bar"><a class="logo" href="/en/" aria-label="Kitchen Genome home"><span class="dot"></span><span class="wm">Kitchen Genome<small>SEOUL CHEF LINEAGE</small></span></a>
-<nav id="nav" aria-label="Main"><a href="/en/">Home</a><a href="/en/directory/">Directory</a><span class="seg"><a href="{kopath}" hreflang="ko" lang="ko">한국어</a><a class="on" href="/en{kopath}" hreflang="en">EN</a></span><button type="button" class="theme-btn" data-theme-toggle>Dark</button></nav></div></header>
+<nav id="nav" aria-label="Main"><a href="/en/">Home</a><a href="/en/directory/">Directory</a><span class="seg"><a href="{kopath}" hreflang="ko" lang="ko">한국어</a><a class="on" href="/en{kopath}" hreflang="en">EN</a></span><button type="button" class="theme-btn" data-theme-toggle>Light</button></nav></div></header>
 <main class="wrap">{body}</main>
 <footer class="wrap foot">Kitchen Genome · Every link between a kitchen and a chef cites a public source and a check date.</footer><script src="/auth.js"></script></body></html>
 '''
@@ -143,11 +143,11 @@ def home():
     desc=f"Who trained where, and which restaurants they opened or lead: {len(R)} restaurants by alumni of {len(K)} acclaimed kitchens such as Mingles, Jungsik and Mosu, each with sources."
     ks=''.join(f'<li><a href="/en/k/{k["id"]}/">{e(kn(k))}</a> · {alumni_label(k, home=True)}</li>' for k in d['kitchens'])
     html=f'''<!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="color-scheme" content="light dark">
+<meta name="color-scheme" content="dark light">
 <title>Kitchen Genome — Seoul Chef Lineage: Where Top Kitchens’ Alumni Cook Now</title>
 <meta name="description" content="{e(desc)}">
 <link rel="canonical" href="{BASE}/en/">
@@ -161,10 +161,10 @@ def home():
 <meta property="og:site_name" content="Kitchen Genome">
 <meta property="og:locale" content="en_US">
 <meta property="og:locale:alternate" content="ko_KR">
-<meta name="theme-color" content="#F7F4ED">
+<meta name="theme-color" content="#1e2428">
+<script>try{{document.documentElement.dataset.theme=localStorage.getItem("kg-theme")==="light"?"light":"dark"}}catch(e){{document.documentElement.dataset.theme="dark"}}</script>
 <link rel="alternate" type="application/rss+xml" title="Kitchen Genome" href="/en/rss.xml">
 <link rel="stylesheet" href="/style.css">
-<script>try{{if(localStorage.getItem("kg-theme")==="dark")document.documentElement.dataset.theme="dark"}}catch(e){{}}</script>
 <script type="application/ld+json">{json.dumps({'@context':'https://schema.org','@type':'WebSite','name':'Kitchen Genome','alternateName':'키친 게놈','url':BASE+'/en/','inLanguage':'en','description':desc},ensure_ascii=False).replace("</","<\\/")}</script>
 </head>
 <body class="map-body">
@@ -190,7 +190,7 @@ def home():
             <a class="on" href="/en/" hreflang="en">EN</a>
           </span>
           <a href="/en/directory/">Directory</a>
-          <button type="button" class="theme-btn" id="theme-btn">Dark</button>
+          <button type="button" class="theme-btn" id="theme-btn">Light</button>
         </nav>
       </div>
       <div class="chips" id="chips" role="toolbar" aria-label="Origin kitchen filters"></div>

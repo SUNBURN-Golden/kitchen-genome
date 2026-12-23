@@ -1,23 +1,23 @@
 <!doctype html>
-<html lang="ko">
+<html lang="ko" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="color-scheme" content="light dark">
+<meta name="color-scheme" content="dark light">
 <title>키친 게놈 · Kitchen Genome</title>
 <meta name="description" content="서울 최고 주방을 거친 셰프들이 어디서 자기 가게를 열었는지, 출처와 함께 따라가는 계보 지도예요.">
 <meta property="og:title" content="키친 게놈 · Kitchen Genome">
 <meta property="og:description" content="주방의 맛과 기술이 어떻게 이어지고 갈라지는지 출처와 함께 따라가요.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="키친 게놈">
-<meta name="theme-color" content="#F7F4ED">
+<meta name="theme-color" content="#1e2428">
 <link rel="canonical" href="https://kitchengenome.soulbound.co.kr/">
 <link rel="alternate" hreflang="ko" href="https://kitchengenome.soulbound.co.kr/">
 <link rel="alternate" hreflang="en" href="https://kitchengenome.soulbound.co.kr/en/">
 <link rel="alternate" hreflang="x-default" href="https://kitchengenome.soulbound.co.kr/">
 <link rel="alternate" type="application/rss+xml" title="키친 게놈" href="/rss.xml">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("kg-theme")==="light"?"light":"dark"}catch(e){document.documentElement.dataset.theme="dark"}</script>
 <link rel="stylesheet" href="/style.css">
-<script>try{if(localStorage.getItem("kg-theme")==="dark")document.documentElement.dataset.theme="dark"}catch(e){}</script>
 </head>
 <body class="map-body">
 <div id="kg-map" class="kg-app" data-lang="ko">
@@ -42,7 +42,7 @@
             <a href="/en/" hreflang="en" lang="en">EN</a>
           </span>
           <a href="/directory/">디렉터리</a>
-          <button type="button" class="theme-btn" id="theme-btn">다크</button>
+          <button type="button" class="theme-btn" id="theme-btn">라이트</button>
         </nav>
       </div>
       <div class="chips" id="chips" role="toolbar" aria-label="출발 주방 필터"></div>

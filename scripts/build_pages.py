@@ -20,15 +20,15 @@ def role(r): v=r.get('role'); return None if bad(v) or v=='출신' else v
 LOGO='<svg class="mark" viewBox="0 0 24 32" width="18" height="24" aria-hidden="true"><path d="M6 2C6 10 18 10 18 16S6 22 6 30" /><path d="M18 2C18 10 6 10 6 16S18 22 18 30" /><path class="r" d="M8 6H16M8 26H16" /></svg>'
 def page(path,title,desc,body,ld):
     url=BASE+path; en=BASE+'/en'+(path if path!='/' else '/')
-    return f'''<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark">
+    return f'''<!doctype html><html lang="ko" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark light">
 <title>{e(title)}</title><meta name="description" content="{e(desc)}"><link rel="canonical" href="{url}"><link rel="alternate" hreflang="ko" href="{url}"><link rel="alternate" hreflang="en" href="{en}"><link rel="alternate" hreflang="x-default" href="{url}">
 <meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}"><meta property="og:url" content="{url}"><meta property="og:type" content="website"><meta property="og:site_name" content="키친 게놈"><meta property="og:locale" content="ko_KR">
-<meta name="theme-color" content="#F7F4ED">
+<meta name="theme-color" content="#1e2428">
+<script>try{{document.documentElement.dataset.theme=localStorage.getItem("kg-theme")==="light"?"light":"dark"}}catch(e){{document.documentElement.dataset.theme="dark"}}</script>
 <link rel="alternate" type="application/rss+xml" title="키친 게놈" href="/rss.xml"><link rel="stylesheet" href="/style.css">
-<script>try{{if(localStorage.getItem("kg-theme")==="dark")document.documentElement.dataset.theme="dark"}}catch(e){{}}</script>
 <script type="application/ld+json">{json.dumps(ld,ensure_ascii=False).replace("</","<\\/")}</script></head><body>
 <header class="top"><div class="wrap bar"><a class="logo" href="/" aria-label="키친 게놈 홈"><span class="dot"></span><span class="wm">키친 게놈<small>KITCHEN GENOME</small></span></a>
-<nav id="nav" aria-label="주요 메뉴"><a href="/">셰프 DNA 계보도</a><a href="/directory/">식당 목록</a><a href="/directory/">디렉터리</a><span class="seg"><a href="{path}" hreflang="ko">한국어</a><a href="/en{path}" hreflang="en" lang="en">EN</a></span><button type="button" class="theme-btn" data-theme-toggle>다크</button></nav></div></header>
+<nav id="nav" aria-label="주요 메뉴"><a href="/">셰프 DNA 계보도</a><a href="/directory/">식당 목록</a><a href="/directory/">디렉터리</a><span class="seg"><a href="{path}" hreflang="ko">한국어</a><a href="/en{path}" hreflang="en" lang="en">EN</a></span><button type="button" class="theme-btn" data-theme-toggle>라이트</button></nav></div></header>
 <main class="wrap">{body}</main>
 <footer class="wrap foot">키친 게놈 · 계보마다 출처와 확인일을 붙였어요.</footer><script src="/auth.js"></script></body></html>
 '''

@@ -63,7 +63,7 @@ const pathPrefix=EN?'/en':'';
 const kName=k=>EN?(k.name_en||k.en||k.name):k.name;
 const rName=r=>EN?(r.name_en||r.name):r.name;
 const chefName=r=>EN?(r.chef_en||r.chef):r.chef;
-const hueOf=id=>document.documentElement.dataset.theme==='dark'?(DARK_HUE[id]||'#e06c1a'):(HUE[id]||'#6E4B3A');
+const hueOf=id=>document.documentElement.dataset.theme==='light'?(HUE[id]||'#6E4B3A'):(DARK_HUE[id]||'#e06c1a');
 const alumniOf=kid=>alumni.filter(a=>member(a,kid));
 const srcList=r=>{
  const out=[];const add=u=>{u=sourceUrl(u);if(u&&!out.includes(u))out.push(u)};
@@ -194,7 +194,7 @@ function paintDust(){
  svg.setAttribute('width',w); svg.setAttribute('height',h);
  let seed=23, html='';
  const rnd=()=>{seed=(seed*48271)%2147483647;return (seed-1)/2147483646};
- const fill=document.documentElement.dataset.theme==='dark'?'#3a444c':'#DFD8CA';
+ const fill=document.documentElement.dataset.theme==='light'?'#DFD8CA':'#3a444c';
  for(let i=0;i<240;i++){
   const x=(rnd()*w).toFixed(1), y=(rnd()*h).toFixed(1), r=(0.55+rnd()*0.85).toFixed(2);
   html+=`<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" opacity="0.45"/>`;
@@ -274,7 +274,7 @@ function paint(){
  svg.style.width=worldW+'px'; svg.style.height=worldH+'px';
  const kidActive=activeKid();
  const filter=state.filter;
- const dark=document.documentElement.dataset.theme==='dark';
+ const dark=document.documentElement.dataset.theme!=='light';
  let defs='<defs>';
  kitchens.forEach(k=>{
   const color=hueOf(k.id);
@@ -484,7 +484,7 @@ function bindMap(){
  $('#zin').onclick=()=>{state.scale=Math.min(2.4,state.scale*1.15);drawCam()};
  $('#zout').onclick=()=>{state.scale=Math.max(.3,state.scale/1.15);drawCam()};
  $('#zreset').onclick=()=>{state.filter='';layout();fit();collide(state.scale);paint();fit();paint()};
- $('#theme-btn').onclick=()=>applyTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');
+ $('#theme-btn').onclick=()=>applyTheme(document.documentElement.dataset.theme==='light'?'dark':'light');
  const savedBtn=$('#saved-btn'); if(savedBtn) savedBtn.onclick=()=>{state.savedOpen=!state.savedOpen;renderSaved()};
  $('#q').addEventListener('input',renderSuggest);
  $('#sheet-bar').onclick=()=>{state.sheet=!state.sheet;renderInspector()};
@@ -503,7 +503,7 @@ function readHash(){
 
 function boot(){
  if(!$('#kg-map'))return;
- const theme=localStorage.getItem('kg-theme')==='dark'?'dark':'light';
+ const theme=localStorage.getItem('kg-theme')==='light'?'light':'dark';
  document.documentElement.dataset.theme=theme;
  const btn=$('#theme-btn'); if(btn) btn.textContent=theme==='dark'?T.light:T.dark;
  const q=$('#q'); if(q){q.placeholder=T.search; q.setAttribute('aria-label',T.search)}

@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="color-scheme" content="light dark">
+<meta name="color-scheme" content="dark light">
 <title>Kitchen Genome — Seoul Chef Lineage: Where Top Kitchens’ Alumni Cook Now</title>
 <meta name="description" content="Who trained where, and which restaurants they opened or lead: 160 restaurants by alumni of 13 acclaimed kitchens such as Mingles, Jungsik and Mosu, each with sources.">
 <link rel="canonical" href="https://kitchengenome.soulbound.co.kr/en/">
@@ -17,10 +17,10 @@
 <meta property="og:site_name" content="Kitchen Genome">
 <meta property="og:locale" content="en_US">
 <meta property="og:locale:alternate" content="ko_KR">
-<meta name="theme-color" content="#F7F4ED">
+<meta name="theme-color" content="#1e2428">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("kg-theme")==="light"?"light":"dark"}catch(e){document.documentElement.dataset.theme="dark"}</script>
 <link rel="alternate" type="application/rss+xml" title="Kitchen Genome" href="/en/rss.xml">
 <link rel="stylesheet" href="/style.css">
-<script>try{if(localStorage.getItem("kg-theme")==="dark")document.documentElement.dataset.theme="dark"}catch(e){}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "Kitchen Genome", "alternateName": "키친 게놈", "url": "https://kitchengenome.soulbound.co.kr/en/", "inLanguage": "en", "description": "Who trained where, and which restaurants they opened or lead: 160 restaurants by alumni of 13 acclaimed kitchens such as Mingles, Jungsik and Mosu, each with sources."}</script>
 </head>
 <body class="map-body">
@@ -46,7 +46,7 @@
             <a class="on" href="/en/" hreflang="en">EN</a>
           </span>
           <a href="/en/directory/">Directory</a>
-          <button type="button" class="theme-btn" id="theme-btn">Dark</button>
+          <button type="button" class="theme-btn" id="theme-btn">Light</button>
         </nav>
       </div>
       <div class="chips" id="chips" role="toolbar" aria-label="Origin kitchen filters"></div>

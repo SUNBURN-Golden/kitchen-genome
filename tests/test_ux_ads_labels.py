@@ -48,7 +48,7 @@ class UxAdsLabelsTests(unittest.TestCase):
         checked = []
         for path in pages:
             html = path.read_text(encoding="utf-8")
-            if '<html lang="ko">' not in html:
+            if not re.search(r'<html\b[^>]*\blang="ko"', html):
                 continue
             with self.subTest(page=path.relative_to(ROOT)):
                 nav = re.search(r"<nav\b[^>]*>(.*?)</nav>", html, re.S)

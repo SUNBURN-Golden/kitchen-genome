@@ -19,9 +19,9 @@ function theme(){
  const root=document.documentElement;
  const apply=t=>{root.dataset.theme=t;localStorage.setItem('kg-theme',t);
   document.querySelectorAll('[data-theme-toggle],#theme-btn').forEach(b=>{if(b.id==='theme-btn')return;b.textContent=t==='dark'?(EN?'Light':'라이트'):(EN?'Dark':'다크')})};
- try{if(localStorage.getItem('kg-theme')==='dark')root.dataset.theme='dark'}catch(e){}
- apply(root.dataset.theme==='dark'?'dark':'light');
- document.querySelectorAll('[data-theme-toggle]').forEach(b=>b.onclick=()=>apply(root.dataset.theme==='dark'?'light':'dark'));
+ try{root.dataset.theme=localStorage.getItem('kg-theme')==='light'?'light':'dark'}catch(e){root.dataset.theme='dark'}
+ apply(root.dataset.theme==='light'?'light':'dark');
+ document.querySelectorAll('[data-theme-toggle]').forEach(b=>b.onclick=()=>apply(root.dataset.theme==='light'?'dark':'light'));
 }
 window.KGAuth={me};
 document.addEventListener('DOMContentLoaded',()=>{theme();header();loginPage()});
