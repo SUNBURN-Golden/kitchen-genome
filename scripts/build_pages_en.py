@@ -30,7 +30,7 @@ def page(kopath,title,desc,body,ld):
 <title>{e(title)}</title><meta name="description" content="{e(desc)}"><link rel="canonical" href="{en}">
 <link rel="alternate" hreflang="ko" href="{ko}"><link rel="alternate" hreflang="en" href="{en}"><link rel="alternate" hreflang="x-default" href="{ko}">
 <meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}"><meta property="og:url" content="{en}"><meta property="og:type" content="website"><meta property="og:site_name" content="Kitchen Genome"><meta property="og:locale" content="en_US"><meta property="og:locale:alternate" content="ko_KR">
-<meta name="theme-color" content="#FAF8F3" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#161513" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#1D2125" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#14171A" media="(prefers-color-scheme: dark)">
 <link rel="alternate" type="application/rss+xml" title="Kitchen Genome" href="/en/rss.xml"><link rel="stylesheet" href="/style.css">
 <script type="application/ld+json">{json.dumps(ld,ensure_ascii=False).replace("</","<\\/")}</script></head><body>
 <header class="top"><div class="wrap bar"><a class="logo" href="/en/" aria-label="Kitchen Genome home">{LOGO}<span class="wm">Kitchen Genome<small>SEOUL CHEF LINEAGE</small></span></a>
@@ -74,12 +74,12 @@ def rpage(r):
     rows+=[('Korean name',f'<span lang="ko">{e(r["name"])}</span>'),('Verification',e(vstat(r))),('Data checked',e(latest(r,fallback=d['generated'])))]
     sib=[x for x in R if k and is_alum(x, k['id']) and x['id']!=r['id']]
     sibs=('<section class="card"><h2>Other '+e(kn(k))+' alumni</h2><ul>'+''.join(f'<li><a href="/en/r/{x["id"]}/">{e(x["name_en"])}</a>'+(f' · Chef {e(x["chef_en"])}' if x.get('chef_en') else '')+'</li>' for x in sib)+'</ul></section>') if sib else ''
-    body=f'''<article class="card"><p class="muted">{('<a href="/en/k/'+k['id']+'/">'+e(kn(k))+' lineage</a> · ') if k else ''}Restaurant</p>
+    body=f'''<section class="folder-desk"><article class="binder" style="--fc:#1B4FD8"><div class="binder-sheet"><div class="binder-holes" aria-hidden="true"><i style="top:36px"></i><i style="top:50%"></i><i style="bottom:36px"></i></div><div class="binder-clip" aria-hidden="true"></div><p class="muted">{('<a href="/en/k/'+k['id']+'/">'+e(kn(k))+' lineage</a> · ') if k else ''}Restaurant</p>
 <h1>{e(r['name_en'])}{nm_note}{(' <span class="tag v">Source verified</span>' if r.get('lineage_status')=='verified' else ' '+CHK) if r.get('lineage_evidence') else ''}{' <span class="tag">Closed</span>' if r.get('closed_at') else ''}</h1>
 <p class="lead">{e(rdesc(r))}</p>
 <dl>{''.join(f'<dt>{a}</dt><dd>{b}</dd>' for a,b in rows)}</dl>
 {('<h2>Chef employment history</h2><ul>'+''.join(f'<li>{e(c["date"])} · {e(c["text_en"])} ({link(c["src"],"source" if True else "")})</li>' for c in r.get('chef_career',[]))+'</ul>') if r.get('chef_career') else ''}{('<h2>Mentorship</h2><ul>'+''.join(f'<li>{e(c.get("text_en",""))} ({link(c["src"],"source")})</li>' for c in r.get('chef_mentorship',[]))+'</ul>') if r.get('chef_mentorship') else ''}{lineage(r)}{career_html(r,K,True,role_labels=ROLE)}{aisec(r)}<h2>Sources</h2><ul>{''.join(f'<li>{link(u,lab)}</li>' for lab,u in srcs(r)) or '<li>Collecting public sources</li>'}</ul>
-<p class="cta"><a class="btn p" href="/#/r/{e(r['id'])}">Open in the interactive map (Korean)</a>{f' <a class="btn g" href="/en/k/{k["id"]}/">All {e(kn(k))} alumni</a>' if k else ''}</p></article>{sibs}'''
+<p class="cta"><a class="btn p" href="/#/r/{e(r['id'])}">Open in the interactive map (Korean)</a>{f' <a class="btn g" href="/en/k/{k["id"]}/">All {e(kn(k))} alumni</a>' if k else ''}</p></div></article></section>{sibs}'''
     rest={'@type':'Restaurant','@id':BASE+'/en'+kp+'#restaurant','name':r['name_en'],'alternateName':r['name'],'url':BASE+'/en'+kp,'inLanguage':'en'}
     if cuisine(r): rest['servesCuisine']=cuisine(r)
     promoted = r['id'] in d.get('ai_promotion', {}).get('holders', {})
@@ -113,10 +113,14 @@ def kpage(k):
     if mi:
         desc+=f" {kn(k)}: {mi}."
     lis=''.join(f'<li><a href="/en/r/{r["id"]}/">{e(r["name_en"])}</a>{" <span class=tag>Closed</span>" if r.get("closed_at") else ""}'+(f' · {e(crew)}' if (crew:=kitchen_crews(r,k["id"],True)) else '')+(f' · {e(area(r))}' if area(r) else '')+kitchen_badge(r, k['id'], True)+'</li>' for r in al)
-    body=f'''<article class="card"><p class="muted">Origin kitchen</p><h1>{e(kn(k))} <small class="muted" lang="ko">{e(k['name'])}</small></h1>
+    parents=[K[pid] for pid in (k.get('parent_ids') or []) if pid in K]
+    children=[c for c in d['kitchens'] if k['id'] in (c.get('parent_ids') or [])]
+    side=''.join(f'<a class="side-tab" href="/en/k/{p["id"]}/" style="--sc:#1B4FD8">{e(kn(p))}</a>' for p in parents)+''.join(f'<a class="side-tab" href="/en/k/{c["id"]}/" style="--sc:#0E7C5B">{e(kn(c))}</a>' for c in children)
+    notes=f'<div class="notes"><article class="note-card"><h3>MICHELIN</h3><p>{e(mi or "Not confirmed")}</p></article><article class="note-card"><h3>Checked</h3><p>{e(latest(k,*al,fallback=d["generated"]))}</p></article>'+(f'<article class="note-card"><h3>Source</h3><p>{link(k["michelin_src"].replace("/kr/ko/","/kr/en/"),"Open source")}</p></article>' if k.get("michelin_src") else '')+'</div>'
+    body=f'''<section class="folder-desk"><article class="binder" style="--fc:#1B4FD8">{f'<nav class="side-tabs" aria-label="Lineage tiers">{side}</nav>' if side else ''}<div class="binder-sheet"><div class="binder-holes" aria-hidden="true"><i style="top:36px"></i><i style="top:50%"></i><i style="bottom:36px"></i></div><div class="binder-clip" aria-hidden="true"></div><p class="muted">Origin kitchen</p><h1>{e(kn(k))} <small class="muted" lang="ko">{e(k['name'])}</small></h1>
 <p class="lead">{e(desc)}</p><dl><dt>MICHELIN</dt><dd>{e(mi or 'Not confirmed')}{(' · '+link(k['michelin_src'].replace('/kr/ko/','/kr/en/'),'source')) if k.get('michelin_src') else ''}</dd><dt>Data checked</dt><dd>{e(latest(k,*al,fallback=d['generated']))}</dd></dl>
-<h2>Restaurants by {e(kn(k))} alumni</h2><ul>{lis or '<li>No records yet</li>'}</ul>{career_html(k,K,True,role_labels=ROLE)}{aisec(k)}
-<p class="cta"><a class="btn p" href="/#/k/{e(k['id'])}">See the lineage tree (Korean)</a> <a class="btn g" href="/en/directory/">Full directory</a></p></article>'''
+{notes}<h2>Restaurants by {e(kn(k))} alumni</h2><ul>{lis or '<li>No records yet</li>'}</ul>{career_html(k,K,True,role_labels=ROLE)}{aisec(k)}
+<p class="cta"><a class="btn p" href="/#/k/{e(k['id'])}">See the lineage tree (Korean)</a> <a class="btn g" href="/en/directory/">Full directory</a></p></div></article></section>'''
     ld={'@context':'https://schema.org','@type':'Restaurant','@id':BASE+'/en'+kp+'#kitchen','name':kn(k),'alternateName':k['name'],'url':BASE+'/en'+kp,
         'subjectOf':{'@type':'ItemList','name':f'{kn(k)} alumni restaurants','numberOfItems':len(al),'itemListElement':[{'@type':'ListItem','position':i+1,'url':f'{BASE}/en/r/{r["id"]}/','name':r['name_en']} for i,r in enumerate(al)]}}
     return '/en'+kp,page(kp,title,desc,body,ld)
@@ -139,13 +143,13 @@ def dirpage():
     if other:
         sec += '<section class="card"><h2>Other restaurants</h2><ul>' + ''.join(
             f'<li><a href="/en/r/{r["id"]}/">{e(r["name_en"])}</a></li>' for r in other) + '</ul></section>'
-    body=f'<h1>Directory</h1><p class="lead">{e(desc)}</p>{sec}'
+    body=f'<section class="museum-band"><p class="page-display">Restaurant Directory</p><h1>Directory</h1><p class="lead">{e(desc)}</p></section>{sec}'
     return '/en'+kp,page(kp,'Seoul Chef Lineage Directory — Restaurants by Alumni of Top Kitchens | Kitchen Genome',desc,body,{'@context':'https://schema.org','@type':'CollectionPage','name':'Kitchen Genome directory','url':BASE+'/en'+kp,'inLanguage':'en'})
 def home():
     sr=[r for r in R if r.get('city')=='서울']
     desc=f"Who trained where, and which restaurants they opened or lead: {len(R)} restaurants by alumni of {len(K)} origin kitchens such as Mingles, Jungsik and Mosu, each with sources."
     ks=''.join(f'<li><a href="/en/k/{k["id"]}/">{e(kn(k))}</a> · {alumni_label(k, home=True)}</li>' for k in d['kitchens'])
-    body=f'''<section class="card"><h1>Kitchen Genome: Seoul’s chef family tree</h1>
+    body=f'''<section class="archive-hero"><p class="kicker">Seoul chef lineage</p><h1><span class="display-en">Chef Lineage</span></h1><p class="lead">Kitchen Genome: Seoul’s chef family tree</p></section><section class="card"><h1>Kitchen Genome: Seoul’s chef family tree</h1>
 <p class="lead">Great restaurants train great cooks, and many of them go on to open places of their own. Kitchen Genome follows those paths: which chefs worked at Seoul’s most acclaimed kitchens, and where they cook now.</p>
 <p>If you loved a tasting menu at a MICHELIN-starred restaurant, the chef who ran its kitchen line may now serve a smaller, more affordable menu across town. We track {len(R)} restaurants ({len(sr)} in Seoul) tied to {len(K)} origin kitchens, including MICHELIN three-star kitchens, Culinary Class Wars white-spoon kitchens, and Seoul core kitchens. Every link cites a public source, such as the MICHELIN Guide, press interviews or the restaurant’s own channels, and shows when we last checked it. Where a restaurant has not yet confirmed a detail, we say so.</p>
 <p class="cta"><a class="btn p" href="/en/directory/">Browse all restaurants</a> <a class="btn g" href="/#/">Open the interactive lineage map (Korean)</a></p></section>

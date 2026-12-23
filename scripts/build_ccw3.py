@@ -40,7 +40,7 @@ def lineage(kid, rid, fallback):
     for row in R:
         if kitchen and is_alum(row, kid):
             crew = escape(kitchen_crews(row, kid) or '셰프 미확인')
-            items.append(f'<li><a href="/r/{escape(row["id"])}/">{escape(row["name"])}</a> · {crew}</li>')
+            items.append(f'<li><a href="/r/{escape(row["id"])}/">{escape(row["name"])}</a><span>{crew}</span></li>')
     alumni = ''.join(items) or '<li>아직 수집된 기록이 없어요.</li>'
     parents = ''
     if kitchen:
@@ -48,9 +48,9 @@ def lineage(kid, rid, fallback):
         if parent_rows:
             parents = '<p class="muted">이전 주방 · ' + ' · '.join(
                 f'<a href="/k/{escape(p["id"])}/">{escape(p["name"])}</a>' for p in parent_rows) + '</p>'
-    return f'''<section class="card"><h2>{heading} 계보</h2>
+    return f'''<section class="folder-desk"><article class="binder" style="--fc:#1B4FD8"><div class="binder-sheet"><div class="binder-holes" aria-hidden="true"><i style="top:36px"></i><i style="top:50%"></i><i style="bottom:36px"></i></div><div class="binder-clip" aria-hidden="true"></div><h2>{heading} 계보</h2>
 {parents}{intro}<p class="muted">출신 셰프가 열거나 이끄는 식당</p>
-<ul class="ccw-list">{alumni}</ul></section>'''
+<ul class="ccw-list">{alumni}</ul></div></article></section>'''
 
 
 def build():
@@ -66,25 +66,46 @@ def build():
         trailer_entry('에빗', kitchen='evett'),
         trailer_entry('스와니예', kitchen='soigne'),
     ])
-    directory = ''.join(
-        f'<a class="chip" href="/k/{escape(k["id"])}/">{escape(k["name"])} · {alumni_label(k)}</a>'
-        for k in K.values()
-    )
-    body = f'''<section class="hero"><p class="kicker">흑백요리사 3</p>
+    def folder_color(k):
+        cats = k.get('categories') or []
+        if 'michelin_3star_kr' in cats or 'michelin_3star_global' in cats:
+            return '#1B4FD8'
+        if any(str(c).startswith('ccw_') for c in cats):
+            return '#0E7C5B'
+        if 'kr_curated_hub' in cats:
+            return '#D98A16'
+        return '#DF5327'
+
+    kitchens = list(K.values())
+    rows = []
+    for i in range(0, len(kitchens), 3):
+        chunk = kitchens[i:i + 3]
+        tabs = ''.join(
+            f'<a class="folder-tab" href="/k/{escape(k["id"])}/" style="--fc:{folder_color(k)}">{escape(k["name"])}<small>{alumni_label(k)}</small></a>'
+            for k in chunk
+        )
+        color = folder_color(chunk[0])
+        label = {'#1B4FD8': '미슐랭 3스타', '#0E7C5B': '흑백요리사 백수저', '#D98A16': '서울 핵심 주방'}.get(color, '모태 주방')
+        rows.append(
+            f'<div class="folder-row" style="--fc:{color}"><div class="folder-body"><span class="folder-meta">{label}</span></div><div class="folder-tabs">{tabs}</div></div>'
+        )
+    directory = ''.join(rows)
+    body = f'''<section class="archive-hero ccw-hero"><p class="kicker">흑백요리사 3</p>
+<p class="page-display">Chef Lineage</p>
 <h1>흑백요리사 3 · 셰프 계보 가이드</h1>
 <p class="lead">2027년 1월 5일 넷플릭스에서 공개되는 흑백요리사 3는 식당 대항전이에요.
 40개 식당에서 셰프 4명씩, 총 160명이 겨뤄요. 5주에 걸쳐 총 12화가 공개돼요.</p>
 <p>키친 게놈에서 스와니예와 에빗을 출발점으로, 두 주방을 거친 셰프들이 어디에 식당을 열었는지 따라가 보세요.</p>
 <p class="cta"><a class="btn p" href="/k/soigne/">스와니예 계보</a> <a class="btn g" href="/k/evett/">에빗 계보</a></p></section>
-<section><h2>메인 예고편에 나온 백수저 식당</h2>
-<div class="card"><ul class="ccw-list">{trailer}</ul></div></section>
+<section class="paper-band"><h2>메인 예고편에 나온 백수저 식당</h2>
+<article class="binder" style="--fc:#DF5327"><div class="binder-sheet"><div class="binder-holes" aria-hidden="true"><i style="top:36px"></i><i style="top:50%"></i><i style="bottom:36px"></i></div><div class="binder-clip" aria-hidden="true"></div><ul class="ccw-list">{trailer}</ul></div></article></section>
 {lineage('soigne', 'soigne_r', '스와니예')}
 {lineage('evett', 'evett_r', '에빗')}
-<section><h2>다른 출신 주방 계보</h2>
+<section class="folder-desk"><h2>다른 출신 주방 계보</h2>
 <p class="muted">주방별로 출신 셰프가 열거나 이끄는 식당 수를 표시했어요.</p>
-<div class="chips">{directory}</div>
+<div class="folder-stack">{directory}</div>
 <p class="cta"><a class="btn p" href="/">셰프 DNA 계보도</a> <a class="btn g" href="/directory/">전체 식당 목록</a></p></section>
-<section class="muted"><h2>출처</h2>
+<section class="paper-band muted"><h2>출처</h2>
 <ul><li>{link('https://www.breaknews.com/1262846', '브레이크뉴스 · 2026년 12월 22일')}</li>
 <li>{link('https://www.alphabiz.co.kr/news/articleView.html?idxno=204996', '알파경제 · 2026년 12월 22일')}</li></ul>
 <p>방송 정보는 공개된 보도 기준이며, 출연 식당은 메인 예고편에 나온 곳만 정리했어요.</p>

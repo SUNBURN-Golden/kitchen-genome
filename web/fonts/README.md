@@ -2,9 +2,25 @@
 
 The site self-hosts its fonts under the SIL Open Font License 1.1.
 
+## Barlow Condensed Bold
+
+`BarlowCondensed-Bold.woff2` is a Latin subset of Barlow Condensed Bold, used for uppercase display titles such as CHEF LINEAGE.
+`BarlowCondensed-OFL.txt` is the upstream license.
+
+## Libre Franklin Regular and Bold
+
+`LibreFranklin-Regular.woff2` and `LibreFranklin-Bold.woff2` are Latin subsets of Libre Franklin, used for museum UI labels, tabs, and buttons.
+`LibreFranklin-OFL.txt` is the upstream license.
+
+## Noto Sans KR Bold
+
+`NotoSansKR-Bold.woff2` covers modern Hangul for bold Korean display headings.
+CSS limits it with `unicode-range:U+AC00-D7A3,U+3131-318E,U+3000-303F`.
+`NotoSansKR-OFL.txt` is the upstream license.
+
 ## Newsreader Regular
 
-`Newsreader-Regular.woff2` is a Latin subset of Newsreader, used for editorial headings.
+`Newsreader-Regular.woff2` is a Latin subset of Newsreader, used for editorial headings and folder-tab names.
 `Newsreader-OFL.txt` is the upstream license.
 
 ## Noto Serif KR Regular
