@@ -7,23 +7,20 @@
   "field": null,
   "value": null,
   "reliable_hosts": [
-   "enewstoday.co.kr",
-   "foodbank.co.kr",
-   "nanumy.co.kr",
-   "nbntv.kr",
-   "news.nate.com"
+   "dailian.co.kr",
+   "fnnews.com",
+   "msn.com",
+   "sportsseoul.com"
   ],
   "sources": [
-   "https://www.enewstoday.co.kr/news/articleView.html?idxno=2476673",
-   "https://www.foodbank.co.kr/news/articleView.html?idxno=68603",
-   "https://www.nanumy.co.kr/news/articleView.html?idxno=4010357",
-   "https://www.nbntv.kr/news/articleView.html?idxno=340904",
-   "https://news.nate.com/view/20261005n09125"
+   "https://www.dailian.co.kr/news/view/1697202/%ED%95%9C%EC%8B%9D-10%EC%BD%94%EC%8A%A4-%EC%B0%A8-%ED%95%9C-%EC%9E%94%EC%9D%98-%EC%97%AC%EC%9A%B4CJ%EC%A0%9C-2026",
+   "https://www.msn.com/ko-kr/%EC%9D%8C%EC%8B%9D-%EB%B0%8F-%EC%9D%8C%EB%A3%8C/%EC%84%B8%EA%B3%84-%EC%9A%94%EB%A6%AC/cj%EC%A0%9C%EC%9D%BC%EC%A0%9C%EB%8B%B9-%EB%AF%B8%EC%89%90%EB%A6%B0-3%EC%8A%A4%ED%83%80-%EC%B6%9C%EC%8B%A0-%EC%85%B0%ED%94%84-%EB%B3%B5%EA%B7%80-%EB%B9%8C%EB%A1%B1-%ED%8C%9D%EC%97%85-%EB%A0%88%EC%8A%A4%ED%86%A0%EB%9E%91-%EC%98%A4%ED%94%88/ar-AA2doeJW",
+   "https://www.fnnews.com/news/202610020911031031",
+   "https://www.sportsseoul.com/news/read/1639420"
   ],
   "dates": [
-   "2026-10-02",
-   "2026-10-02",
-   "2026-10-02",
+   "2026-10-01",
+   "2026-10-01",
    "2026-10-02",
    "2026-10-05"
   ],
@@ -38,62 +35,33 @@
   "field": null,
   "value": null,
   "reliable_hosts": [
-   "consumuch.com",
-   "enewstoday.co.kr",
-   "foodbank.co.kr",
-   "khan.co.kr",
-   "mt.co.kr",
-   "nanumy.co.kr",
-   "nbntv.kr",
-   "news.nate.com",
-   "ttlnews.com",
-   "womentimes.co.kr"
+   "dailian.co.kr",
+   "etnews.com",
+   "fntimes.com",
+   "msn.com",
+   "news1.kr",
+   "sportsseoul.com"
   ],
   "sources": [
-   "https://www.consumuch.com/news/articleView.html?idxno=79171",
-   "https://www.enewstoday.co.kr/news/articleView.html?idxno=2476673",
-   "https://www.foodbank.co.kr/news/articleView.html?idxno=68603",
-   "https://www.khan.co.kr/article/202610021459001",
-   "https://www.mt.co.kr/living/2026/10/02/2026100209382599397",
-   "https://www.nanumy.co.kr/news/articleView.html?idxno=4010357",
-   "https://www.nbntv.kr/news/articleView.html?idxno=340904",
-   "https://www.ttlnews.com/news/articleView.html?idxno=3148831",
-   "https://www.womentimes.co.kr/news/articleView.html?idxno=106760",
-   "https://news.nate.com/view/20261005n09125"
+   "https://www.dailian.co.kr/news/view/1697202/%ED%95%9C%EC%8B%9D-10%EC%BD%94%EC%8A%A4-%EC%B0%A8-%ED%95%9C-%EC%9E%94%EC%9D%98-%EC%97%AC%EC%9A%B4CJ%EC%A0%9C-2026",
+   "https://www.msn.com/ko-kr/%EC%9D%8C%EC%8B%9D-%EB%B0%8F-%EC%9D%8C%EB%A3%8C/%EC%84%B8%EA%B3%84-%EC%9A%94%EB%A6%AC/cj%EC%A0%9C%EC%9D%BC%EC%A0%9C%EB%8B%B9-%EB%AF%B8%EC%89%90%EB%A6%B0-3%EC%8A%A4%ED%83%80-%EC%B6%9C%EC%8B%A0-%EC%85%B0%ED%94%84-%EB%B3%B5%EA%B7%80-%EB%B9%8C%EB%A1%B1-%ED%8C%9D%EC%97%85-%EB%A0%88%EC%8A%A4%ED%86%A0%EB%9E%91-%EC%98%A4%ED%94%88/ar-AA2doeJW",
+   "https://www.msn.com/ko-kr/news/other/cj%EC%A0%9C%EC%9D%BC%EC%A0%9C%EB%8B%B9-%ED%80%B4%EC%A7%84%EC%BC%80%EC%9D%B4-%EC%97%B4-%EB%B2%88%EC%A7%B8-%ED%8C%9D%EC%97%85-%EC%8B%A0%EC%9A%A9%EC%9A%B0-%EC%85%B0%ED%94%84-%EB%B9%8C%EB%A1%B1-%EC%98%A4%ED%94%88/ar-AA2dnJNm",
+   "https://www.news1.kr/industry/distribution/6308432",
+   "https://www.etnews.com/20261002000016",
+   "https://www.fntimes.com/html/view.php?ud=202610021101401066923defd0cc_18",
+   "https://www.sportsseoul.com/news/read/1639420"
   ],
   "dates": [
-   "2026-10-02",
-   "2026-10-02",
-   "2026-10-02",
-   "2026-10-02",
-   "2026-10-02",
-   "2026-10-02",
-   "2026-10-02",
+   "2026-10-01",
+   "2026-10-01",
+   "2026-10-01",
+   "2026-10-01",
    "2026-10-02",
    "2026-10-02",
    "2026-10-05"
   ],
   "note": null,
   "first_seen": "2026-12-10"
- },
- {
-  "id": "belong",
-  "name": "빌롱",
-  "kind": "rename",
-  "new_name": null,
-  "field": null,
-  "value": null,
-  "reliable_hosts": [
-   "womentimes.co.kr"
-  ],
-  "sources": [
-   "https://www.womentimes.co.kr/news/articleView.html?idxno=106760"
-  ],
-  "dates": [
-   "2026-10-02"
-  ],
-  "note": null,
-  "first_seen": "2026-12-24"
  },
  {
   "id": "finz",
@@ -115,61 +83,42 @@
   "first_seen": "2026-10-21"
  },
  {
-  "id": "kg-b483d7ef759f",
-  "name": "청와대",
+  "id": "kg-449bc361bfc8",
+  "name": "목란",
   "kind": "chef_move",
   "new_name": null,
   "field": null,
   "value": null,
   "reliable_hosts": [
-   "msn.com",
-   "yna.co.kr"
+   "kstarfashion.com"
   ],
   "sources": [
-   "https://www.msn.com/ko-kr/news/other/%ED%95%9C%EC%9D%80-%EB%85%B8%EC%A1%B0-%ED%88%AC%EC%9F%81-%EC%88%98%EC%9C%84-%EB%86%92%EC%9D%B8%EB%8B%A4-%EC%82%AD%EB%B0%9C%EC%8B%9D-%EC%B2%AD%EC%99%80%EB%8C%80-%ED%96%89%EC%A7%84-%EC%98%88%EA%B3%A0/ar-AA2kb23x",
-   "https://www.msn.com/ko-kr/news/other/%ED%95%9C%EC%9D%80-%EC%A7%81%EC%9B%90-1%EC%B2%9C%EC%97%AC%EB%AA%85-%EC%B2%AD%EC%99%80%EB%8C%80-%EC%95%BC%EA%B0%84-%ED%96%89%EC%A7%84-%EC%84%B8%EC%A2%85-%EC%9D%B4%EC%A0%84-%EB%B0%98%EB%8C%80-%EC%A2%85%ED%95%A9/ar-AA2kcB8e",
-   "https://www.yna.co.kr/view/PYH20261223231900013",
-   "https://www.yna.co.kr/view/PYH20261223232900013"
+   "https://www.kstarfashion.com/ko-kr/articles/257448"
   ],
   "dates": [
-   "2026-12-23",
-   "2026-12-23",
-   "2026-12-23",
-   "2026-12-23"
+   "2026-12-21"
   ],
   "note": null,
-  "first_seen": "2026-12-22"
+  "first_seen": "2026-12-25"
  },
  {
-  "id": "kg-b483d7ef759f",
-  "name": "청와대",
+  "id": "kg-70509fd491b8",
+  "name": "Salesforce",
   "kind": "relocation",
   "new_name": null,
   "field": null,
   "value": null,
   "reliable_hosts": [
-   "msn.com",
-   "news.sbs.co.kr",
-   "yna.co.kr"
+   "unite.ai"
   ],
   "sources": [
-   "https://news.sbs.co.kr/news/endPage.do?news_id=N1008906640",
-   "https://www.msn.com/ko-kr/news/other/%ED%95%9C%EA%B5%AD%EC%9D%80%ED%96%89-%EB%85%B8%EC%A1%B0-%EC%A7%80%EB%B0%A9-%EC%9D%B4%EC%A0%84%EC%97%90-%EB%B0%98%EB%B0%9C%EC%82%AD%EB%B0%9C%EC%8B%9D-%EC%B2%AD%EC%99%80%EB%8C%80-%ED%96%89%EC%A7%84-%EC%95%B5%EC%BB%A4%EB%A6%AC%ED%8F%AC%ED%8A%B8/ar-AA2kdUrc",
-   "https://www.msn.com/ko-kr/news/other/%ED%95%9C%EC%9D%80-%EB%85%B8%EC%A1%B0-%ED%88%AC%EC%9F%81-%EC%88%98%EC%9C%84-%EB%86%92%EC%9D%B8%EB%8B%A4-%EC%82%AD%EB%B0%9C%EC%8B%9D-%EC%B2%AD%EC%99%80%EB%8C%80-%ED%96%89%EC%A7%84-%EC%98%88%EA%B3%A0/ar-AA2kb23x",
-   "https://www.msn.com/ko-kr/news/other/%ED%95%9C%EC%9D%80-%EC%A7%81%EC%9B%90-1%EC%B2%9C%EC%97%AC%EB%AA%85-%EC%B2%AD%EC%99%80%EB%8C%80-%EC%95%BC%EA%B0%84-%ED%96%89%EC%A7%84-%EC%84%B8%EC%A2%85-%EC%9D%B4%EC%A0%84-%EB%B0%98%EB%8C%80-%EC%A2%85%ED%95%A9/ar-AA2kcB8e",
-   "https://www.yna.co.kr/view/PYH20261223231900013",
-   "https://www.yna.co.kr/view/PYH20261223232900013"
+   "https://www.unite.ai/ko/salesforce-uses-agentic-ai-to-ready-sellers-in-36-working-hours/"
   ],
   "dates": [
-   "2026-12-23",
-   "2026-12-23",
-   "2026-12-23",
-   "2026-12-23",
-   "2026-12-23",
-   "2026-12-23"
+   "2026-12-17"
   ],
   "note": null,
-  "first_seen": "2026-12-22"
+  "first_seen": "2026-12-25"
  },
  {
   "id": "kg-b5dfdcb370e6",
@@ -179,13 +128,13 @@
   "field": null,
   "value": null,
   "reliable_hosts": [
-   "mk.co.kr"
+   "msn.com"
   ],
   "sources": [
-   "https://www.mk.co.kr/news/stock/12234118"
+   "https://www.msn.com/ko-kr/news/other/%EC%86%8C%EC%9A%B8-%EC%8A%A4%ED%8A%B8%EB%9D%BC%EC%9D%B4%ED%81%AC-%EC%8B%A0%EA%B7%9C-%EC%8B%9C%EC%A6%8C-%EB%B3%B4%EC%8A%A4-%EC%9D%B4%EB%A9%B4%EC%9D%98-%EB%A7%88%EC%8A%A4%ED%84%B0-%EA%B3%B5%EA%B0%9C/ar-AA2kfLlb"
   ],
   "dates": [
-   "2026-12-14"
+   "2026-12-24"
   ],
   "note": null,
   "first_seen": "2026-12-24"
@@ -198,35 +147,16 @@
   "field": null,
   "value": null,
   "reliable_hosts": [
-   "gamemeca.com"
+   "lcnews.co.kr"
   ],
   "sources": [
-   "https://www.gamemeca.com/view.php?gid=1785801"
+   "https://www.lcnews.co.kr/news/articleView.html?idxno=213632"
   ],
   "dates": [
-   "2026-12-17"
+   "2026-12-24"
   ],
   "note": null,
   "first_seen": "2026-12-24"
- },
- {
-  "id": "kg-c4f2013eeaca",
-  "name": "마스크",
-  "kind": "chef_move",
-  "new_name": null,
-  "field": null,
-  "value": null,
-  "reliable_hosts": [
-   "thelec.kr"
-  ],
-  "sources": [
-   "https://www.thelec.kr/news/articleView.html?idxno=66902"
-  ],
-  "dates": [
-   "2026-12-16"
-  ],
-  "note": null,
-  "first_seen": "2026-12-21"
  },
  {
   "id": "kg-c823dfa7537b",
@@ -236,12 +166,15 @@
   "field": null,
   "value": null,
   "reliable_hosts": [
-   "cronica.com.mx"
+   "cronica.com.mx",
+   "sanjuan8.com"
   ],
   "sources": [
+   "https://www.sanjuan8.com/san-juan/delfina-paez-nacio-brazos-escribe-los-pies-y-fue-elegida-abanderada-n1626521",
    "https://www.cronica.com.mx/metropoli/2026/12/23/delfina-gomez-anuncia-obras-de-alumbrado-caminos-y-seguridad-en-el-oro/"
   ],
   "dates": [
+   "2026-12-16",
    "2026-12-23"
   ],
   "note": null,
@@ -267,23 +200,23 @@
   "first_seen": "2026-12-24"
  },
  {
-  "id": "kg-e7fb12e21076",
-  "name": "오스테리아 샘킴",
-  "kind": "relocation",
+  "id": "kg-f41d972dd45c",
+  "name": "테이블포포",
+  "kind": "chef_move",
   "new_name": null,
   "field": null,
   "value": null,
   "reliable_hosts": [
-   "fnnews.com"
+   "msn.com"
   ],
   "sources": [
-   "https://www.fnnews.com/news/202612230003148061"
+   "https://www.msn.com/ko-kr/%EC%9D%8C%EC%8B%9D-%EB%B0%8F-%EC%9D%8C%EB%A3%8C/%EB%A0%88%EC%8B%9C%ED%94%BC/%ED%9D%91%EB%B0%B12-%EB%B0%B1%EC%88%98%EC%A0%80-%EA%B9%80%EC%84%B1%EC%9A%B4-%EC%A3%BC%EB%B0%A9-%EC%B6%A9%EB%82%A8-%ED%83%9C%EC%95%88%EC%9D%B4-%EC%9E%A5%EC%95%85%ED%96%88%EB%8B%A4-%EB%B6%80%EB%AA%A8%EB%8B%98%EA%BB%98-%EB%86%8D%EC%9E%A5-%EB%AC%BC%EB%A0%A4%EB%B0%9B%EC%95%84-%EC%82%AC%EB%8B%B9%EA%B7%80/ar-AA2jY06c"
   ],
   "dates": [
-   "2026-12-22"
+   "2026-12-19"
   ],
   "note": null,
-  "first_seen": "2026-12-24"
+  "first_seen": "2026-12-25"
  },
  {
   "id": "legume",
