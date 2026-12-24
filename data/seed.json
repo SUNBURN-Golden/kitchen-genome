@@ -11244,6 +11244,20 @@
      "review_id": "rev_7cf11ea66b74",
      "reviewed_at": "2026-12-22T01:05:34Z",
      "src": "https://ebn.co.kr/news/articleView.html?idxno=1722807"
+    },
+    {
+     "badge": "AI 검토",
+     "chef": "이준",
+     "date": null,
+     "extraction_id": "ext_9f813714f987",
+     "label": "collab",
+     "label_ko": "협업",
+     "provenance": "ai_reviewed",
+     "quote": "미쉐린 2스타 레스토랑 '스와니예(SOIGNÉ)'의 이준 셰프가 10월 3일 단 하루 갈라 디너를 선보인다.",
+     "restaurant": "스와니예",
+     "review_id": "rev_e3c824f2cbb4",
+     "reviewed_at": "2026-12-23T23:05:03Z",
+     "src": "https://digitalchosun.dizzo.com/site/data/html_dir/2026/09/07/2026090780197.html"
     }
    ]
   },
@@ -39797,6 +39811,48 @@
      "restaurant": "더 플라잉 호그",
      "review_id": "rev_a43cf2fffe3d",
      "reviewed_at": "2026-12-12T04:05:22Z",
+     "src": "https://digitalchosun.dizzo.com/site/data/html_dir/2026/09/07/2026090780197.html"
+    },
+    {
+     "badge": "AI 검토",
+     "chef": "김정석",
+     "date": null,
+     "extraction_id": "ext_3ca16b404cf4",
+     "label": "collab",
+     "label_ko": "협업",
+     "provenance": "ai_reviewed",
+     "quote": "JW 메리어트 제주 리조트 & 스파의 '더 플라잉 호그' 김정석 셰프와 미쉐린 2스타 레스토랑 '스와니예(SOIGNÉ)'의 이준 셰프가 10월 3일 단 하루 갈라 디너를 선보인다.",
+     "restaurant": "더 플라잉 호그",
+     "review_id": "rev_36a03b5949a9",
+     "reviewed_at": "2026-12-23T23:05:03Z",
+     "src": "https://digitalchosun.dizzo.com/site/data/html_dir/2026/09/07/2026090780197.html"
+    },
+    {
+     "badge": "AI 검토",
+     "chef": "이준",
+     "date": null,
+     "extraction_id": "ext_4044fe2a5e33",
+     "label": "menu",
+     "label_ko": "메뉴",
+     "provenance": "ai_reviewed",
+     "quote": "10월 4일부터 31일까지 더 플라잉 호그에서 두 셰프가 함께 구성한 '스와니예 × 라 리스트 셀렉션 7코스'가 별도로 운영된다.",
+     "restaurant": "더 플라잉 호그",
+     "review_id": "rev_52aca2ae7e94",
+     "reviewed_at": "2026-12-23T23:05:03Z",
+     "src": "https://digitalchosun.dizzo.com/site/data/html_dir/2026/09/07/2026090780197.html"
+    },
+    {
+     "badge": "AI 검토",
+     "chef": null,
+     "date": null,
+     "extraction_id": "ext_8b9c8ef471b1",
+     "label": "menu",
+     "label_ko": "메뉴",
+     "provenance": "ai_reviewed",
+     "quote": "불과 연기로 제주 제철 식재료의 풍미를 끌어내는 더 플라잉 호그와 한국적 감각에 현대 조리 기법을 더해 계절을 이야기로 풀어내는 스와니예가 만나 서로 다른 두 방식을 하나의 코스에 담는다.",
+     "restaurant": "더 플라잉 호그",
+     "review_id": "rev_cba67654b19a",
+     "reviewed_at": "2026-12-23T23:05:03Z",
      "src": "https://digitalchosun.dizzo.com/site/data/html_dir/2026/09/07/2026090780197.html"
     }
    ],
