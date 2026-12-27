@@ -96,6 +96,25 @@
   "first_seen": "2026-12-26"
  },
  {
+  "id": "eatanic",
+  "name": "이타닉 가든",
+  "kind": "chef_move",
+  "new_name": null,
+  "field": null,
+  "value": null,
+  "reliable_hosts": [
+   "biz.newdaily.co.kr"
+  ],
+  "sources": [
+   "https://biz.newdaily.co.kr/site/data/html/2026/10/23/2026102300133.html"
+  ],
+  "dates": [
+   "2026-10-23"
+  ],
+  "note": null,
+  "first_seen": "2026-12-28"
+ },
+ {
   "id": "finz",
   "name": "핀즈",
   "kind": "closure",
@@ -153,65 +172,6 @@
   "first_seen": "2026-12-25"
  },
  {
-  "id": "kg-70509fd491b8",
-  "name": "Salesforce",
-  "kind": "opening",
-  "new_name": null,
-  "field": null,
-  "value": null,
-  "reliable_hosts": [
-   "unite.ai"
-  ],
-  "sources": [
-   "https://www.unite.ai/ko/salesforce-releases-open-weight-sov-omni-1-mini-for-voice-agents/"
-  ],
-  "dates": [
-   "2026-12-03"
-  ],
-  "note": null,
-  "first_seen": "2026-12-26"
- },
- {
-  "id": "kg-70509fd491b8",
-  "name": "Salesforce",
-  "kind": "relocation",
-  "new_name": null,
-  "field": null,
-  "value": null,
-  "reliable_hosts": [
-   "unite.ai"
-  ],
-  "sources": [
-   "https://www.unite.ai/ko/salesforce-releases-open-weight-sov-omni-1-mini-for-voice-agents/"
-  ],
-  "dates": [
-   "2026-12-03"
-  ],
-  "note": null,
-  "first_seen": "2026-12-25"
- },
- {
-  "id": "kg-b483d7ef759f",
-  "name": "청와대",
-  "kind": "relocation",
-  "new_name": null,
-  "field": null,
-  "value": null,
-  "reliable_hosts": [
-   "msn.com"
-  ],
-  "sources": [
-   "https://www.msn.com/ko-kr/news/other/李-청와대-관저-입주-1672일-만에-靑-완전체/ar-AA2iXiGO",
-   "https://www.msn.com/ko-kr/news/other/%EC%B2%AD%EC%99%80%EB%8C%80-%EC%95%9E-%ED%94%BC%EC%BC%93-%EB%93%A0-%EB%B0%95%EC%99%84%EC%88%98-%EA%B3%B5%EA%B3%B5%EA%B8%B0%EA%B4%80-2%EC%B0%A8-%EC%9D%B4%EC%A0%84-%EA%B3%84%ED%9A%8D-%EC%9E%AC%EA%B2%80%ED%86%A0%ED%95%98%EB%9D%BC/ar-AA2kfEsJ"
-  ],
-  "dates": [
-   "2026-12-06",
-   "2026-12-24"
-  ],
-  "note": null,
-  "first_seen": "2026-12-26"
- },
- {
   "id": "kg-b5dfdcb370e6",
   "name": "소울",
   "kind": "chef_move",
@@ -219,54 +179,16 @@
   "field": null,
   "value": null,
   "reliable_hosts": [
-   "msn.com"
+   "mk.co.kr"
   ],
   "sources": [
-   "https://www.msn.com/ko-kr/news/other/%EC%86%8C%EC%9A%B8-%EC%8A%A4%ED%8A%B8%EB%9D%BC%EC%9D%B4%ED%81%AC-%EC%8B%A0%EA%B7%9C-%EC%8B%9C%EC%A6%8C-%EB%B3%B4%EC%8A%A4-%EC%9D%B4%EB%A9%B4%EC%9D%98-%EB%A7%88%EC%8A%A4%ED%84%B0-%EA%B3%B5%EA%B0%9C/ar-AA2kfLlb"
+   "https://www.mk.co.kr/news/stock/12234118"
   ],
   "dates": [
-   "2026-12-24"
+   "2026-12-14"
   ],
   "note": null,
   "first_seen": "2026-12-24"
- },
- {
-  "id": "kg-b5dfdcb370e6",
-  "name": "소울",
-  "kind": "opening",
-  "new_name": null,
-  "field": null,
-  "value": null,
-  "reliable_hosts": [
-   "gamemeca.com"
-  ],
-  "sources": [
-   "https://www.gamemeca.com/view.php?gid=1785801"
-  ],
-  "dates": [
-   "2026-12-17"
-  ],
-  "note": null,
-  "first_seen": "2026-12-24"
- },
- {
-  "id": "kg-c823dfa7537b",
-  "name": "Delfina",
-  "kind": "chef_move",
-  "new_name": null,
-  "field": null,
-  "value": null,
-  "reliable_hosts": [
-   "cronica.com.mx"
-  ],
-  "sources": [
-   "https://www.cronica.com.mx/metropoli/2026/12/23/delfina-gomez-anuncia-obras-de-alumbrado-caminos-y-seguridad-en-el-oro/"
-  ],
-  "dates": [
-   "2026-12-23"
-  ],
-  "note": null,
-  "first_seen": "2026-12-21"
  },
  {
   "id": "kg-dc79f444c649",
@@ -286,6 +208,25 @@
   ],
   "note": null,
   "first_seen": "2026-12-24"
+ },
+ {
+  "id": "kg-dd37b44ffe5e",
+  "name": "나비",
+  "kind": "chef_move",
+  "new_name": null,
+  "field": null,
+  "value": null,
+  "reliable_hosts": [
+   "msn.com"
+  ],
+  "sources": [
+   "https://www.msn.com/ko-kr/sports/baseball/mlb-%EC%A7%81%EC%9E%A5%ED%8F%90%EC%87%84-%EB%82%98%EB%B9%84%ED%9A%A8%EA%B3%BC-%EC%8B%9C%EB%A6%B0-%EA%B2%A8%EC%9A%B8-%EB%B3%B4%EB%82%B4%EB%8A%94-%EC%BD%94%EB%A6%AC%EC%95%88-%EB%B9%85%EB%A6%AC%EA%B1%B0/ar-AA2k5JL2"
+  ],
+  "dates": [
+   "2026-12-21"
+  ],
+  "note": null,
+  "first_seen": "2026-12-28"
  },
  {
   "id": "kg-e7fb12e21076",
