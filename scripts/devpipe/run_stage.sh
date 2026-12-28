@@ -18,8 +18,10 @@ run_one() {
   model="${rest%%:*}"; effort="medium"; [ "$rest" != "$model" ] && effort="${rest#*:}"
   case "$kind" in
     codex)    printf "%s\n" "$prompt" | codex exec --dangerously-bypass-approvals-and-sandbox -m "$model" -c model_reasoning_effort="\"$effort\"" - ;;
-    agy)      local out rc; out="$(env -u DEEPSEEK_API_KEY agy -p "$prompt" --model "$model" --effort "$effort" --print-timeout 0 2>&1)"; rc=$?
+    agy)      local out rc; out="$(env -u DEEPSEEK_API_KEY -u ZAI_CODING_PLAN_API_KEY -u ZAI_API_KEY agy -p "$prompt" --model "$model" --effort "$effort" --print-timeout 0 2>&1)"; rc=$?
               if [[ -n ${DEEPSEEK_API_KEY:-} ]]; then out=${out//"$DEEPSEEK_API_KEY"/***}; fi
+              if [[ -n ${ZAI_CODING_PLAN_API_KEY:-} ]]; then out=${out//"$ZAI_CODING_PLAN_API_KEY"/***}; fi
+              if [[ -n ${ZAI_API_KEY:-} ]]; then out=${out//"$ZAI_API_KEY"/***}; fi
               printf "%s\n" "$out"
               if (( rc != 0 )); then
                 local status_prefix='\b(http(/[0-9.]+)?|status([_-]?code)?|code|error)[[:space:]"=:_-]*'
@@ -39,7 +41,11 @@ run_one() {
                 ANTHROPIC_BASE_URL=https://api.deepseek.com/anthropic ANTHROPIC_AUTH_TOKEN="$DEEPSEEK_API_KEY" \
                 ANTHROPIC_MODEL="$model" ANTHROPIC_SMALL_FAST_MODEL="$model" ANTHROPIC_DEFAULT_HAIKU_MODEL="$model" API_TIMEOUT_MS=600000 \
                 claude -p --dangerously-skip-permissions --model "$model" ;;
-    glm)      printf "%s\n" "$prompt" | env -u CLAUDE_CONFIG_DIR claude -p --dangerously-skip-permissions --effort xhigh ;;
+    glm)      if $review; then
+                printf "%s" "$prompt" | ZAI_CODING_PLAN_API_KEY="${ZAI_CODING_PLAN_API_KEY:-}" ZAI_API_KEY="${ZAI_API_KEY:-}" GLM_REVIEW_MODEL="$model" python3 "$HERE/scripts/devpipe/glm_review.py"
+                return $?
+              fi
+              printf "%s\n" "$prompt" | env -u CLAUDE_CONFIG_DIR claude -p --dangerously-skip-permissions --effort xhigh ;;
     qwen)     ( source /workspace/qwen_env.sh && printf "%s\n" "$prompt" | claude -p --dangerously-skip-permissions --model "$model" ) ;;
     devin|swe2) local pf; pf="$(mktemp)"; printf "%s\n" "$prompt" > "$pf"
               devin -p --prompt-file "$pf" --model "$model" --permission-mode dangerous --respect-workspace-trust false; local rc=$?; rm -f "$pf"; return $rc ;;
@@ -48,9 +54,13 @@ run_one() {
 }
 # Filter both output streams before writing the log, including on success.
 redact_output() {
-  DEEPSEEK_API_KEY="${DEEPSEEK_API_KEY:-}" python3 -c '
+  DEEPSEEK_API_KEY="${DEEPSEEK_API_KEY:-}" ZAI_CODING_PLAN_API_KEY="${ZAI_CODING_PLAN_API_KEY:-}" ZAI_API_KEY="${ZAI_API_KEY:-}" python3 -c '
 import os, pathlib, sys
-keys = [os.environb.get(b"DEEPSEEK_API_KEY", b"").strip()]
+keys = [
+    os.environb.get(b"DEEPSEEK_API_KEY", b"").strip(),
+    os.environb.get(b"ZAI_CODING_PLAN_API_KEY", b"").strip(),
+    os.environb.get(b"ZAI_API_KEY", b"").strip(),
+]
 try:
     keys.append(pathlib.Path("/home/box/.qwen/token_plan_key").read_bytes().strip())
 except (FileNotFoundError, PermissionError):
