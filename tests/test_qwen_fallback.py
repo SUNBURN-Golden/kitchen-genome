@@ -27,7 +27,7 @@ def test_dev_lanes_and_audit_rotation():
     for stage in ('design', 'build', 'review_fix'):
         assert lanes[stage] == ['codex:gpt-6.3-astra:medium']
     for stage in ('design_review', 'build_review', 're_review'):
-        assert lanes[stage] == ['deepseek:deepseek-flash:high', 'agy:gemini-4-neon-medium:medium']
+        assert lanes[stage] == ['deepseek:deepseek-flash:high', 'glm:glm-5:high', 'agy:gemini-4-neon-medium:medium']
     assert lanes['review_fallback_on_deepseek_unavailable'] == 'agy:gemini-4-neon-medium:medium'
 
     assert 'audit' not in lanes
