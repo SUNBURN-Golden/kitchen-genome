@@ -16,26 +16,29 @@ FAKE = "dummy-test-credential"
 
 def test_review_lanes():
     lanes = json.loads((ROOT / "config/dev_lanes.json").read_text())
+    glm_fallback = "glm:glm-5:high"
     fallback = "agy:gemini-4-neon-medium:medium"
+    assert lanes["review_glm_fallback"] == glm_fallback
     assert lanes["review_fallback_on_deepseek_unavailable"] == fallback
     for stage in STAGES:
-        assert lanes[stage] == ["deepseek:deepseek-flash:high", fallback]
+        assert lanes[stage] == ["deepseek:deepseek-flash:high", glm_fallback, fallback]
 
 
 @pytest.mark.parametrize("stage", STAGES)
-@pytest.mark.parametrize("scenario,code,agy_rc", [
-    ("success", 0, None),
-    ("402", 75, 0),
-    ("429", 75, 0),
-    ("missing", 76, 0),
-    ("timeout", 76, 0),
-    ("503", 76, 0),
-    ("sensitive", 78, None),
-    ("oversize", 78, None),
-    ("malformed", 1, None),
-    ("429", 75, 1),
+@pytest.mark.parametrize("scenario,code,glm_rc,agy_rc", [
+    ("success", 0, None, None),
+    ("402", 75, 0, None),
+    ("429", 75, 75, 0),
+    ("missing", 76, 76, 0),
+    ("timeout", 76, 76, 0),
+    ("503", 76, 76, 0),
+    ("sensitive", 78, None, None),
+    ("oversize", 78, None, None),
+    ("malformed", 1, None, None),
+    ("429", 75, 75, 1),
+    ("429", 75, 78, None),
 ])
-def test_stage(tmp_path, stage, scenario, code, agy_rc):
+def test_stage(tmp_path, stage, scenario, code, glm_rc, agy_rc):
     scripts = tmp_path / "scripts/devpipe"
     scripts.mkdir(parents=True)
     (tmp_path / "config").mkdir()
@@ -48,6 +51,8 @@ def test_stage(tmp_path, stage, scenario, code, agy_rc):
     agy.write_text("""#!/bin/sh
 echo agy >> calls
 test -z "$DEEPSEEK_API_KEY" || exit 2
+test -z "$ZAI_CODING_PLAN_API_KEY" || exit 2
+test -z "$ZAI_API_KEY" || exit 2
 echo "$FIXTURE" >&2
 cat token
 exit "$AGY_RC"
@@ -73,8 +78,22 @@ response.read.return_value = (b"{" if scenario == "malformed" else
     b'{"choices":[{"finish_reason":"stop","message":{"content":"PASS"}}]}')
 helper.main()
 """)
+    (scripts / "glm_review.py").write_text("""
+import os, sys
+with open("calls", "a") as calls:
+    print("glm", file=calls)
+print(os.environ.get("ZAI_CODING_PLAN_API_KEY", ""), file=sys.stderr)
+rc = int(os.environ["GLM_RC"])
+if rc == 0:
+    print("GLM_PASS")
+sys.exit(rc)
+""")
     env = dict(HOME=str(tmp_path), PATH=f"{tmp_path}:{os.environ['PATH']}",
-               FIXTURE=FAKE, SCENARIO=scenario, AGY_RC=str(agy_rc))
+               FIXTURE=FAKE, SCENARIO=scenario,
+               GLM_RC=str(glm_rc if glm_rc is not None else 0),
+               AGY_RC=str(agy_rc if agy_rc is not None else 0),
+               ZAI_CODING_PLAN_API_KEY="dummy-zai-coding-key",
+               ZAI_API_KEY="dummy-zai-api-key")
     if scenario != "missing":
         env["DEEPSEEK_API_KEY"] = FAKE
     else:
@@ -89,9 +108,15 @@ helper.main()
     log = (tmp_path / "log").read_text()
     output = log + result.stdout + result.stderr
     assert FAKE not in output and qwen not in output
-    assert (tmp_path / "calls").read_text().splitlines() == (
-        ["deepseek"] if agy_rc is None else ["deepseek", "agy"])
-    assert result.returncode == (0 if code == 0 or agy_rc == 0 else 1)
+    assert "dummy-zai-coding-key" not in output and "dummy-zai-api-key" not in output
+    expected_calls = ["deepseek"]
+    if glm_rc is not None:
+        expected_calls.append("glm")
+    if agy_rc is not None:
+        expected_calls.append("agy")
+    assert (tmp_path / "calls").read_text().splitlines() == expected_calls
+    expected_ok = (code == 0) or (glm_rc == 0) or (agy_rc == 0)
+    assert result.returncode == (0 if expected_ok else 1)
     if code:
         assert f"(rc={code})" in log
     else:
