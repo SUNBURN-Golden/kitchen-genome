@@ -10,18 +10,15 @@
    "enewstoday.co.kr",
    "foodbank.co.kr",
    "nanumy.co.kr",
-   "nbntv.kr",
    "news.nate.com"
   ],
   "sources": [
    "https://www.enewstoday.co.kr/news/articleView.html?idxno=2476673",
    "https://www.foodbank.co.kr/news/articleView.html?idxno=68603",
    "https://www.nanumy.co.kr/news/articleView.html?idxno=4010357",
-   "https://www.nbntv.kr/news/articleView.html?idxno=340904",
    "https://news.nate.com/view/20261005n09125"
   ],
   "dates": [
-   "2026-10-02",
    "2026-10-02",
    "2026-10-02",
    "2026-10-02",
@@ -44,7 +41,6 @@
    "khan.co.kr",
    "mt.co.kr",
    "nanumy.co.kr",
-   "nbntv.kr",
    "news.nate.com",
    "ttlnews.com",
    "womentimes.co.kr"
@@ -56,13 +52,11 @@
    "https://www.khan.co.kr/article/202610021459001",
    "https://www.mt.co.kr/living/2026/10/02/2026100209382599397",
    "https://www.nanumy.co.kr/news/articleView.html?idxno=4010357",
-   "https://www.nbntv.kr/news/articleView.html?idxno=340904",
    "https://www.ttlnews.com/news/articleView.html?idxno=3148831",
    "https://www.womentimes.co.kr/news/articleView.html?idxno=106760",
    "https://news.nate.com/view/20261005n09125"
   ],
   "dates": [
-   "2026-10-02",
    "2026-10-02",
    "2026-10-02",
    "2026-10-02",
@@ -94,25 +88,6 @@
   ],
   "note": null,
   "first_seen": "2026-12-26"
- },
- {
-  "id": "eatanic",
-  "name": "이타닉 가든",
-  "kind": "chef_move",
-  "new_name": null,
-  "field": null,
-  "value": null,
-  "reliable_hosts": [
-   "biz.newdaily.co.kr"
-  ],
-  "sources": [
-   "https://biz.newdaily.co.kr/site/data/html/2026/10/23/2026102300133.html"
-  ],
-  "dates": [
-   "2026-10-23"
-  ],
-  "note": null,
-  "first_seen": "2026-12-28"
  },
  {
   "id": "finz",
@@ -179,35 +154,38 @@
   "field": null,
   "value": null,
   "reliable_hosts": [
-   "mk.co.kr"
+   "mk.co.kr",
+   "ppss.kr"
   ],
   "sources": [
-   "https://www.mk.co.kr/news/stock/12234118"
+   "https://www.mk.co.kr/news/stock/12234118",
+   "https://www.ppss.kr/news/articleView.html?idxno=328868"
   ],
   "dates": [
-   "2026-12-14"
+   "2026-12-14",
+   "2026-12-28"
   ],
   "note": null,
   "first_seen": "2026-12-24"
  },
  {
-  "id": "kg-dc79f444c649",
-  "name": "SEOK",
+  "id": "kg-c823dfa7537b",
+  "name": "Delfina",
   "kind": "chef_move",
   "new_name": null,
   "field": null,
   "value": null,
   "reliable_hosts": [
-   "msn.com"
+   "cronica.com.mx"
   ],
   "sources": [
-   "https://www.msn.com/ko-kr/entertainment/news/120-kg-ma-dong-seok-fits-like-a-baby-217-cm-choi-hong-man-wraps-him-up-in-a-jaw-dropping-hug-from-behind/ar-AA2kdeiD"
+   "https://www.cronica.com.mx/metropoli/2026/12/23/delfina-gomez-anuncia-obras-de-alumbrado-caminos-y-seguridad-en-el-oro/"
   ],
   "dates": [
    "2026-12-23"
   ],
   "note": null,
-  "first_seen": "2026-12-24"
+  "first_seen": "2026-12-29"
  },
  {
   "id": "kg-dd37b44ffe5e",
@@ -220,7 +198,7 @@
    "msn.com"
   ],
   "sources": [
-   "https://www.msn.com/ko-kr/sports/baseball/mlb-%EC%A7%81%EC%9E%A5%ED%8F%90%EC%87%84-%EB%82%98%EB%B9%84%ED%9A%A8%EA%B3%BC-%EC%8B%9C%EB%A6%B0-%EA%B2%A8%EC%9A%B8-%EB%B3%B4%EB%82%B4%EB%8A%94-%EC%BD%94%EB%A6%AC%EC%95%88-%EB%B9%85%EB%A6%AC%EA%B1%B0/ar-AA2k5JL2"
+   "https://www.msn.com/ko-kr/news/other/mlb-%EC%A7%81%EC%9E%A5%ED%8F%90%EC%87%84-%EB%82%98%EB%B9%84%ED%9A%A8%EA%B3%BC-%EC%8B%9C%EB%A6%B0-%EA%B2%A8%EC%9A%B8-%EB%B3%B4%EB%82%B4%EB%8A%94-%EC%BD%94%EB%A6%AC%EC%95%88-%EB%B9%85%EB%A6%AC%EA%B1%B0/ar-AA2k5JL2"
   ],
   "dates": [
    "2026-12-21"
