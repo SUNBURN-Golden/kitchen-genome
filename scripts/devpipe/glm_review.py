@@ -1,4 +1,4 @@
-"""Read a review prompt from stdin and request a single tool-free GLM completion via Z.ai."""
+"""Review stdin with Astra Max. KG_DEV_REVIEW_PROVIDER=glm restores the legacy helper."""
 
 from contextlib import closing
 import http.client
@@ -7,15 +7,18 @@ import os
 import sys
 
 if __package__:
-    from .review_prompt import read_prompt
+    from .review_prompt import MAX_RESPONSE, read_prompt, run_review
 else:
-    from review_prompt import read_prompt
+    from review_prompt import MAX_RESPONSE, read_prompt, run_review
 
-MAX_RESPONSE = 2_000_000
 DEFAULT_MODEL = "glm-5"
 
 
 def main():
+    return run_review("glm", legacy_review)
+
+
+def legacy_review():
     """Only quota (75) and unavailability (76) permit fallback. Guards exit 78."""
     coding_key = os.environ.get("ZAI_CODING_PLAN_API_KEY", "").strip()
     api_key = os.environ.get("ZAI_API_KEY", "").strip()

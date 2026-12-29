@@ -148,6 +148,140 @@ def test_timeout_keeps_partial_post_checkpoint_without_flag(world):
     assert conn.execute('SELECT shortcode FROM ig_post_watermark').fetchone()[0] == '8'
 
 
+def test_legacy_double_refusal_keeps_instagram_item_open(world):
+    conn, *_ = world
+    calls = []
+
+    def unavailable(*args):
+        calls.append(1)
+        return 429, b'insufficient_quota'
+
+    client = Client(Budget(meter(conn)), key='fixture', balance_transport=healthy_balance,
+                    transport=unavailable, fallback_provider='sol', fallback_key='fixture',
+                    fallback_transport=unavailable)
+    with pytest.raises(ig.TransientStop, match='ai_deferred'):
+        ig.scan_text(conn, client, 'brand0', 'r0', 'https://www.instagram.com/p/fake/', None, '오픈 안내')
+    assert calls == [1, 1] and not conn.execute('SELECT 1 FROM review_queue').fetchone()
+    assert conn.execute('SELECT attempts FROM guard_item').fetchone()[0] == 0
+
+
+@pytest.mark.parametrize('correction', [False, True])
+def test_astra_refusal_does_not_consume_post_or_handle(world, monkeypatch, correction):
+    from kg_ai import astra, deepseek
+
+    conn, clock, calls, opts = world
+    monkeypatch.setenv('KG_EXTRACT_AI', 'auto')
+    monkeypatch.setenv('KG_GUARD_MAX_ATTEMPTS', '2' if correction else '1')
+    monkeypatch.delenv('KG_AI_ORDER', raising=False)
+    monkeypatch.setattr(astra, 'cli_path', lambda: '/fixture/codex')
+    monkeypatch.setattr(deepseek, 'http_balance', lambda *_: pytest.fail('unexpected balance check'))
+    turns = []
+
+    def runner(cmd, env, cwd, timeout):
+        turns.append(cmd)
+        assert 'gpt-6.3-astra' in cmd and 'model_reasoning_effort="xhigh"' in cmd
+        if correction and len(turns) == 3:  # First post, after ranking and the profile.
+            return {'text': '{}', 'usage': {'input_tokens': 10, 'output_tokens': 5}}, ''
+        if len(turns) == 3 + correction:
+            return None, 'usage limit reached'
+        answer = {'handles': ['brand0']} if 'Prioritize public' in cmd[-1] else {'findings': [], 'follow': 'skip'}
+        return {'text': json.dumps(answer), 'usage': {'input_tokens': 10, 'output_tokens': 5}}, ''
+
+    monkeypatch.setattr(astra, 'run_cli', runner)
+
+    def collect():
+        client = Client(Budget(meter(conn)), key='fixture')
+        return ig.collect(conn, handles(), lambda g: Backend(g, calls, posts=[8]), client=client, **opts)
+
+    rc, line = collect()
+    assert rc == 1 and 'ai_reason=quota_exhausted' in line and not opts['flag'].exists()
+    for table in ('ig_handle_day', 'ig_post_checkpoint', 'ig_post_watermark'):
+        assert not conn.execute('SELECT 1 FROM ' + table).fetchone()
+    assert collect()[0] == 0
+    assert len(turns) == 4 + correction and calls.count('post:8') == 2
+    assert turns[-1][-1] == turns[-2][-1]
+    assert ('Previous output was rejected' in turns[-1][-1]) == correction
+    assert conn.execute("SELECT COUNT(*) FROM ai_request WHERE state='failed'").fetchone()[0] == int(correction)
+    assert conn.execute('SELECT COUNT(*) FROM budget_ledger').fetchone()[0] == 3 + correction
+    assert conn.execute('SELECT shortcode FROM ig_post_watermark').fetchone()[0] == '8'
+
+
+def test_next_locked_run_retries_interrupted_astra_profile(world, tmp_path, monkeypatch):
+    from kg_ai import astra
+
+    conn, _, calls, opts = world
+    other = meter(conn).run_id
+    monkeypatch.setenv('KG_EXTRACT_AI', 'astra')
+    monkeypatch.setattr(astra, 'available', lambda: 'fixture')
+    monkeypatch.setattr(ig.signal, 'signal', lambda *_: None)
+    monkeypatch.setattr(ig, 'ROOT', tmp_path)
+    (tmp_path / 'data').mkdir()
+    (tmp_path / 'data/seed.json').write_text('{"restaurants":[{"id":"r0","instagram":"brand0","name":"Brand"}]}')
+    collect = ig.collect
+    monkeypatch.setattr(ig, 'collect', lambda db, rows, client:
+                        collect(db, rows, lambda g: Backend(g, calls, posts=[]), client=client, **opts))
+    turns = []
+
+    def transport(payload, key):
+        turns.append(payload)
+        if len(turns) == 1:
+            return response({'handles': []})
+        if len(turns) == 2:
+            raise KeyboardInterrupt
+        return response({'findings': [], 'follow': 'skip'})
+
+    monkeypatch.setattr(astra, 'astra_transport', transport)
+    args = ['--db', str(tmp_path / 'state.db'), '--ai']
+    with pytest.raises(KeyboardInterrupt):
+        ig.main(args)
+    owner = conn.execute("SELECT run_id FROM ai_request WHERE state='unknown'").fetchone()[0]
+    assert ig.main(args) == 0 and len(turns) == 3 and turns[1] == turns[2]
+    assert conn.execute("SELECT 1 FROM daemon_run WHERE run_id=? AND status='abandoned' AND finished_at IS NOT NULL", (owner,)).fetchone()
+    assert conn.execute("SELECT status FROM daemon_run WHERE run_id=?", (other,)).fetchone()[0] == 'running'
+    assert conn.execute("SELECT complete FROM ig_handle_day WHERE handle='brand0'").fetchone()[0] == 1
+
+
+@pytest.mark.parametrize('exhausted', ['plan', 'profile', 'post'])
+def test_exhausted_astra_item_does_not_stall_other_handles(world, monkeypatch, exhausted):
+    from kg_ai import astra, deepseek
+
+    conn, clock, calls, opts = world
+    monkeypatch.setenv('KG_EXTRACT_AI', 'astra')
+    monkeypatch.setenv('KG_GUARD_MAX_ATTEMPTS', '3')
+    monkeypatch.setattr(astra, 'cli_path', lambda: '/fixture/codex')
+    conn.execute("INSERT INTO ig_post_checkpoint VALUES ('brand0','9','2026-11-04T12:09:00')")
+    conn.commit()
+    turns = []
+
+    def transport(payload, key):
+        data = json.loads(json.loads(payload)['messages'][-1]['content'])
+        kind = 'plan' if 'handles' in data else 'post' if data['post_date'] else 'profile'
+        turns.append((kind, data.get('handle')))
+        if kind == exhausted and data.get('handle') != 'brand1':
+            raise deepseek.DeepSeekError('transport_unknown')
+        return response({'handles': []} if kind == 'plan' else {'findings': [], 'follow': 'skip'})
+
+    monkeypatch.setattr(astra, 'astra_transport', transport)
+    for attempt in range(4):
+        cost = meter(conn)
+        client = Client(Budget(cost, day=lambda: clock.time.date().isoformat()))
+        rc, line = ig.collect(conn, handles(2), lambda g: Backend(g, calls, posts=[9, 8]), client=client, **opts)
+        with conn:
+            conn.execute('UPDATE daemon_run SET status=? WHERE run_id=?', ('failed' if rc else 'succeeded', cost.run_id))
+        if attempt < 3:
+            assert rc == 1 and 'ai_reason=transport_unknown' in line and 'profile:brand1' not in calls
+            clock.time += dt.timedelta(days=1)
+    assert rc == 0 and 'quarantined=1' in line and 'ai_reason=attempts_exhausted' in line
+    assert ('profile', 'brand1') in turns and not opts['flag'].exists()
+    assert conn.execute("SELECT COUNT(*) FROM review_queue WHERE reason='guard_attempts_exhausted'").fetchone()[0] == 1
+    assert tuple(conn.execute('SELECT attempts,reason FROM guard_item').fetchone()) == (3, 'attempts_exhausted')
+    completed = {'brand0', 'brand1'} if exhausted == 'plan' else {'brand1'}
+    assert {r[0] for r in conn.execute('SELECT handle FROM ig_handle_day WHERE complete=1')} == completed
+    assert {r[0] for r in conn.execute('SELECT handle FROM ig_post_watermark')} == completed
+    checkpoints = [tuple(r) for r in conn.execute('SELECT handle,shortcode FROM ig_post_checkpoint')]
+    assert checkpoints == ([] if exhausted == 'plan' else [('brand0', '9')])
+
+
 def test_next_day_reads_only_captions_newer_than_watermark(world, monkeypatch):
     conn, clock, calls, opts = world
     original = ig.scan_text

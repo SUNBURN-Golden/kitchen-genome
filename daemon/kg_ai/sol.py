@@ -1,19 +1,12 @@
-"""Sol 6.2 backup transport through the box's logged-in `codex` CLI.
+"""Isolated Codex collection transport and bounded prefetch for the Sol rollback.
 
-준태님 2026-11-27 (t142u): if DeepSeek is unavailable, AI steps run on Sol 6.2.
-No OpenAI API key is read, passed, logged or stored: API-key variables are
-stripped from the child env. Auth is the existing ChatGPT login used by `codex`.
-
-The transport takes the same OpenAI chat-completions payload the HTTP providers
-get and returns (status, body) shaped like a chat-completions response, so every
-existing validator, budget reservation, schema retry and unbilled-429 release
-path applies unchanged. The CLI runs `codex exec` in a read-only sandbox inside
-an empty temporary workspace at reasoning effort high (준태님 2026-11-27)
-and is killed as soon as the turn completes. Effort can be overridden with
-KG_SOL_EFFORT; the model slug with KG_SOL_MODEL.
+Both models use the same native CLI, empty workspace, stdin prompt, strict
+JSONL parser and accounting checks. Only the Sol route supports prefetch.
 """
 import json
 import os
+from pathlib import Path
+import re
 import selectors
 import shutil
 import signal
@@ -22,53 +15,48 @@ import tempfile
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor, TimeoutError as FutureTimeout
+from contextlib import ExitStack
 
 SOL_MODEL = 'gpt-6.2-sol'
 SOL_EFFORT = 'high'
 SOL_TIMEOUT_SEC = 240
-SOL_CLI = 'codex'
 # A non-secret marker: the backup slot is "configured" when the CLI exists.
 LOGIN_MARKER = 'codex-chatgpt-login'
-_STRIP = ('ANTHROPIC_API_KEY', 'CURSOR_API_KEY', 'OPENAI_API_KEY', 'CODEX_API_KEY',
-          'CHATGPT_API_KEY', 'DEEPSEEK_API_KEY', 'GROK_API_KEY', 'XAI_API_KEY', 'XAI_KEY')
-_RATE = ('rate limit', 'rate_limit', 'too many requests', 'usage limit', 'quota', '429')
 _AUTH = ('not logged in', 'not authenticated', 'unauthorized', 'login required',
          'please log in', 'authentication', 'auth required')
-
-
-# cron starts jobs with PATH=/usr/bin:/bin, which hides the npm-installed CLI in
-# ~/.local/bin and the node interpreter its shebang needs in /usr/local/bin.
-_USER_BIN_DIRS = ('~/.local/bin', '/usr/local/bin', '~/.npm-global/bin')
-
-
-def _search_path(path=None):
-    dirs = [d for d in (path if path is not None else os.environ.get('PATH', '')).split(os.pathsep) if d]
-    for d in _USER_BIN_DIRS:
-        d = os.path.expanduser(d)
-        if d not in dirs:
-            dirs.append(d)
-    return os.pathsep.join(dirs)
+_MAX_EVENT_BYTES = 2 * 1024 * 1024
 
 
 def cli_path():
-    return shutil.which(os.environ.get('KG_SOL_CLI', SOL_CLI), path=_search_path())
+    # Only the operator's installed CLI may see the login. Never resolve a
+    # project-local command, a cron PATH addition or a legacy Sol override.
+    paths = (Path.home() / '.local/bin', '/usr/local/bin', '/usr/bin', Path.home() / '.npm-global/bin')
+    return shutil.which('codex', path=os.pathsep.join(map(str, paths)))
 
 
 def available():
     return LOGIN_MARKER if cli_path() else ''
 
 
-def child_env(env=None):
-    out = dict(os.environ if env is None else env)
-    for k in list(out):
-        if k in _STRIP or k.startswith('OPENAI_') or k.startswith('CODEX_API') or k.startswith('CHATGPT_'):
-            out.pop(k, None)
-    exe = cli_path()
-    path = _search_path(out.get('PATH', ''))
-    if exe and os.path.dirname(exe) not in path.split(os.pathsep):
-        path = os.path.dirname(exe) + os.pathsep + path
-    out['PATH'] = path
-    return out
+def child_env():
+    # Build from scratch. Even new cron credentials, shell startup files, proxy
+    # settings and Node preload hooks must stay out of the child.
+    return {'HOME': '/home/collector', 'CODEX_HOME': '/home/collector/.codex',
+            'PATH': '/usr/local/bin:/usr/bin:/bin', 'LANG': 'C.UTF-8'}
+
+
+def _rejection(error):
+    """Only return fixed, unbilled refusals understood by Client._once."""
+    text = (error or '').lower().replace('_', ' ').replace('-', ' ')
+    if (any(term in text for term in (*_AUTH, 'auth failed', 'sign in', 'refresh token',
+                                      'token expired', 'invalid token', 'forbidden'))
+            or re.search(r'\b(?:401|403)\b', text)):
+        return 401, b''
+    if any(term in text for term in ('quota', 'usage limit', 'out of credits', 'credit balance')):
+        return 429, b'insufficient_quota'
+    if 'rate limit' in text or 'too many requests' in text or re.search(r'\b429\b', text):
+        return 429, b''
+    return None
 
 
 def prompt_from(body):
@@ -85,27 +73,24 @@ def prompt_from(body):
     return '\n\n'.join(parts)
 
 
-def _classify(text):
-    low = (text or '').lower()
-    if any(s in low for s in _AUTH):
-        return 401
-    if any(s in low for s in _RATE):
-        return 429
-    return 502
-
-
-def _n(usage, key):
-    v = (usage or {}).get(key, 0)
-    return v if type(v) is int and v >= 0 else 0
+def collection_command(exe, work, model, effort, body):
+    """Build the restricted Codex invocation for both Sol and Astra."""
+    cmd = [exe, 'exec', '--ephemeral', '--skip-git-repo-check', '--sandbox', 'read-only',
+           '--ignore-user-config', '--ignore-rules', '--color', 'never', '--json',
+           '-C', work, '-m', model, '-c', 'model_reasoning_effort=' + json.dumps(effort),
+           '-c', 'approval_policy="never"', '-c', 'web_search="disabled"']
+    # Read-only mode still allows tools to read files outside the empty workspace.
+    for feature in ('shell_tool', 'unified_exec', 'apps', 'browser_use', 'in_app_browser',
+                    'view_image', 'plugins', 'image_generation', 'multi_agent'):
+        cmd.extend(('--disable', feature))
+    cmd.extend(('--', prompt_from(body)))
+    return cmd
 
 
 def completion(text, usage, model):
-    """Map a Codex turn to an OpenAI-shaped (status, body)."""
-    prompt = _n(usage, 'input_tokens')
-    out = _n(usage, 'output_tokens')
-    cache = _n(usage, 'cached_input_tokens')
-    if cache > prompt:
-        cache = 0
+    """Map a validated Codex turn to an OpenAI-shaped (status, body)."""
+    prompt, out = usage['input_tokens'], usage['output_tokens']
+    cache = usage.get('cached_input_tokens', 0)
     body = {'model': model, 'usage': {'prompt_tokens': prompt, 'completion_tokens': out,
                                       'total_tokens': prompt + out, 'prompt_cache_hit_tokens': cache},
             'choices': [{'index': 0, 'finish_reason': 'stop',
@@ -127,86 +112,206 @@ def _kill(proc):
         pass
 
 
-def _apply_event(ev, text, usage, err_text):
-    typ = ev.get('type')
-    if typ == 'item.completed':
-        item = ev.get('item') or {}
-        if item.get('type') == 'agent_message' and isinstance(item.get('text'), str):
-            text = item['text']
-    elif typ == 'turn.completed' and isinstance(ev.get('usage'), dict):
-        usage = ev['usage']
-    elif typ in ('error', 'turn.failed'):
-        piece = ev.get('message') or ev.get('error') or ev.get('result') or ev
-        err_text = (err_text + '\n' + (piece if isinstance(piece, str) else json.dumps(piece)))[-4096:]
-    return text, usage, err_text
+def _startup_notice(item):
+    # 0.180 adds severity and can quote the two names with backticks.
+    if 'severity' in item:
+        warning = ('Code Mode is unavailable because failed to spawn code-mode host /opt/codex-code-mode-host: '
+                   'host executable was not found. Code mode will fail closed; '
+                   'enable `features.code_mode_host` and install `codex-code-mode-host`.')
+        return (item.keys() <= {'type', 'id', 'message', 'severity'}
+                and item['severity'] == 'warning'
+                and item['message'] in (warning, warning.replace('`', '')))
+    # 0.177 reports the same condition without a severity field.
+    message = item['message'].strip().lower()
+    return (item.keys() <= {'type', 'id', 'message'}
+            and message.startswith('code mode is unavailable because ')
+            and 'host executable was not found' in message
+            and 'code mode will fail closed' in message)
 
 
-def run_cli(cmd, env, cwd, timeout):
-    """Yield parsed JSON lines until the turn completes; returns (result|None, stderr_tail).
+def run_cli(cmd, env, cwd, timeout, *, stdin=subprocess.DEVNULL, messages_only=True):
+    """Read one message-only JSONL turn. Never fall back to a host output file."""
+    from .deepseek import CliTimeout, DeepSeekError
 
-    result is {'text': str, 'usage': dict} when a turn.completed event arrived.
-    """
-    proc = subprocess.Popen(cmd, cwd=cwd, env=env, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
-                            stderr=subprocess.PIPE, start_new_session=True)
-    sel = selectors.DefaultSelector()
-    sel.register(proc.stdout, selectors.EVENT_READ, 'out')
-    sel.register(proc.stderr, selectors.EVENT_READ, 'err')
-    buf, err, text, usage, done = b'', b'', None, None, False
-    end = time.monotonic() + timeout
+    if not messages_only:
+        raise ValueError('only message events supported')
     try:
-        open_streams = 2
-        while open_streams and not done:
+        proc = subprocess.Popen(cmd, cwd=cwd, env=env, stdin=stdin, stdout=subprocess.PIPE,
+                                stderr=subprocess.PIPE, start_new_session=True)
+    except OSError:
+        # No child was launched. A timeout or pipe error after this point
+        # cannot make the same guarantee.
+        raise DeepSeekError('codex_unavailable') from None
+    buf, err, text = b'', b'', None
+    end = time.monotonic() + timeout
+    started = saw_output = False
+    sel = None
+    try:
+        sel = selectors.DefaultSelector()
+        sel.register(proc.stdout, selectors.EVENT_READ, 'out')
+        sel.register(proc.stderr, selectors.EVENT_READ, 'err')
+        while sel.get_map():
             left = end - time.monotonic()
             if left <= 0:
-                break
+                raise CliTimeout('transport_unknown')
             for k, _ in sel.select(timeout=min(left, 5)):
                 chunk = os.read(k.fileobj.fileno(), 65536)
                 if not chunk:
                     sel.unregister(k.fileobj)
-                    open_streams -= 1
-                    continue
+                    if k.data != 'out' or not buf.strip():
+                        continue
+                    chunk = b'\n'  # The last event may lack a newline.
                 if k.data == 'err':
                     err = (err + chunk)[-4096:]
+                    if not err.startswith(b'bwrap:') and _rejection(err.decode('utf-8', 'replace')):
+                        return None, err.decode('utf-8', 'replace')
                     continue
+                saw_output = True
                 buf += chunk
+                if len(buf) > _MAX_EVENT_BYTES:
+                    return None, 'oversized event'
                 while b'\n' in buf:
                     line, buf = buf.split(b'\n', 1)
+                    if not line.strip():
+                        continue
                     try:
                         ev = json.loads(line)
                     except ValueError:
-                        continue
+                        return None, 'invalid event'
                     if not isinstance(ev, dict):
-                        continue
-                    text, usage, _ignored = _apply_event(ev, text, usage, '')
-                    if ev.get('type') in ('error', 'turn.failed'):
-                        err = (err + b'\n' + line)[-4096:]
-                    if ev.get('type') == 'turn.completed':
-                        done = True
-                        break
-                if done:
-                    break
-        if not done and buf.strip():
-            try:
-                ev = json.loads(buf)
-                if isinstance(ev, dict):
-                    text, usage, _ignored = _apply_event(ev, text, usage, '')
-                    if ev.get('type') == 'turn.completed':
-                        done = True
-            except ValueError:
-                pass
+                        return None, 'invalid event'
+                    kind = ev.get('type')
+                    if kind in ('item.started', 'item.updated', 'item.completed'):
+                        item = ev.get('item')
+                        if not isinstance(item, dict):
+                            return None, 'invalid event'
+                        if (kind == 'item.completed' and item.get('type') == 'error'
+                                and isinstance(item.get('message'), str)):
+                            if _rejection(item['message']):
+                                return None, item['message']
+                            if not started and _startup_notice(item):
+                                continue
+                            return None, 'unexpected error event'
+                        if item.get('type') not in ('agent_message', 'reasoning'):
+                            return None, 'unexpected tool event'
+                        if kind == 'item.completed' and item['type'] == 'agent_message':
+                            text = item.get('text')
+                    elif kind in ('error', 'turn.failed'):
+                        return None, line[-4096:].decode('utf-8', 'replace')
+                    elif kind == 'turn.completed':
+                        return {'text': text or '', 'usage': ev.get('usage')}, err.decode('utf-8', 'replace')
+                    elif kind not in ('thread.started', 'turn.started'):
+                        return None, 'unexpected event'
+                    if kind != 'thread.started':
+                        started = True
+        # A bubblewrap setup/exec error closes both pipes without a single
+        # CLI event. Do not classify silence, timeouts or a lost turn this way.
+        if (not saw_output and not sel.get_map() and err.startswith(b'bwrap:')
+                and proc.wait(timeout=max(0, end - time.monotonic())) != 0):
+            raise DeepSeekError('codex_unavailable')
+        return None, err.decode('utf-8', 'replace')
+    except OSError:
+        raise DeepSeekError('transport_unknown') from None
     finally:
-        sel.close()
+        if sel is not None:
+            sel.close()
         _kill(proc)
-    err_text = err.decode('utf-8', 'replace')
-    if done:
-        last = os.path.join(cwd, 'last.txt')
-        if text is None and os.path.isfile(last):
-            try:
-                text = open(last, encoding='utf-8').read()
-            except OSError:
-                text = None
-        return {'text': text or '', 'usage': usage or {}}, err_text
-    return None, err_text
+
+
+def _native_executable(path):
+    """Resolve npm's Linux binary without mounting Node, its launcher or a shell."""
+    exe = Path(path).resolve(strict=True)
+    if exe.parts[-3:] != ('codex', 'bin', 'codex.js'):
+        return exe
+    arch = os.uname().machine
+    platform = {'x86_64': 'x64', 'aarch64': 'arm64'}.get(arch)
+    if not platform:
+        raise FileNotFoundError('native Codex platform unavailable')
+    package = exe.parents[1]
+    for root in (package / 'node_modules/@openai', package.parent):
+        vendor = root / ('codex-linux-' + platform) / 'vendor'
+        native = vendor / (arch + '-unknown-linux-musl') / 'bin/codex'
+        if native.is_file():
+            return native.resolve(strict=True)
+    raise FileNotFoundError('native Codex CLI unavailable')
+
+
+def _sandbox(executable, auth, env, cwd):
+    # The trusted CLI needs its login. Don't rely on feature switches to keep
+    # a shell away from that file. No host bin/lib trees, package directory,
+    # project or writable host mounts. A missing sandbox must fail closed.
+    exe = _native_executable(executable)
+    auth = auth.resolve(strict=True)
+    repo = Path(__file__).resolve().parents[2]
+    if not exe.is_file() or exe.is_relative_to(repo) or auth.is_relative_to(repo):
+        raise PermissionError('repository mount refused')
+    sandbox = ['/usr/bin/bwrap', '--die-with-parent', '--unshare-all', '--share-net',
+               '--unshare-user', '--disable-userns',
+               '--proc', '/proc', '--dev', '/dev', '--tmpfs', '/tmp',
+               '--tmpfs', env['CODEX_HOME'], '--ro-bind', str(exe), '/opt/codex',
+               '--ro-bind', str(auth), env['CODEX_HOME'] + '/auth.json']
+    for path in ('/etc/ssl/certs/ca-certificates.crt', '/etc/hosts', '/etc/resolv.conf'):
+        sandbox.extend(('--ro-bind-try', path, path))
+    sandbox.extend(('--tmpfs', cwd, '--remount-ro', cwd, '--remount-ro', '/',
+                    '--chdir', cwd, '--', '/opt/codex'))
+    return sandbox
+
+
+def isolated_cli(cmd, env, cwd, timeout):
+    from .deepseek import DeepSeekError
+
+    auth = Path(os.environ.get('CODEX_HOME') or Path.home() / '.codex') / 'auth.json'
+    if not auth.is_file() or auth.is_symlink():
+        return None, 'not logged in'
+    # Keep article data out of process listings. Use JSONL only, never a file
+    # created by a child and then opened in the host filesystem namespace.
+    with ExitStack() as stack:
+        try:
+            sandbox = _sandbox(cmd[0], auth, env, cwd)
+            prompt = stack.enter_context(tempfile.TemporaryFile(dir='/tmp'))
+            prompt.write(cmd[-1].encode())
+            prompt.seek(0)
+        except (OSError, RuntimeError):
+            raise DeepSeekError('codex_unavailable') from None
+        return run_cli(sandbox + cmd[1:-1] + ['-'], env, cwd, timeout, stdin=prompt)
+
+
+def collection_transport(payload, timeout, *, exe, default_model, effort, runner):
+    from .deepseek import CliTimeout, DeepSeekError
+
+    try:
+        body = json.loads(payload)
+    except ValueError:
+        return 400, b''
+    if not exe:
+        return 401, b''
+    model = body.get('model') or default_model
+    try:
+        workspace = tempfile.TemporaryDirectory(prefix='kg-codex-', dir='/tmp', ignore_cleanup_errors=True)
+    except OSError:
+        raise DeepSeekError('codex_unavailable') from None
+    try:
+        with workspace as work:
+            cmd = collection_command(exe, work, model, body.get('reasoning_effort') or effort, body)
+            result, error = runner(cmd, child_env(), work, timeout)
+    except DeepSeekError:
+        raise
+    except (TimeoutError, subprocess.TimeoutExpired):
+        raise CliTimeout('transport_unknown') from None
+    except Exception:
+        raise DeepSeekError('transport_unknown') from None
+    if refusal := _rejection(error):
+        return refusal
+    if not isinstance(result, dict) or not isinstance(result.get('text'), str):
+        raise DeepSeekError('transport_unknown')
+    usage = result.get('usage')
+    if (not isinstance(usage, dict)
+            or any(type(usage.get(k)) is not int or usage[k] < 0 for k in ('input_tokens', 'output_tokens'))
+            or type(usage.get('cached_input_tokens', 0)) is not int
+            or not 0 <= usage.get('cached_input_tokens', 0) <= usage['input_tokens']):
+        # Do not turn missing or malformed CLI counts into a free cache entry.
+        raise DeepSeekError('invalid_response_or_usage')
+    return completion(result['text'], usage, model)
 
 
 class Prefetch:
@@ -219,12 +324,15 @@ class Prefetch:
     """
 
     def __init__(self, workers, *, runner=None, limit=None):
+        from .deepseek import ProviderStops
+
         self.workers = max(1, int(workers))
         self.limit = limit or self.workers * 4
         self.runner = runner
         self.pool = ThreadPoolExecutor(self.workers, thread_name_prefix='kg-sol-prefetch')
         self.futures = {}
         self.lock = threading.Lock()
+        self.stops = ProviderStops()
         self.stats = {'submitted': 0, 'used': 0, 'dropped': 0}
 
     def pending(self):
@@ -233,15 +341,31 @@ class Prefetch:
 
     def room(self):
         with self.lock:
-            return len(self.futures) < self.limit
+            return not self.stops.reason() and len(self.futures) < self.limit
 
     def submit(self, payload):
         with self.lock:
-            if payload in self.futures or len(self.futures) >= self.limit:
+            if self.stops.reason() or payload in self.futures or len(self.futures) >= self.limit:
                 return False
-            self.futures[payload] = self.pool.submit(_dispatch, payload, None, SOL_TIMEOUT_SEC, self.runner or run_cli)
+            self.futures[payload] = self.pool.submit(self.dispatch, payload, SOL_TIMEOUT_SEC, self.runner)
             self.stats['submitted'] += 1
             return True
+
+    def dispatch(self, payload, timeout, runner):
+        # A speculative refusal can arrive well before the serial loop takes
+        # its result. Gate queued turns and cache misses at execution time.
+        from .deepseek import DeepSeekError, DispatchDeferred, response_error
+
+        if reason := self.stops.reason():
+            raise DispatchDeferred(reason)
+        try:
+            status, raw = _dispatch(payload, timeout, runner)
+        except DeepSeekError as exc:
+            self.stops.record(str(exc))
+            raise
+        if status != 200:
+            self.stops.record(response_error(status, raw))
+        return status, raw
 
     def take(self, payload):
         with self.lock:
@@ -289,52 +413,24 @@ def stop_prefetch():
 
 
 def sol_transport(payload, key=None, timeout=SOL_TIMEOUT_SEC, runner=None):
-    from .deepseek import DeepSeekError
-    future = _PREFETCH.take(payload) if _PREFETCH is not None else None
+    from .deepseek import CliTimeout
+    prefetch = _PREFETCH
+    future = prefetch.take(payload) if prefetch is not None else None
     if future is not None and not future.cancel():
         try:
             return future.result(timeout=max(0, timeout))
         except FutureTimeout:
             # Same as a live turn that missed its deadline: outcome unknown.
-            raise DeepSeekError('transport_unknown') from None
-    return _dispatch(payload, key, timeout, runner or run_cli)
+            raise CliTimeout('transport_unknown') from None
+    if prefetch is not None:
+        return prefetch.dispatch(payload, timeout, runner)
+    return _dispatch(payload, timeout, runner)
 
 
-def _dispatch(payload, key, timeout, runner):
-    from .deepseek import DeepSeekError
-    try:
-        body = json.loads(payload)
-    except ValueError:
-        return 400, b''
-    model = body.get('model') or SOL_MODEL
-    exe = cli_path()
-    if not exe:
-        return 401, b''
-    work = tempfile.mkdtemp(prefix='kg-sol-')
-    try:
-        last = os.path.join(work, 'last.txt')
-        effort = os.environ.get('KG_SOL_EFFORT') or SOL_EFFORT
-        cmd = [exe, 'exec', '--ephemeral', '--skip-git-repo-check', '--sandbox', 'read-only',
-               '--ignore-user-config', '--ignore-rules', '--color', 'never', '--json',
-               '-C', work, '-m', model, '-c', f'model_reasoning_effort="{effort}"',
-               '-o', last, '--', prompt_from(body)]
-        result, err = runner(cmd, child_env(), work, timeout)
-    except DeepSeekError:
-        raise
-    except Exception:
-        raise DeepSeekError('transport_unknown') from None
-    finally:
-        shutil.rmtree(work, ignore_errors=True)
-    if result is None:
-        status = _classify(err)
-        if status == 502:
-            # No answer within the deadline: outcome unknown, same as an HTTP timeout.
-            raise DeepSeekError('transport_unknown')
-        return status, b''
-    status = _classify(err)
-    if status != 502:
-        return status, b''
-    return completion(result.get('text') or '', result.get('usage') or {}, model)
+def _dispatch(payload, timeout, runner):
+    return collection_transport(payload, timeout, exe=cli_path(), default_model=SOL_MODEL,
+                                effort=os.environ.get('KG_SOL_EFFORT') or SOL_EFFORT,
+                                runner=runner or isolated_cli)
 
 
 def extract_call_budget(deadline, now, *, timeout=SOL_TIMEOUT_SEC, max_calls=None):

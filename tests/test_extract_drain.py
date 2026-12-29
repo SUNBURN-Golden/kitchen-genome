@@ -237,6 +237,20 @@ def test_fast_miss_marker_and_samples_rollback_together(world, capsys):
     assert not rows(world.conn, 'SELECT * FROM career_document')
 
 
+def test_cached_web_result_with_deferred_lineage_is_not_a_new_response(world, capsys, monkeypatch):
+    pending(world, '미토우의 겨울 이야기를 오래 들었다. 손님이 많았다.', PRESS[0])
+    with world.conn:
+        world.conn.execute("""INSERT INTO gap(gap_id,target_id,field,opened_at)
+            SELECT 'fixture',target_id,'chef',? FROM target WHERE name_ko='미토우'""", (NOW,))
+    monkeypatch.setattr(lineage, 'process', lambda *a, **k: False)
+    fake_models(monkeypatch, lambda *_: response({'findings': []}))
+    assert invoke(world, capsys, '--deepseek')['ai_success'] == 1
+    fake_models(monkeypatch, lambda *_: pytest.fail('expected cached web result'))
+    report = invoke(world, capsys, '--deepseek')
+    assert report['ai_docs']['called'] == report['deferred_docs'] == report['remaining'] == 1
+    assert report['ai_success'] == 0
+
+
 def test_lineage_only_dispatch_persists_a_link_and_uses_a_full_slot_lease(world, capsys, monkeypatch):
     _, quote, chef, venue = ARTICLES[1]
     fid = article(world, 'eater.com', quote, rules_version=EXTRACTOR_VERSION)
@@ -254,6 +268,8 @@ def test_lineage_only_dispatch_persists_a_link_and_uses_a_full_slot_lease(world,
     report = invoke(world, capsys, '--deepseek')
     assert report['docs'] == report['lineage_only_completed'] == 1
     assert report['first_pass_completed'] == report['ai_docs']['called'] == report['remaining'] == 0
+    assert report['ai_success'] == 1
+    assert 'ai_success=1' in (world.db_path.parent / 'logs/extract_drain.log').read_text()
     assert report['lineage'] == {'documents': 1, 'assertions': 1, 'source_claims': 1}
     assert rows(world.conn, 'SELECT fetch_id,quote,state FROM career_assertion') == [(fid, quote, 'source_claim')]
     assert len(rows(world.conn, 'SELECT * FROM employment')) == 1

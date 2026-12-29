@@ -12,7 +12,8 @@ import time
 from time import sleep
 
 from kg_ai import review, review_retry
-from kg_ai.deepseek import FALLBACK_CODES, NON_FALLBACK_CODES, NONSTOP, RETRYABLE
+from kg_ai.budget import provider_succeeded
+from kg_ai.deepseek import FALLBACK_CODES, NON_FALLBACK_CODES, NONSTOP, PROVIDER_BLOCKS, RETRYABLE
 from kg_collect import drain as collect_drain, site_publish
 from kg_collect.cycle import COLLECT_CONFIG
 from kg_daemon.db import connect, migrate, new_id, utcnow
@@ -25,8 +26,7 @@ LOCK_NAME = COLLECT_CONFIG['lock_name']
 STOP_REASONS = set(FALLBACK_CODES + NON_FALLBACK_CODES + RETRYABLE) | NONSTOP | {
     'time_budget', 'codex_unavailable', 'schema_reject_limit', 'lease_lost',
 }
-TERMINAL = {'missing_db', 'startup_error', 'seed_unavailable', 'codex_unavailable', 'missing_key', 'log_error',
-            review_retry.EXHAUSTED}
+TERMINAL = PROVIDER_BLOCKS | {'missing_db', 'startup_error', 'seed_unavailable', 'log_error', review_retry.EXHAUSTED}
 NO_PROGRESS = {'stalled', review_retry.BACKOFF}
 
 
@@ -106,7 +106,8 @@ def _review_worker(db, *, owner, wall, work_until, model_until, clock, send, **o
                 raise LeaseLost
 
         def checkpoint(stats):
-            send({'stats': stats})
+            # A refusal must reach the supervisor even if cleanup fails before the final packet.
+            send({'stats': stats}, final=stats['stopped'] in PROVIDER_BLOCKS)
 
         try:
             stats = review.review(conn, deadline=model_until, clock=clock, owner=owner,
@@ -114,6 +115,7 @@ def _review_worker(db, *, owner, wall, work_until, model_until, clock, send, **o
                                   tail_expired=lambda: clock() >= work_until, **options)
         except LeaseLost:
             return {'result': {'status': 'failed', 'reason': 'lease_lost'}}
+        stats['ai_success'] = provider_succeeded(conn, stats['run_id']) if 'run_id' in stats else 0
         return {'stats': stats, 'result': {'status': 'succeeded', 'reason': 'none'}}
 
 
@@ -140,6 +142,8 @@ def _supervised_review(db, *, wall, work_until, model_until, clock, **options):
 
 
 def _reason(reason):
+    if reason and reason.removeprefix('identical_failures:') in PROVIDER_BLOCKS:
+        return reason.removeprefix('identical_failures:')
     if reason in STOP_REASONS:
         return reason
     if re.fullmatch(r'identical_failures:[a-z0-9_]{1,80}', reason or ''):
@@ -154,7 +158,7 @@ def summary(report):
 
     fields = ('considered', 'eligible', 'calls', 'approved', 'rejected', 'prechecked', 'failed', 'remaining',
               'skipped_unknown_attempt', 'quarantined', 'retry_backoff', 'retry_exhausted', 'deadline_deferred',
-              'candidates_closed', 'run_id', 'counts_complete',
+              'candidates_closed', 'run_id', 'counts_complete', 'ai_success', 'ai_reason',
               'elapsed_seconds', 'finished_at')
     return (f"REVIEW_DRAIN={report['status']} reason={report['reason']} "
             + ' '.join(f'{key}={field(key)}' for key in fields))
@@ -200,8 +204,9 @@ def drain(db, until, *, codex=False, workers=WORKERS, limit=None, seed_path=None
             report.update(status='failed', reason='startup_error')
     stats = {**review.empty_stats(), **progress.get('stats', {})}
     remaining = read_remaining(db)
+    stop = _reason(stats.get('stopped'))
+    report['ai_reason'] = stop if stop in PROVIDER_BLOCKS else 'none'
     if report['status'] == 'succeeded':
-        stop = _reason(stats.get('stopped'))
         if stop != 'none':
             report['reason'] = stop
             if stop not in review.BUDGET_STOPS and stop not in review.PAUSES:
@@ -220,6 +225,7 @@ def drain(db, until, *, codex=False, workers=WORKERS, limit=None, seed_path=None
                                                      'failed', 'skipped_unknown_attempt', 'quarantined', 'retry_backoff', 'retry_exhausted',
                                                      'deadline_deferred', 'candidates_closed')})
     report.update(remaining=remaining, prechecked=stats['prechecked_rejects'], run_id=stats.get('run_id'),
+                  ai_success=stats.get('ai_success', 0),
                   counts_complete=remaining is not None and report['status'] != 'interrupted'
                   and (not progress or 'remaining' in stats or report['status'] == 'skipped'),
                   finished_at=collect_drain.seoul_now().isoformat(timespec='seconds'),
@@ -250,6 +256,8 @@ def drain_until_empty(db, *, sleep=time.sleep, now=None, run=None, **options):
             sleep((start - current).total_seconds() + 1)
             continue
         report = run(db, cutoff, **options)
+        if report.get('ai_reason') in PROVIDER_BLOCKS:
+            return 1
         if report['status'] == 'interrupted' and report['reason'] == 'signal':
             return 1
         if report['remaining'] == 0:

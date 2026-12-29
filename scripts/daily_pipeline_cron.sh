@@ -5,11 +5,11 @@
 #                                      # none is running, start it once (one catch-up per day)
 # scripts/daily_pipeline.sh holds its own lock (kg_daily.lock), so overlapping starts exit RESULT=SKIPPED.
 set -uo pipefail
+. "$(dirname "${BASH_SOURCE[0]}")/collection_ai.sh" || exit 1
+configure_collection_cron
 KG_HOME="${KG_HOME:-/workspace/kitchen-genome}"
 cd "$KG_HOME" || exit 1
 export PATH="$HOME/.local/bin:/usr/local/bin:$PATH"
-# cron has no DEEPSEEK_API_KEY; load it from the cron env file used by scripts/devpipe (never echoed).
-[ -n "${DEEPSEEK_API_KEY:-}" ] || { [ -f "$HOME/.config/pitchboard/env" ] && . "$HOME/.config/pitchboard/env"; }
 mode="${1:-scheduled}"
 DAY=$(TZ=Asia/Seoul date +%Y%m%d)
 LOG="$KG_HOME/data_store/logs/daily_pipeline_cron_$DAY.log"
@@ -36,6 +36,5 @@ if [ "$mode" = catchup ]; then
 else
   echo "[$(date -Is)] DAILY_CRON=scheduled start" >> "$LOG"
 fi
-# AI order: Qwen -> DeepSeek -> Codex (준태님 2026-12-09 t181u); KG_AI_ORDER overrides.
-KG_EXTRACT_AI="${KG_EXTRACT_AI:-auto}" KG_DEEPSEEK=1 KG_COLLECT=1 KG_IG=1 nohup bash "$KG_HOME/scripts/daily_pipeline.sh" "$KG_HOME" >> "$LOG" 2>&1 < /dev/null &
+KG_DEEPSEEK=1 KG_COLLECT=1 KG_IG=1 nohup bash "$KG_HOME/scripts/daily_pipeline.sh" "$KG_HOME" >> "$LOG" 2>&1 < /dev/null &
 exit 0

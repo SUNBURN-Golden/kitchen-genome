@@ -24,7 +24,7 @@ def chain_client(conn, monkeypatch, calls, qwen, deepseek, codex):
     monkeypatch.setattr(ds, 'load_qwen_key', lambda: 'qwen-test-key')
     monkeypatch.setattr(sol_cli, 'available', lambda: sol_cli.LOGIN_MARKER)
     monkeypatch.delenv('KG_EXTRACT_AI', raising=False)
-    monkeypatch.delenv('KG_AI_ORDER', raising=False)
+    monkeypatch.setenv('KG_AI_ORDER', 'qwen,deepseek,codex')
     return ds.Client(Budget(meter(conn)), key='ds-key', transport=fake_ds, balance_transport=healthy_balance)
 
 
@@ -32,7 +32,7 @@ def call(client, n=0):
     return client.call('t', 'Return {"ok": true}.', {'n': n}, lambda v: v)
 
 
-def test_default_order_is_qwen_deepseek_codex(conn, monkeypatch):
+def test_explicit_order_qwen_deepseek_codex(conn, monkeypatch):
     calls = []
     c = chain_client(conn, monkeypatch, calls, _ok, _ok, _ok)
     assert c.chain == ('qwen', 'deepseek', 'sol')

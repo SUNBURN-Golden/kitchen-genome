@@ -10,7 +10,8 @@ from urllib.parse import urlsplit
 import yaml
 
 from kg_ai.article import article_key, digest
-from kg_ai.deepseek import DeepSeekError, ProtectedReservation, TaskReject, failure_code, stored_error, NON_FALLBACK_CODES
+from kg_ai.deepseek import (DeepSeekError, ProtectedReservation, TaskReject, failure_code, stored_error,
+                            NON_FALLBACK_CODES, PROVIDER_BLOCKS)
 from kg_daemon import claims, ontology
 from kg_daemon.collect_bridge import persist_career_span, persist_career_claim
 from kg_daemon.db import ROOT, stable_id
@@ -19,6 +20,10 @@ from .net import CFG, host_of, is_banned, is_search_host
 from .targets import name_key
 
 VERSION = 'career-span-1'
+# Routing can forbid fallback for a provider failure such as invalid usage.
+# Only document-level failures may write a terminal career_document marker.
+TERMINAL_ERRORS = frozenset((*NON_FALLBACK_CODES, 'attempts_exhausted', 'task_previously_rejected',
+                             'cached_result_purged', 'input_limit')) - PROVIDER_BLOCKS
 PROSE = {'html', 'jsonld', 'browser', 'pdf', 'ocr'}
 WINDOW_CHARS = 6000
 MAX_TOKENS = 4096
@@ -661,8 +666,7 @@ def process(conn, doc, gaz, tier, adapter, now, *, context=False, focus=(), requ
             return False
         except DeepSeekError as exc:
             code = failure_code(stored_error(exc))
-            if code not in {*NON_FALLBACK_CODES, 'attempts_exhausted', 'task_previously_rejected',
-                            'cached_result_purged', 'input_limit', 'response_limit', 'invalid_response_or_usage'}:
+            if code not in TERMINAL_ERRORS:
                 return False
             failed = True
             found.append(({}, code, None, None, str(window.start)))

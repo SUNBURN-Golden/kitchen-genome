@@ -4,12 +4,15 @@ from kg_collect.deepseek import Adapters
 from kg_collect.targets import Gazetteer
 
 
+def eligible(body):
+    return (not body.get('collect') and not body.get('instagram')
+            and not body.get('extracted_facts') and bool((body.get('title') or '').strip()))
+
+
 def extract(ctx, doc, body):
-    if body.get('collect') or body.get('instagram'):
+    if not eligible(body):
         return []
-    text = (body.get('title') or '').strip()
-    if not text or body.get('extracted_facts'):
-        return []
+    text = body['title'].strip()
     adapter = ctx.env.get('_deepseek')
     if adapter is None:
         adapter = ctx.env['_deepseek'] = Adapters.for_meter(ctx.cost)

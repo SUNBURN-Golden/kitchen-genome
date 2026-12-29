@@ -5,8 +5,10 @@
 # cron (box): 00:00-03:00 and 11:00-14:00 KST, optional 22:00-24:00 (runs when work is due);
 #             catch-up tick every 15 min (see scripts/heavy_crawl.crontab). flock + timeout in cron.
 # Public web prefers the zecbot tunnel. Confirmed local tunnel failure selects box egress.
-# Extraction shares the daily Qwen-first provider chain and request ledger. KG_IG=0.
+# Extraction shares the daily Astra default and request ledger. KG_IG=0.
 set -uo pipefail
+. "$(dirname "${BASH_SOURCE[0]}")/collection_ai.sh" || exit 1
+configure_collection_cron
 KG_HOME="${KG_HOME:-/workspace/kitchen-genome}"
 cd "$KG_HOME" || exit 1
 mkdir -p data_store/logs

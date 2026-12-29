@@ -76,8 +76,10 @@ def fake_adapter(conn, outputs, calls, monkeypatch, run_id='g3-fixture'):
         article, parameters = (json.loads(m['content']) for m in body['messages'][1:])
         calls.append((article, parameters))
         matching = [row for anchor, row in outputs if anchor in article['text']]
+        # Ambiguous rule matches can trigger web extraction before lineage extraction.
+        result = {'findings': []} if 'known_targets' in parameters else {'assertions': matching}
         return 200, json.dumps({'choices': [{'finish_reason': 'stop', 'message': {'content':
-                    json.dumps({'assertions': matching}, ensure_ascii=False)}}],
+                    json.dumps(result, ensure_ascii=False)}}],
                     'usage': {'prompt_tokens': 7, 'completion_tokens': 3, 'total_tokens': 10}}).encode()
     return Adapters(Client(Budget(meter), key='', fallback_key='fixture-key', fallback_transport=send,
                            transport=lambda *_: pytest.fail('unexpected primary AI dispatch')))

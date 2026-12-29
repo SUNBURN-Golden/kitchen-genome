@@ -16,7 +16,7 @@ from zoneinfo import ZoneInfo
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'daemon'))
 from kg_ai.budget import Budget
-from kg_ai.deepseek import Client, DeepSeekError
+from kg_ai.deepseek import PREVIOUS_ATTEMPT, PROVIDER_BLOCKS, Client, DeepSeekError
 from kg_daemon.claims import queue_review
 from kg_daemon.db import DEFAULT_DB, connect, new_id, stable_id, utcnow
 from kg_daemon.registry import IG_FLAG
@@ -52,6 +52,10 @@ class TransientStop(Stop):
 
 class Skip(Exception):
     pass
+
+
+class ItemExhausted(Exception):
+    """The model guard has quarantined this request for review."""
 
 
 def now_kst():
@@ -241,11 +245,20 @@ class LoaderBackend:
 
 
 def model_call(client, task, instruction, data, validate, default):
-    if client is None or client.status != 'enabled':
+    if client is None or client.chain == ('none',):
         return default
+    if client.status != 'enabled' or client.chain_stop:
+        raise TransientStop('ai_deferred')
     try:
         return client.call(task, instruction, data, validate, max_tokens=2048)
-    except DeepSeekError:
+    except DeepSeekError as exc:
+        # Never advance the post watermark or daily handle on a refused turn.
+        # This is separate from an Instagram account block.
+        code = str(exc).removeprefix('identical_failures:')
+        if code == 'attempts_exhausted':
+            raise ItemExhausted from None
+        if code in PROVIDER_BLOCKS or code in (PREVIOUS_ATTEMPT, 'concurrent_attempt', 'deadline'):
+            raise TransientStop('ai_deferred') from None
         # Real failures already set client.stopped; a purged cache entry or one bad task
         # must not disable model calls for the rest of the run.
         return default
@@ -354,7 +367,7 @@ def read_posts(conn, backend, profile, client, handle, target, day, cutoff):
 
 def collect(conn, handles, backend_factory=LoaderBackend, *, client=None, flag=FLAG, out=OUT, session=SESSION, now=now_kst):
     guard = Guard(conn, flag, now)
-    checked = 0
+    checked = quarantined = 0
     ai = lambda: client.status if client else 'disabled'
     purge(conn, out, now())
     try:
@@ -378,7 +391,10 @@ def collect(conn, handles, backend_factory=LoaderBackend, *, client=None, flag=F
             row = conn.execute("SELECT target_id FROM target WHERE json_extract(attrs_json,'$.seed_id')=? AND kind='restaurant' LIMIT 1", (r['target_id'],)).fetchone()
             r['gaps'] = [x[0] for x in conn.execute("SELECT field FROM gap WHERE target_id=? AND state='open' LIMIT 10", (row[0],))] if row else []
             r['last_checked'] = recent.get(r['handle'])
-        handles = rank_handles(client, handles)
+        try:
+            handles = rank_handles(client, handles)
+        except ItemExhausted:
+            quarantined += 1  # Keep the existing least-recently-checked order.
         cutoff = (now().astimezone(dt.timezone.utc) - LOOKBACK).replace(tzinfo=None)
         with backend_factory(guard) as backend, contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
             backend.load_session(session)
@@ -386,13 +402,19 @@ def collect(conn, handles, backend_factory=LoaderBackend, *, client=None, flag=F
                 guard.check()
                 h = r['handle']
                 profile = backend.profile(h)
-                checked += 1
                 if not profile.is_private:
-                    scan_text(conn, client, h, r['target_id'], f'https://www.instagram.com/{h}/', None, profile.biography, guard.day)
-                    read_posts(conn, backend, profile, client, h, r['target_id'], guard.day, cutoff)
+                    try:
+                        scan_text(conn, client, h, r['target_id'], f'https://www.instagram.com/{h}/', None, profile.biography, guard.day)
+                        read_posts(conn, backend, profile, client, h, r['target_id'], guard.day, cutoff)
+                    except ItemExhausted:
+                        # Leave committed post checkpoints intact and this handle open.
+                        conn.rollback()
+                        quarantined += 1
+                        continue
                 conn.execute("""INSERT INTO ig_handle_day(day,handle,complete) VALUES (?,?,1)
                     ON CONFLICT(day,handle) DO UPDATE SET complete=1""", (guard.day, h))
                 conn.commit()
+                checked += 1
         line, rc = f'IG_OK account={LOGIN} handles={checked} ai={ai()} pending_only=1', 0
     except TransientStop as exc:
         conn.rollback()
@@ -420,17 +442,21 @@ def collect(conn, handles, backend_factory=LoaderBackend, *, client=None, flag=F
         atomic_json(Path(out) / (guard.day.replace('-', '') + '.json'), {'day': guard.day, 'pending_only': True, 'findings': findings})
     if line.startswith('IG_OK '):
         line += f' findings={len(findings)}'
-    if client is not None and hasattr(client, 'key') and not client.key:
-        line += ' ai_reason=missing_key'
+    if quarantined:
+        line += f' quarantined={quarantined}'
+    if client is not None and not client.configured:
+        line += ' ai_reason=' + client.unavailable_reason
     elif client is not None and client.stopped:
         line += ' ai_reason=' + client.stopped
+    elif quarantined:
+        line += ' ai_reason=attempts_exhausted'
     return rc, line
 
 
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument('--db', default=DEFAULT_DB)
-    ap.add_argument('--deepseek', action='store_true')
+    ap.add_argument('--ai', '--deepseek', dest='deepseek', action='store_true')
     ap.add_argument('--mark-timeout', action='store_true')
     args = ap.parse_args(argv)
     if not instagram_enabled():
@@ -450,6 +476,9 @@ def main(argv=None):
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError:
             print(f'IG_SKIPPED account={LOGIN} reason=locked'); return 0
+        # With the exclusive lock held, any previous Instagram owner has exited.
+        conn.execute("UPDATE daemon_run SET status='abandoned', finished_at=? WHERE daemon='instagram_kg' AND status='running'",
+                     (utcnow(),))
         run = new_id('run')
         conn.execute('INSERT INTO daemon_run(run_id,daemon,status,trigger,cost_cap_units,started_at) VALUES (?,?,?,?,?,?)',
                      (run, 'instagram_kg', 'running', 'daily', 0, utcnow()))

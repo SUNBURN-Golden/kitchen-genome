@@ -43,7 +43,9 @@ def main(argv=None) -> int:
     sub = ap.add_subparsers(dest='cmd', required=True)
     sub.add_parser('init')
     c = sub.add_parser('cycle')
-    c.add_argument('--deepseek', action='store_true')
+    ai = c.add_mutually_exclusive_group()
+    ai.add_argument('--ai', '--deepseek', dest='deepseek', action='store_true')
+    ai.add_argument('--defer-ai', action='store_true', help='keep model work pending during a provider outage')
     c.add_argument('--no-resume', action='store_true')
     c.add_argument('--no-browser', action='store_true')
     d = sub.add_parser('extract-drain', help='extract stored documents and apply eligible evidence in a KST gap')
@@ -52,7 +54,7 @@ def main(argv=None) -> int:
     when.add_argument('--until-empty', action='store_true',
                       help='repeat to the end of each KST gap until the backlog is empty')
     d.add_argument('--limit', type=int, help='maximum candidate rows to visit in extraction order')
-    d.add_argument('--deepseek', action='store_true', help='enable the daily collector model adapters')
+    d.add_argument('--ai', '--deepseek', dest='deepseek', action='store_true', help='enable the daily collector model adapters')
     d.add_argument('--codex', action='store_true',
                    help='use only the logged-in codex CLI (gpt-6.2-sol, effort high) as the model, with parallel turns')
     d.add_argument('--review-first', action='store_true', help='review pending AI findings before extraction in the same window')
@@ -111,7 +113,7 @@ def main(argv=None) -> int:
         now = time.monotonic()
         wall = float(os.environ.get('KG_COLLECT_TIMEOUT', str(DEFAULT_COLLECT_TIMEOUT)))
         work_until, extract_until = collect_windows(wall)
-        bot = cycle.Bot(conn, data_dir=data_dir, deepseek=a.deepseek,
+        bot = cycle.Bot(conn, data_dir=data_dir, deepseek=a.deepseek, defer_ai=a.defer_ai,
                         deadline=now + work_until, fetch_deadline=now + work_until / 2, extract_deadline=now + extract_until,
                         roster_config=michelin.load_config())
         from . import proxynet

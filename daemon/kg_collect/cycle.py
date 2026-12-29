@@ -33,13 +33,14 @@ class Bot:
 
     def __init__(self, conn, data_dir=None, net=None, browser=None, seeds=None, model_hook=None, today=None, ocr=True,
                  registry_path=None, seeds_path=None, deepseek=False, seed_path=None, clock=None, deadline=None, fetch_deadline=None,
-                 roster_config=None, extract_deadline=None):
+                 roster_config=None, extract_deadline=None, defer_ai=False):
         self.conn = conn
         self.data_dir = data_dir or os.path.join(ROOT, 'data_store')
         self.raw = RawStore(os.path.join(self.data_dir, 'raw'))
         self.net = net or PoliteNet(conn=conn)
         self.seeds = seeds or discover.load_seeds(seeds_path or discover.SEEDS_PATH)
-        self.deepseek = deepseek
+        self.deepseek = deepseek and not defer_ai
+        self.defer_ai = defer_ai
         self.ai = None
         self.model_hook = model_hook
         self.roster_config = roster_config
@@ -230,7 +231,7 @@ def stage_fetch(ctx):
     gaz = bot.gaz()
     caps = bot.seeds['caps']
     stats = {'jobs_run': 0, 'ok_docs': 0, 'failed_docs': 0, 'blocked': 0, 'children_queued': 0, 'chain': {'subpages': 0, 'sns_leads': 0, 'booking_leads': 0, 'attachments': 0}}
-    if bot.roster_config and not bot.expired(bot.fetch_deadline):
+    if bot.roster_config and not bot.defer_ai and not bot.expired(bot.fetch_deadline):
         stats['michelin'] = refresh_roster(bot, ctx.cost)
     dispatches = stats['rss_queries'] = dict.fromkeys(discover.QUERY_FAMILIES, 0)
     def quarantine(job, attempts):
@@ -544,6 +545,8 @@ def stage_extract(ctx):
 
     lookahead = ctx.env.get('extract_lookahead')
     for index, f in enumerate(rows):
+        if bot.ai and bot.ai.client.chain_stop:
+            break  # Preserve the queue until a new run has a usable provider.
         if bot.expired(bot.extract_deadline):
             stats['deferred_deadline'] = True
             break
@@ -579,7 +582,11 @@ def stage_extract(ctx):
             for a in check_extractor_health(conn, doc, n_all, bot.raw, gaz=gaz):
                 stats['alerts'].append(a)
         # A temporarily unavailable model can resume after deterministic rows commit.
-        deferred = not r['lineage_complete'] or bot.ai and bot.ai.defer_extract
+        # Without an adapter there is no web eligibility decision. Leave prose
+        # pending for a healthy pass, including any stale extractor version.
+        awaiting_ai = (bot.defer_ai and doc.text and not doc.items
+                       and not r.get('skipped_no_signal') and not r.get('skipped_entertainment'))
+        deferred = awaiting_ai or not r['lineage_complete'] or bot.ai and bot.ai.defer_extract
         if not deferred:
             conn.execute('UPDATE fetch_record SET extracted_at=?, extractor_version=? WHERE fetch_id=?', (utcnow(), EXTRACTOR_VERSION, f['fetch_id']))
         conn.commit()
@@ -749,7 +756,7 @@ def collect_report(bot, rep):
     if bot.ai:
         rep['ai_stats'] = dict(bot.ai.stats)
     if bot.ai and not bot.ai.client.configured:
-        rep['ai_reason'] = 'missing_key'
+        rep['ai_reason'] = bot.ai.client.unavailable_reason
     elif bot.ai:
         reason = bot.ai.client.collect_stop_reason(rep.get('run_id'))
         if reason:

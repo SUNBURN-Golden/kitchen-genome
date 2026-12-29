@@ -8,7 +8,7 @@ import unicodedata
 from types import SimpleNamespace
 
 from kg_ai.budget import Budget
-from kg_ai.deepseek import Client, DeepSeekError, ProtectedReservation, TaskReject, MAX_INPUT_BYTES
+from kg_ai.deepseek import Client, DeepSeekError, ProtectedReservation, TaskReject, MAX_INPUT_BYTES, PROVIDER_BLOCKS
 from kg_daemon.db import ROOT, stable_id
 
 _CRAWLER = os.path.join(ROOT, 'crawler')
@@ -171,8 +171,7 @@ def text_that_fits(client, instruction, data, max_tokens, text):
     key stays stable. None means even a short excerpt cannot be reserved.
     """
     def bound(sample):
-        payload = client._payload(instruction, article_data(data, sample), max_tokens, None)[1]
-        return len(payload) + 256
+        return client.payload_size(instruction, article_data(data, sample), max_tokens) + 256
 
     limit = MAX_INPUT_BYTES
     if bound(text) <= limit:
@@ -200,7 +199,6 @@ class Adapters:
         self.client.before_dispatch = self._check_sol_extract_time
         self.defer_extract = False
         self.defer_reason = None
-        self.missing_key = False
         self.article_results = {}
         # Observable extraction funnel: a production no-op must not hide behind ai=enabled.
         self.stats = {'considered': 0, 'skipped_filter': 0, 'skipped_entertainment': 0, 'skipped_no_targets': 0,
@@ -278,7 +276,7 @@ class Adapters:
         offset = 0
         while offset < len(data) and self.client.status == 'enabled':
             size = min(20, len(data) - offset)
-            while size and len(self.client._payload(PLAN_INSTRUCTION, data[offset:offset + size], 4096, None)[1]) + 256 > MAX_INPUT_BYTES:
+            while size and self.client.payload_size(PLAN_INSTRUCTION, data[offset:offset + size], 4096) + 256 > MAX_INPUT_BYTES:
                 size //= 2
             if not size:
                 offset += 1
@@ -393,12 +391,15 @@ class Adapters:
         self.client.use_task('web-extract-2')
         self.window_partial = False
         self.defer_extract = False
-        if self.client.status == 'paused' and self.client.stopped in PAUSES:
+        if self.client.status == 'paused' or self.client.chain_stop:
             self.defer_extract = True
-            self.stats['skipped_balance'] += 1
+            self.defer_reason = self.client.chain_stop
+            if self.client.stopped in PAUSES:
+                self.stats['skipped_balance'] += 1
             return []
-        if self.client.status != 'enabled':
-            self.defer_extract = self.client.status == 'paused'
+        # A selected but missing CLI must defer eligible work. Still apply the
+        # local filters first so a document needing no model can finish.
+        if not self.client.configured and self.client.chain in ((), ('none',)):
             return []
         self.stats['considered'] += 1
         # Send the same filtered text we validate offsets against. Every real page contains
@@ -458,7 +459,7 @@ class Adapters:
         self.stats['called'] += int(cached is None)
         try:
             if cached is None:
-                if self.client.fallback_provider == 'sol' and self.client.fallback_available:
+                if not self.client.chain and self.client.fallback_provider == 'sol' and self.client.fallback_available:
                     self.client.check_balance()
                 extraction = self.client.call('web-extract-2', EXTRACT_INSTRUCTION, article_data(body, text), validate, max_tokens=max_output, list_key='findings')
                 # Results cached before drop reporting contain only the row list.
@@ -479,8 +480,10 @@ class Adapters:
                 self.stats['called'] -= 1
             return []
         except DeepSeekError as exc:
-            if str(exc) == 'missing_key':
-                self.missing_key = True
+            refusal = str(exc).removeprefix('identical_failures:')
+            if refusal in PROVIDER_BLOCKS:
+                self.defer_extract = True
+                self.defer_reason = refusal
             if str(exc) == 'attempts_exhausted' and not self.client.dispatched_providers:
                 self.stats['called'] -= 1
                 self.stats['skipped_exhausted'] += 1
@@ -496,7 +499,7 @@ class Adapters:
                 self.stats['skipped_balance'] += 1
                 self.stats['called'] -= 1
                 return []
-            if self.client.stopped and (self.client.status == 'enabled' or
+            if self.client.stopped and (self.client.chain_stop or self.client.status == 'enabled' or
                                         self.client.stopped.startswith(('identical_failures:', 'schema_reject_limit'))):
                 self.defer_extract = True
             self.stats['failed'] += 1
