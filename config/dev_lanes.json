@@ -1,14 +1,11 @@
 {
-  "_note": "준태님 확정 규칙 2026-12-22 + 2026-12-28 Z.ai GLM 검토 경로 연결: 작성·수정 Codex gpt-6.3-astra medium; 리뷰는 deepseek-flash high 우선, 결제·한도 문제(402/429)·키 없음·네트워크·서비스 장애 시 Z.ai GLM(glm-5, Coding Plan) -> agy Gemini neon medium 순으로 대체. 프롬프트 안전 가드(비밀·개인정보 패턴 또는 180KB 초과)가 거절하면 다른 제공자로 넘기지 않고 실패. 머지된 PR 10개마다 감리 astra high와 neon high 번갈아, neon 차례에 한도 소진이면 astra high로 대체. lane 형식 kind:model:effort.",
-  "design":        ["codex:gpt-6.3-astra:medium"],
-  "build":         ["codex:gpt-6.3-astra:medium"],
-  "review_fix":    ["codex:gpt-6.3-astra:medium"],
-  "design_review": ["deepseek:deepseek-flash:high", "glm:glm-5:high", "agy:gemini-4-neon-medium:medium"],
-  "build_review":  ["deepseek:deepseek-flash:high", "glm:glm-5:high", "agy:gemini-4-neon-medium:medium"],
-  "re_review":     ["deepseek:deepseek-flash:high", "glm:glm-5:high", "agy:gemini-4-neon-medium:medium"],
-  "audit_rotation": ["codex:gpt-6.3-astra:high", "agy:gemini-4-neon-high:high"],
-  "audit_neon_exhausted_fallback": "codex:gpt-6.3-astra:high",
-  "review_glm_fallback": "glm:glm-5:high",
-  "review_fallback_on_deepseek_unavailable": "agy:gemini-4-neon-medium:medium",
+  "_note": "2026-12-29 준태님 지시로 agy 리뷰를 전면 생략한다. 설계·구현·수정·리뷰·재리뷰와 감리 로테이션에는 모두 Codex gpt-6.3-astra max만 사용한다. PR이 10개 머지될 때마다 감리한다. lane 형식 kind:model:effort.",
+  "design":        ["codex:gpt-6.3-astra:max"],
+  "build":         ["codex:gpt-6.3-astra:max"],
+  "review_fix":    ["codex:gpt-6.3-astra:max"],
+  "design_review": ["codex:gpt-6.3-astra:max"],
+  "build_review":  ["codex:gpt-6.3-astra:max"],
+  "re_review":     ["codex:gpt-6.3-astra:max"],
+  "audit_rotation": ["codex:gpt-6.3-astra:max"],
   "audit_every_prs": 10
 }

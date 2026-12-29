@@ -4,19 +4,15 @@ from contextlib import closing
 import http.client
 import json
 import os
-import re
 import sys
 
-MAX_PROMPT = 180_000
+if __package__:
+    from .review_prompt import read_prompt
+else:
+    from review_prompt import read_prompt
+
 MAX_RESPONSE = 2_000_000
 DEFAULT_MODEL = "glm-5"
-SENSITIVE = re.compile(
-    r"bearer\s+\S+|(?:api[_-]?key|password|secret|access[_-]?token)\s*[:=]|"
-    r"-----BEGIN [A-Z ]*PRIVATE KEY|\b(?:ghp_|github_pat_|sk-)[\w-]{12,}|"
-    r"\b\d{6}-?[1-4]\d{6}\b|\b01[016789][- ]?\d{3,4}[- ]?\d{4}\b|"
-    r"(?<![\w.+-])[\w.+-]+@[\w.-]+\.[a-z]{2,}",
-    re.IGNORECASE,
-)
 
 
 def main():
@@ -27,12 +23,7 @@ def main():
     all_keys = [k for k in (coding_key, api_key) if k]
     model = os.environ.get("GLM_REVIEW_MODEL", "").strip() or DEFAULT_MODEL
     try:
-        raw = sys.stdin.buffer.read(MAX_PROMPT + 1)
-        if len(raw) > MAX_PROMPT:
-            sys.exit(78)
-        prompt = raw.decode("utf-8")
-        if SENSITIVE.search(prompt) or any(k in prompt for k in all_keys):
-            sys.exit(78)
+        prompt = read_prompt(*all_keys)
         if not key:
             sys.exit(76)
 

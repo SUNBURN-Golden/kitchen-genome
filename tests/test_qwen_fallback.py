@@ -24,16 +24,13 @@ def fallback_client(conn, deepseek, qwen, **kw):
 
 def test_dev_lanes_and_audit_rotation():
     lanes = json.loads((ROOT / 'config' / 'dev_lanes.json').read_text())
-    for stage in ('design', 'build', 'review_fix'):
-        assert lanes[stage] == ['codex:gpt-6.3-astra:medium']
-    for stage in ('design_review', 'build_review', 're_review'):
-        assert lanes[stage] == ['deepseek:deepseek-flash:high', 'glm:glm-5:high', 'agy:gemini-4-neon-medium:medium']
-    assert lanes['review_fallback_on_deepseek_unavailable'] == 'agy:gemini-4-neon-medium:medium'
+    codex = 'codex:gpt-6.3-astra:max'
+    for stage in ('design', 'build', 'review_fix', 'design_review', 'build_review', 're_review', 'audit_rotation'):
+        assert lanes[stage] == [codex]
 
     assert 'audit' not in lanes
     assert lanes['audit_every_prs'] == 10
-    assert lanes['audit_rotation'] == ['codex:gpt-6.3-astra:high', 'agy:gemini-4-neon-high:high']
-    assert lanes['audit_neon_exhausted_fallback'] == 'codex:gpt-6.3-astra:high'
+    assert 'audit_neon_exhausted_fallback' not in lanes
 
 
 def test_run_stage_has_qwen_runner_and_redacts_token():

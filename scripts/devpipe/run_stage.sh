@@ -9,7 +9,7 @@ fi
 stage="$1"; log="$2"; prompt="$3"
 review=false
 case "$stage" in
-  design_review|build_review|re_review) review=true ;;
+  *_review) review=true ;;
 esac
 mapfile -t lanes < <(python3 -c 'import json,sys;print("\n".join(json.load(open(sys.argv[1]))[sys.argv[2]]))' "$HERE/config/dev_lanes.json" "$stage") || exit 2
 : > "$log"
@@ -17,7 +17,17 @@ run_one() {
   local kind="${1%%:*}" rest="${1#*:}" model effort
   model="${rest%%:*}"; effort="medium"; [ "$rest" != "$model" ] && effort="${rest#*:}"
   case "$kind" in
-    codex)    printf "%s\n" "$prompt" | codex exec --dangerously-bypass-approvals-and-sandbox -m "$model" -c model_reasoning_effort="\"$effort\"" - ;;
+    codex)    local -a args=(-m "$model" -c "model_reasoning_effort=\"$effort\"" -)
+              if $review; then
+                # Validate separately so a rejected prompt never starts Codex.
+                printf "%s" "$prompt" | DEEPSEEK_API_KEY="${DEEPSEEK_API_KEY:-}" \
+                  ZAI_CODING_PLAN_API_KEY="${ZAI_CODING_PLAN_API_KEY:-}" ZAI_API_KEY="${ZAI_API_KEY:-}" \
+                  python3 "$HERE/scripts/devpipe/review_prompt.py" || return $?
+                printf "%s" "$prompt" | env -u DEEPSEEK_API_KEY -u ZAI_CODING_PLAN_API_KEY -u ZAI_API_KEY \
+                  codex exec --sandbox read-only "${args[@]}"
+              else
+                printf "%s\n" "$prompt" | codex exec --dangerously-bypass-approvals-and-sandbox "${args[@]}"
+              fi ;;
     agy)      local out rc; out="$(env -u DEEPSEEK_API_KEY -u ZAI_CODING_PLAN_API_KEY -u ZAI_API_KEY agy -p "$prompt" --model "$model" --effort "$effort" --print-timeout 0 2>&1)"; rc=$?
               if [[ -n ${DEEPSEEK_API_KEY:-} ]]; then out=${out//"$DEEPSEEK_API_KEY"/***}; fi
               if [[ -n ${ZAI_CODING_PLAN_API_KEY:-} ]]; then out=${out//"$ZAI_CODING_PLAN_API_KEY"/***}; fi
@@ -83,6 +93,7 @@ for lane in "${lanes[@]}"; do
   fi
   if $review && [[ $rc != 75 && $rc != 76 ]]; then
     echo "[failed] $lane stopped (rc=$rc)" >> "$log"
+    if [[ $lane == codex:* && $rc == 78 ]]; then exit 78; fi
     break
   fi
   echo "[fallback] $lane failed (rc=$rc)" >> "$log"
