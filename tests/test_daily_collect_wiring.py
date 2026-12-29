@@ -94,14 +94,16 @@ if 'kg_collect' in args:
         import signal
         pathlib.Path('sources/registry.discovered.yaml').write_text('changed\\n')
         os.kill(int(os.environ['TEST_PIPELINE_PID']), getattr(signal, 'SIG'+os.environ['TEST_SIGNAL']))
-    print(json.dumps({{'status':'succeeded','run_id':'fixture','ai':'enabled','cost_used':0.1,'ai_reason':os.environ.get('TEST_COLLECT_REASON','none')}}))
+    rc = int(os.environ.get('TEST_CYCLE_EXIT', '0')) if 'cycle' in args else 0
+    print(json.dumps({{'status':'failed' if rc else 'succeeded','run_id':'fixture','ai':'enabled','cost_used':0.1,'ai_reason':os.environ.get('TEST_COLLECT_REASON','none')}}))
+    sys.exit(rc)
 elif 'kg_ai' in args:
     if '--acknowledge-merged' in args: sys.exit(0 if args[-1]=='--acknowledge-merged' else 2)
     if os.environ.get('TEST_REVIEW_WRITE'):
         pathlib.Path('data/seed.json').write_text('{{"partial":true}}\\n')
         pathlib.Path('data/ai_review_log.jsonl').write_bytes(b'{{"partial"')
     if os.environ.get('TEST_REVIEW_EXIT'): sys.exit(int(os.environ['TEST_REVIEW_EXIT']))
-    print('AI_REVIEW approved=0 rejected=0 published=0 reason='+os.environ.get('TEST_REVIEW_REASON','none')+' promotion_skips={{"no_chef":2,"temporary":1}}')
+    print('AI_REVIEW approved=0 rejected=0 published=0 stopped='+os.environ.get('TEST_REVIEW_STOPPED','none')+' reason='+os.environ.get('TEST_REVIEW_REASON','none')+' promotion_skips={{"no_chef":2,"temporary":1}}')
 elif 'kg_daemon' in args: print(json.dumps({{'status':'succeeded','ai':'enabled','ai_reason':os.environ.get('TEST_DAEMON_REASON','none')}}))
 elif 'crawler/instagram_kg.py' in args:
     if '--mark-timeout' in args: print('IG_FAILED account=kitchen.genome reason=timeout')
@@ -179,7 +181,7 @@ def test_pipeline_nonfatal_steps_have_exact_result(pipeline,options,expected):
     assert '--mark-timeout' not in commands
     assert not list((pipeline.repo / 'crawler/out').glob('ig*blocked.flag'))
     if options.get('KG_DEEPSEEK') == '0':
-        assert '--deepseek' not in commands
+        assert '--deepseek' not in commands and '--ai' not in commands and '--defer-ai' not in commands
     ig_on = options.get('KG_INSTAGRAM_ENABLED', '1') != '0' and options.get('KG_IG') != '0'
     if ig_on:
         ig_command = next(line for line in commands.splitlines() if 'crawler/instagram_kg.py' in line)
@@ -219,7 +221,8 @@ def test_review_timeout_stops_before_staging(pipeline):
 
 @pytest.mark.parametrize('route,opts,expected', [
     ('codex', {}, ['--codex', '--review-first']),
-    ('deepseek', {}, ['--deepseek', '--review-first']),
+    ('auto', {}, ['--ai', '--review-first']),
+    ('deepseek', {}, ['--ai', '--review-first']),
     ('codex', {'KG_AI_REVIEW': '0'}, ['--codex']),
     ('deepseek', {'KG_DEEPSEEK': '0'}, []),
     ('none', {}, []),
@@ -234,7 +237,7 @@ def test_hourly_wrapper_provider_and_review_options(tmp_path, route, opts, expec
     for script in (python, date):
         script.chmod(0o755)
     db = str(tmp_path / 'fixture.db')
-    env = dict(os.environ, PATH=f'{bin_dir}:{os.environ["PATH"]}', KG_HOME=str(tmp_path),
+    env = dict(os.environ, PATH=f'{bin_dir}:{os.environ["PATH"]}', HOME=str(tmp_path), KG_HOME=str(tmp_path),
                KG_SERVICE_DB=db, KG_EXTRACT_AI=route, KG_DEEPSEEK='1', KG_AI_REVIEW='1')
     env.update(opts)
     script = ROOT / 'scripts/extract_drain.sh'
@@ -302,7 +305,7 @@ def test_collect_daily_runs_web_without_git_or_legacy_instagram(tmp_path):
     assert p.returncode == 0, p.stderr
     assert 'COLLECT=succeeded' in p.stdout and 'ai=paused' in p.stdout and 'reason=json_blank' in p.stdout
     assert 'ai_docs=3/0/1/1/0' in p.stdout and 'ai_skipped_unknown_attempt=2' in p.stdout and 'IG_SKIPPED' in p.stdout
-    assert '--deepseek' in commands and '--no-browser' in commands and 'instagram' not in commands and 'git ' not in commands
+    assert '--ai' in commands and '--no-browser' in commands and 'instagram' not in commands and 'git ' not in commands
 
     log.write_text('')
     p = subprocess.run(['bash', str(script), str(repo)], env=dict(env, TEST_EGRESS='box'), capture_output=True, text=True)
@@ -484,6 +487,33 @@ def test_balance_low_survives_all_result_branches(pipeline,phase,changes):
 def test_real_failure_keeps_primary_reason_and_ai_pause(pipeline):
     p,commands=pipeline(TEST_BUILD_FAIL='1',TEST_COLLECT_REASON='balance_low')
     assert p.returncode==3 and p.stdout.strip().splitlines()[-1].endswith('reason=command_failed exit=3 ai_reason=balance_low')
+
+
+@pytest.mark.parametrize('field,reason', [('REVIEW_STOPPED', 'quota_exhausted'), ('REVIEW_REASON', 'rate_limited'),
+                                          ('COLLECT_REASON', 'auth_failed'), ('DAEMON_REASON', 'codex_unavailable'),
+                                          ('COLLECT_REASON', 'missing_key'), ('REVIEW_STOPPED', 'transport_unknown'),
+                                          ('COLLECT_REASON', 'invalid_response_or_usage')])
+def test_provider_block_survives_daily_delivery(pipeline, field, reason):
+    result, commands = pipeline(**{'TEST_' + field: reason})
+    assert result.returncode == 0
+    assert result.stdout.splitlines()[-1] == 'RESULT=NO_CHANGE reason=' + reason
+    assert '--delivery-only' in commands
+    if field != 'DAEMON_REASON':
+        assert '--defer-ai' in next(line for line in commands.splitlines() if 'kg_daemon' in line)
+        assert 'instagram_kg.py' not in commands and 'reason=ai_deferred' in result.stdout
+    if field.startswith('REVIEW'):
+        assert '--defer-ai' in next(line for line in commands.splitlines() if 'kg_collect' in line and 'cycle' in line)
+        assert '--deepseek' not in commands and '--ai' not in commands
+
+
+def test_failed_cycle_still_defers_later_model_work(pipeline):
+    result, commands = pipeline(TEST_CYCLE_EXIT='1', TEST_COLLECT_REASON='quota_exhausted')
+    assert result.returncode == 0
+    assert 'COLLECT=failed reason=exit_1 ai_reason=quota_exhausted' in result.stdout
+    assert result.stdout.splitlines()[-1] == 'RESULT=NO_CHANGE reason=quota_exhausted'
+    assert 'instagram_kg.py' not in commands and 'reason=ai_deferred' in result.stdout
+    assert '--defer-ai' in next(line for line in commands.splitlines() if 'kg_daemon' in line)
+    assert '--delivery-only' in commands
 
 
 def test_instagram_default_and_flag_files_are_untouched():

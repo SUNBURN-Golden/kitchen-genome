@@ -1,8 +1,8 @@
-"""DeepSeek review stage: open ai_inference findings are reviewed and either published or closed.
+"""Collection review stage: open ai_inference findings are reviewed and either published or closed.
 
 Owner decision 2026-11-09: AI findings must not pile up as pending. Each open finding is
 checked deterministically first (stored source text, verbatim quote, names present), then
-reviewed by DeepSeek (deepseek-chat, thinking disabled, temperature 0, JSON). Approved findings
+reviewed by the configured collection model. Approved findings
 are written to data/seed.json under `ai_reviewed` on the matching restaurant/kitchen (or the
 top-level `ai_reviewed_unlinked` list) with the source URL and an 'AI 검토' badge. Every
 decision is appended to data/ai_review_log.jsonl; scripts/ai_review_rollback.py undoes it.
@@ -31,7 +31,7 @@ from kg_ai.balance import PAUSES
 from kg_collect.entertainment import entertainment_reason
 from kg_collect.rawstore import raw_exists, read_raw_text
 from kg_ai.budget import Budget
-from kg_ai.deepseek import RETRYABLE, Client, DeepSeekError, MAX_INPUT_BYTES
+from kg_ai.deepseek import PROVIDER_BLOCKS, RETRYABLE, Client, DeepSeekError, MAX_INPUT_BYTES
 from kg_collect.global_queue import write
 from kg_collect.site_publish import atomic_json, seed_lock
 from kg_collect.targets import Gazetteer, eligibility, load_seed_targets
@@ -581,9 +581,7 @@ def review(conn, seed_path, log_path, raw_dir, *, client=None, limit=None, budge
         return 200 + 120 * len(batch)
 
     def fits(batch):
-        payloads = (client._payload(INSTRUCTION, payload_for(batch), max_tokens(batch), None, provider=provider)[1]
-                    for provider in ('deepseek', client.fallback_provider))
-        return all(len(payload) + 256 <= MAX_INPUT_BYTES for payload in payloads)
+        return client.payload_size(INSTRUCTION, payload_for(batch), max_tokens(batch)) + 256 <= MAX_INPUT_BYTES
 
     def use_context(f, shared, text, segments):
         f['_source'] = {**shared, 'text': text, 'context_digest': digest(text), 'source_segments': segments}
@@ -664,13 +662,18 @@ def _run_batches(queue, client, stats, decide, checkpoint, write_phase, payload_
             checkpoint(stats)
             return
         code = getattr(error, 'code', str(error)).split(' ')[0]
+        # Admission may already have closed while this request was in flight.
+        # A refusal must reach the drain so it won't start another model stage.
+        refusal = code.removeprefix('identical_failures:')
+        if refusal in PROVIDER_BLOCKS and stats['stopped'] not in PROVIDER_BLOCKS:
+            stats['stopped'] = refusal
         if code in ('attempts_exhausted', review_retry.BACKOFF, review_retry.EXHAUSTED):
             stats['quarantined'] = stats.get('quarantined', 0) + len(batch)
             if code == review_retry.BACKOFF:
                 stats['retry_backoff'] = stats.get('retry_backoff', 0) + len(batch)
             elif code == review_retry.EXHAUSTED:
                 stats['retry_exhausted'] = stats.get('retry_exhausted', 0) + len(batch)
-        elif client.stopped == 'schema_reject_limit':
+        elif client.stopped == 'schema_reject_limit' and stats['stopped'] not in PROVIDER_BLOCKS:
             stats['stopped'] = client.stopped
             stats['failed'] += len(batch)
         elif code == 'previous_attempt_unknown_or_failed':
@@ -735,7 +738,7 @@ def _run_batches(queue, client, stats, decide, checkpoint, write_phase, payload_
                 batch = queue[index]
                 del queue[index]
                 if not client.configured:
-                    stats['stopped'] = 'codex_unavailable' if codex else 'missing_key'
+                    stats['stopped'] = 'codex_unavailable' if codex else client.unavailable_reason
                     break
                 if not fits(batch):
                     if len(batch) > 1:

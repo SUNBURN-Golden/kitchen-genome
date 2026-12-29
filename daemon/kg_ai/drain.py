@@ -12,7 +12,7 @@ import time
 from time import sleep
 
 from kg_ai import review, review_retry
-from kg_ai.deepseek import FALLBACK_CODES, NON_FALLBACK_CODES, NONSTOP, RETRYABLE
+from kg_ai.deepseek import FALLBACK_CODES, NON_FALLBACK_CODES, NONSTOP, PROVIDER_BLOCKS, RETRYABLE
 from kg_collect import drain as collect_drain, site_publish
 from kg_collect.cycle import COLLECT_CONFIG
 from kg_daemon.db import connect, migrate, new_id, utcnow
@@ -25,8 +25,7 @@ LOCK_NAME = COLLECT_CONFIG['lock_name']
 STOP_REASONS = set(FALLBACK_CODES + NON_FALLBACK_CODES + RETRYABLE) | NONSTOP | {
     'time_budget', 'codex_unavailable', 'schema_reject_limit', 'lease_lost',
 }
-TERMINAL = {'missing_db', 'startup_error', 'seed_unavailable', 'codex_unavailable', 'missing_key', 'log_error',
-            review_retry.EXHAUSTED}
+TERMINAL = PROVIDER_BLOCKS | {'missing_db', 'startup_error', 'seed_unavailable', 'log_error', review_retry.EXHAUSTED}
 NO_PROGRESS = {'stalled', review_retry.BACKOFF}
 
 
@@ -140,6 +139,8 @@ def _supervised_review(db, *, wall, work_until, model_until, clock, **options):
 
 
 def _reason(reason):
+    if reason and reason.removeprefix('identical_failures:') in PROVIDER_BLOCKS:
+        return reason.removeprefix('identical_failures:')
     if reason in STOP_REASONS:
         return reason
     if re.fullmatch(r'identical_failures:[a-z0-9_]{1,80}', reason or ''):

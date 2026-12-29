@@ -17,7 +17,9 @@ def main(argv=None) -> int:
     sm.add_argument('--seed', default=os.path.join(ROOT, 'data', 'seed.json'))
     sm.add_argument('--dry-run', action='store_true')
     rn = sub.add_parser('run')
-    rn.add_argument('--deepseek', action='store_true')
+    ai = rn.add_mutually_exclusive_group()
+    ai.add_argument('--ai', '--deepseek', dest='deepseek', action='store_true')
+    ai.add_argument('--defer-ai', action='store_true', help='keep model work pending during a provider outage')
     rn.add_argument('--no-resume', action='store_true')
     rn.add_argument('--collect-db', help='live collector DB (kg_collect extraction table); default: --db itself')
     rn.add_argument('--today')
@@ -38,12 +40,13 @@ def main(argv=None) -> int:
         raw_dir = os.path.join(os.path.dirname(os.path.abspath(a.db)), 'raw')
         env = {'raw_dir': raw_dir, 'collect_db': a.collect_db or (a.db if a.db != ':memory:' else None)}
         env['deepseek'] = a.deepseek
+        env['defer_ai'] = a.defer_ai
         if a.today:
             env['today'] = a.today
         rep = Daemon(conn, HANDLERS, env=env).run(resume=not a.no_resume)
         adapter = env.get('_deepseek')
         rep['ai'] = adapter.client.status if adapter else 'disabled'
-        rep['ai_reason'] = (adapter.client.stopped or ('none' if adapter.client.configured else 'missing_key')) if adapter else 'none'
+        rep['ai_reason'] = (adapter.client.stopped or ('none' if adapter.client.configured else adapter.client.unavailable_reason)) if adapter else 'none'
         rep['ai_stats'] = dict(adapter.stats) if adapter else {}
         print(json.dumps(rep, ensure_ascii=False))
         return 0 if rep['status'] in ('succeeded', 'locked', 'paused_source') else 1

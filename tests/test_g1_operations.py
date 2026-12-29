@@ -149,7 +149,11 @@ def test_closed_kst_summary_counts_first_transitions_and_prices_only_known_usage
 
     budget.reserve('quota', 'extract', 'deepseek-chat', 5000, provider='deepseek')
     budget.fail('quota', 'quota_exhausted')
+    budget.reserve('sandbox', 'extract', 'gpt-6.3-astra', 5000, provider='astra')
+    budget.fail('sandbox', 'codex_unavailable')
     data = scoreboard.daily_summary(conn, now=now)
+    astra_row = next(m for m in data['models'] if m['provider'] == 'astra')
+    assert astra_row['missing_usage'] == 0 and astra_row['unbilled_rejections'] == 1
     deepseek_row = next(m for m in data['models'] if m['model'] == 'deepseek-chat')
     assert deepseek_row['missing_usage'] == 1 and deepseek_row['unbilled_rejections'] == 1
 

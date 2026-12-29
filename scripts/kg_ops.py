@@ -14,6 +14,35 @@ TAG = re.compile(r'(?:^|[ \t])# (kg-[\w-]+)[ \t]*$')
 HOLD = '#MERGE-HOLD'
 EXPECTED = Counter({'kg-heavy': 3, 'kg-heavy-catchup': 1, 'kg-extract-drain': 1,
                     'kg-daily-pipeline': 1, 'kg-daily-catchup': 1, 'kg-healthcheck': 1})
+# Only surface known AI reasons from the log summaries. A successful job may
+# still have left all its model work pending.
+AI_BLOCKS = {'balance_low', 'balance_unavailable', 'quota_exhausted', 'rate_limited', 'auth_failed',
+             'missing_key', 'codex_unavailable', 'model_unavailable', 'provider_failed', 'transport_unknown',
+             'invalid_response_or_usage'}
+EXIT_LEVEL = {'HEALTHY': 0, 'DEGRADED': 1, 'BLOCKED': 2, 'CRITICAL': 2, 'STALE': 2}
+
+
+def blocked_reason(line):
+    for token in line.split():
+        key, _, value = token.partition('=')
+        value = value.removeprefix('identical_failures:')
+        if key in ('ai_reason', 'reason', 'stopped') and value in AI_BLOCKS:
+            return value
+    return None
+
+
+def drain_block(previous, status, line):
+    if reason := blocked_reason(line):
+        return reason
+    # A local failure or deferral says nothing about provider recovery.
+    if status != 'succeeded':
+        return previous
+    # ai_docs is considered/filtered/called/failed/findings. Older summaries
+    # may omit counts. An empty queue also resolves the outstanding work.
+    if (re.search(r'\b(?:calls=0|ai_docs=\d+/\d+/0/\d+/\d+)\b', line)
+            and not re.search(r'\b(?:remaining=0|reason=empty)\b', line)):
+        return previous
+    return None
 
 
 def tag(line):
@@ -100,23 +129,31 @@ def health(lines, desired):
     for job, name, hours in [('extract', 'extract_drain', 4), ('review', 'review_drain', 4),
                              ('heavy', 'heavy_crawl', 14)]:
         stamp, reason, egress, failures = None, '-', 'unknown', 0
-        missing_key = False
+        blocked = None
         try:
             with (logs / f'{name}.log').open(errors='replace') as stream:
                 for line in stream:
                     if job == 'review':
                         match = re.search(r'REVIEW_DRAIN=(\w+) reason=([\w:-]+).*finished_at=(\S+)', line)
-                        if match:
+                        # A skipped window didn't test the provider or reduce the
+                        # backlog. Keep the last real run, including its age.
+                        if match and match[1] != 'skipped':
                             status, reason, stamp = match.groups()
+                            blocked = drain_block(blocked, status, line)
                             failures = failures + 1 if status == 'failed' else 0
-                    else:
-                        match = re.match(r'\[([^]]+)\] ' + ('start ' if job == 'heavy' else 'EXTRACT_DRAIN='), line)
-                        if match:
+                    elif job == 'extract':
+                        match = re.match(r'\[([^]]+)\] EXTRACT_DRAIN=(\w+)', line)
+                        if match and match[2] != 'skipped':
                             stamp = match[1]
-                            if job == 'extract':
-                                missing_key = 'missing_key' in line
-                        if job == 'heavy' and (match := re.search(r'\begress=(box|zecbot|tunnel|exit_ip_unknown)\b', line)):
-                            egress = match[1]
+                            blocked = drain_block(blocked, match[2], line)
+                    else:
+                        if match := re.match(r'\[([^]]+)\] start ', line):
+                            stamp = match[1]
+                        match = re.search(r'\bHEAVY=(\w+)', line)
+                        if match and match[1] in ('stopped', 'halted'):
+                            blocked = blocked_reason(line)
+                            route = re.search(r'\begress=(box|zecbot|tunnel|exit_ip_unknown)\b', line)
+                            egress = route[1] if route else 'unknown'
         except OSError:
             pass
         try:
@@ -125,24 +162,50 @@ def health(lines, desired):
             date = last.isoformat()
         except (ValueError, TypeError):
             fresh, date = False, 'unknown'
-        if not fresh:
-            level = 2
+        state = 'HEALTHY'
         detail = ''
         if job == 'heavy':
             detail = f' egress={egress}'
             if egress not in ('zecbot', 'tunnel'):
-                level = max(level, 1)
+                state = 'DEGRADED'
         elif job == 'review':
             detail = f' consecutive_failures={failures} reason={reason}'
             if failures:
-                level = max(level, 2 if failures >= 3 or reason == 'missing_key' else 1)
-        elif missing_key:
-            detail = ' ai_reason=missing_key'
-            level = 2
-        print(f'{job} last={date} {"fresh" if fresh else "stale"}{detail}')
-    latest = max((m[1] for path in logs.glob('daily_pipeline_*.log')
-                  if (m := re.fullmatch(r'daily_pipeline_(\d{8})\.log', path.name))), default='unknown')
-    print(f'daily last={latest}')
+                state = 'CRITICAL' if failures >= 3 else 'DEGRADED'
+            elif reason in ('review_retry_backoff', 'review_retries_exhausted'):
+                state = 'BLOCKED'
+        if blocked:
+            state = 'BLOCKED'
+            if job == 'extract' or blocked != reason:
+                detail += f' ai_reason={blocked}'
+        if not fresh:
+            state = 'STALE'
+        level = max(level, EXIT_LEVEL[state])
+        print(f'{job} last={date} {"fresh" if fresh else "stale"} status={state}{detail}')
+    days = sorted((m[1] for path in logs.glob('daily_pipeline_*.log')
+                   if (m := re.fullmatch(r'daily_pipeline_(\d{8})\.log', path.name))), reverse=True)
+    latest = days[0] if days else 'unknown'
+    blocked = None
+    for day in days:
+        completed = False
+        try:
+            with (logs / f'daily_pipeline_{day}.log').open(errors='replace') as stream:
+                for line in stream:
+                    if line.startswith('RESULT=') and not line.startswith('RESULT=SKIPPED'):
+                        # A failed checkout can report ai_reason=none before
+                        # any AI stage runs. Keep looking for the last outcome.
+                        reason = blocked_reason(line)
+                        if reason or (not line.startswith('RESULT=FAILED') and 'reason=none' in line.split()):
+                            completed = True
+                            blocked = reason
+        except OSError:
+            pass
+        if completed:
+            latest = day
+            break
+    if blocked:
+        level = 2
+    print(f'daily last={latest}' + (f' status=BLOCKED ai_reason={blocked}' if blocked else ''))
     return level
 
 

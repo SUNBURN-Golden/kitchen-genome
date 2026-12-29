@@ -5,8 +5,8 @@ are serialized and access refusals stop the host for the run. Egress uses zecbot
 when healthy and falls back to the box on a confirmed local tunnel failure.
 
 The Michelin frontier shares the service DB with the 07:00 collector. Eligible
-multilingual article snapshots use the shared extractor and Qwen-first guarded model
-chain. The block writes private collection state for subsequent integration."""
+multilingual article snapshots use the shared extractor and the collection model
+(Astra by default). The block writes private collection state for subsequent integration."""
 import argparse
 import contextlib
 import concurrent.futures as cf
@@ -26,6 +26,7 @@ from zoneinfo import ZoneInfo
 
 import yaml
 
+from kg_ai.deepseek import ProviderStops
 from kg_daemon.db import DEFAULT_DB, ROOT, connect, migrate, stable_id, utcnow
 from kg_daemon.runner import CostMeter
 
@@ -118,6 +119,7 @@ class HeavyCrawler:
         # Shared model-worker pool: extraction (rules + model) across all drainers is
         # bounded independently of the single-request-per-web-host rule.
         self.model_slots = threading.BoundedSemaphore(max(1, int(self.caps.get('model_workers', 4))))
+        self.provider_stops = ProviderStops()
         self.q = sqlite3.connect(queue_path, timeout=30, check_same_thread=False)
         self.q.row_factory = sqlite3.Row
         self.q.execute('PRAGMA journal_mode=WAL')     # status readers never wait on the running block
@@ -264,10 +266,18 @@ class HeavyCrawler:
             def extract(fetch, gaz, focus):
                 from .deepseek import Adapters
 
-                meter = CostMeter(conn, self.access.run_id, UNIT_COSTS)
-                meter.stage = 'extract'
-                adapter = Adapters.for_meter(meter)
                 with self.model_slots:
+                    # Waiters must see the stop before admitting another job.
+                    # The model client and its SQLite connection stay local.
+                    if self.provider_stops.reason():
+                        return False
+                    meter = CostMeter(conn, self.access.run_id, UNIT_COSTS)
+                    meter.stage = 'extract'
+                    adapter = Adapters.for_meter(meter)
+                    adapter.client.provider_stops = self.provider_stops
+                    if adapter.client.status == 'disabled' and adapter.client.chain != ('none',):
+                        self.provider_stops.record(adapter.client.unavailable_reason)
+                        return False
                     deadline = time.monotonic() + max(0, min(global_queue.LEASE_SECONDS - 20,
                                                               task['lease_expires_at'] - self.clock() - 10,
                                                               self.stop_at - self.clock() - 5))
@@ -438,7 +448,7 @@ class HeavyCrawler:
         return True
 
     def handoff(self, t, html, doc, el):
-        """Ordinary fetch_record (+raw) for the 07:00 extract stage, with a priority score for the DeepSeek order."""
+        """Ordinary fetch_record (+raw) for the 07:00 extract stage, with a priority score for extraction."""
         url = t['url']
         canon = canonicalize_url(url)
         raw_ref, h = self.raw.put(host_of(url), html.encode('utf-8'), 'html')
@@ -479,6 +489,7 @@ class HeavyCrawler:
 
     def run(self, deadline: float, block: str = 'manual', optional: bool = False) -> dict:
         run_id = 'hv_' + uuid.uuid4().hex[:10]
+        self.provider_stops = ProviderStops()
         started = self.clock()
         self.started = started
         rep = {'run_id': run_id, 'block': block, 'started_kst': kst_now(self.clock).isoformat(timespec='seconds'), 'egress': None, 'egress_reason': 'no_dispatch'}
@@ -647,6 +658,7 @@ class HeavyCrawler:
         return global_queue.due(self.svc, self.clock()) if self.roster_config else 0
 
     def _end(self, rep, outcome, reason) -> dict:
+        rep['ai_reason'] = self.provider_stops.reason() or 'none'
         self.flush_traffic()
         snap = self.traffic.snapshot()
         self.q.commit()
@@ -658,7 +670,7 @@ class HeavyCrawler:
         self.q.execute('INSERT OR REPLACE INTO run(run_id,started,ended,block,outcome,stats) VALUES (?,?,?,?,?,?)',
                        (rep['run_id'], getattr(self, 'started', None), self.clock(), rep['block'], f'{outcome}:{reason}', json.dumps(rep, ensure_ascii=False)))
         self.q.commit()
-        line = {k: rep.get(k) for k in ('run_id', 'block', 'started_kst', 'ended_kst', 'outcome', 'reason', 'egress', 'egress_reason', 'traffic', 'stats', 'day_totals', 'month_bytes', 'guard_stops', 'michelin', 'max_rss_mb')}
+        line = {k: rep.get(k) for k in ('run_id', 'block', 'started_kst', 'ended_kst', 'outcome', 'reason', 'ai_reason', 'egress', 'egress_reason', 'traffic', 'stats', 'day_totals', 'month_bytes', 'guard_stops', 'michelin', 'max_rss_mb')}
         line['day'] = self.day()
         os.makedirs(os.path.dirname(os.path.abspath(self.log_path)), exist_ok=True)
         with open(self.log_path, 'a', encoding='utf-8') as f:
@@ -703,7 +715,7 @@ def main(argv=None) -> int:
     signal.signal(signal.SIGTERM, _term)
     rep = hc.run(deadline_for(a.until), block=a.block, optional=a.optional)
     s, tr = rep.get('stats') or {}, rep.get('traffic') or {}
-    print(f"HEAVY={rep['outcome']} reason={rep['reason']} block={a.block} egress={rep.get('egress')} egress_reason={rep['egress_reason']} requests={s.get('requests', 0)} items={s.get('items_seen', 0)} "
+    print(f"HEAVY={rep['outcome']} reason={rep['reason']} ai_reason={rep['ai_reason']} block={a.block} egress={rep.get('egress')} egress_reason={rep['egress_reason']} requests={s.get('requests', 0)} items={s.get('items_seen', 0)} "
           f"candidates={s.get('candidates_new', 0)} content={s.get('content_handoff', 0)} bytes_in={tr.get('bytes_in', 0)} bytes_out={tr.get('bytes_out', 0)} rss_mb={rep.get('max_rss_mb')}")
     return 0
 

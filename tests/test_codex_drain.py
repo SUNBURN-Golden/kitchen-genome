@@ -87,6 +87,35 @@ def test_prefetched_timeout_and_errors_match_a_live_turn(monkeypatch):
         sol.stop_prefetch()
 
 
+def test_prefetch_refusal_stops_waiters_and_direct_misses(monkeypatch):
+    from kg_ai.deepseek import DispatchDeferred
+
+    monkeypatch.setattr(sol, 'cli_path', lambda: '/fake/codex')
+    started, release = threading.Event(), threading.Event()
+    calls = []
+
+    def runner(*args):
+        calls.append(1)
+        started.set()
+        assert release.wait(5)
+        return None, 'usage_limit_reached'
+
+    prefetch = sol.start_prefetch(1, runner=runner)
+    try:
+        assert prefetch.submit(body('first')) and started.wait(5)
+        assert prefetch.submit(body('queued'))
+        release.set()
+        assert sol.sol_transport(body('first')) == (429, b'insufficient_quota')
+        assert not prefetch.room() and not prefetch.submit(body('next'))
+        for name in ('queued', 'miss'):
+            with pytest.raises(DispatchDeferred, match='^quota_exhausted$'):
+                sol.sol_transport(body(name), runner=runner)
+        assert calls == [1]
+    finally:
+        release.set()
+        sol.stop_prefetch()
+
+
 # ---------- lineage.prefetch_payloads ----------
 
 def test_prefetch_payloads_match_what_process_sends(world):
@@ -135,7 +164,7 @@ def test_codex_drain_uses_only_sol_and_reuses_parallel_turns(world, capsys, monk
             out.write(threading.current_thread().name + '\n')
         return turn({'assertions': [item(quote, chef, venue)]})
 
-    monkeypatch.setattr(sol, 'run_cli', runner)
+    monkeypatch.setattr(sol, 'isolated_cli', runner)
     report = invoke(world, capsys, '--codex')
     assert report['status'] == 'succeeded'
     assert report['docs'] == report['lineage_only_completed'] == 1
@@ -244,7 +273,7 @@ def test_codex_drain_prefetches_web_extract_bodies_exactly(world, capsys, monkey
             out.write(f'{task} {threading.current_thread().name}\n')
         return turn({'assertions': []} if task == 'lineage' else {'findings': []})
 
-    monkeypatch.setattr(sol, 'run_cli', runner)
+    monkeypatch.setattr(sol, 'isolated_cli', runner)
     report = invoke(world, capsys, '--codex')
     lines = calls.read_text().splitlines()
     assert report['status'] == 'succeeded' and report['remaining'] == 0

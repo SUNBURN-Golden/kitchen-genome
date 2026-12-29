@@ -80,6 +80,12 @@ class Budget:
         m.used = c.execute('SELECT cost_used_units FROM daemon_run WHERE run_id=?', (m.run_id,)).fetchone()[0]
         return True
 
+    def _refund(self, task, item):
+        # A due review retry also advanced the backoff schedule. Restore both
+        # counters in the same transaction as the owner-checked reservation.
+        if task != review_retry.TASK or not review_retry.refund(self.conn, item):
+            Guard(self.conn, self.meter.run_id, 'model:' + task).defer(item)
+
     def defer(self, key, task, item):
         """Undo a reservation when the caller proved that transport never started."""
         with self.conn:
@@ -87,8 +93,7 @@ class Budget:
                 WHERE request_key=? AND run_id=? AND state='unknown' AND units=0""",
                 (key, self.meter.run_id))
             if removed.rowcount and item:
-                if task != review_retry.TASK or not review_retry.refund(self.conn, item):
-                    Guard(self.conn, self.meter.run_id, 'model:' + task).defer(item)
+                self._refund(task, item)
 
     def fail(self, key, code, *, refund_item=None):
         with self.conn:
@@ -96,5 +101,5 @@ class Budget:
                 WHERE request_key=? AND run_id=? AND state='unknown' AND error IS NULL
                 RETURNING task""", (code, key, self.meter.run_id)).fetchone()
             if row and refund_item:
-                Guard(self.conn, self.meter.run_id, 'model:' + row['task']).defer(refund_item)
+                self._refund(row['task'], refund_item)
             return row is not None

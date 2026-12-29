@@ -91,7 +91,7 @@ def claim(conn, item):
 
 
 def refund(conn, item):
-    """Restore eligibility when a reserved retry never entered transport."""
+    """Restore a due retry after non-dispatch or a definite unbilled refusal."""
     now = utcnow()
     row = conn.execute("""UPDATE guard_item SET attempts=attempts-1, review_retry_attempts=review_retry_attempts-1,
         review_retry_at=?, reason='attempts_exhausted' WHERE lane=? AND item_key=? AND review_retry_attempts>0

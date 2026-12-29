@@ -1,12 +1,72 @@
-# DeepSeek web and Kitchen Genome Instagram collection
+# Kitchen Genome collection and review
+
+## Model routing and rollback
+
+As of 2026-12-29 the collection default is `gpt-6.3-astra` with reasoning
+effort `xhigh`. The same Codex CLI transport handles gap planning, web and
+monthly recheck extraction, lineage, daily and heavy Michelin roster work,
+local daemon titles, Instagram ranking and excerpts, and review of collected
+findings. The daily backlog and final passes and the gap drains share this
+route. No DeepSeek key or balance check is required. The legacy `deepseek:*`
+extractor labels are stable provenance and pending-only guards. Check
+`ai_request.provider`, `model` and result metadata for the actual route.
+
+| Where | Default | Explicit switch |
+| --- | --- | --- |
+| Direct collection | `KG_EXTRACT_AI=auto KG_AI_ORDER=astra` | `KG_AI_ORDER=deepseek` for DeepSeek alone or `KG_AI_ORDER=qwen,deepseek,codex` for the old order |
+| Scheduled wrappers | `scripts/collection_ai.sh` translates the old single DeepSeek pin in auto mode to Astra | Set `KG_CRON_AI_ORDER=deepseek` in auto mode for a deliberate rollback |
+| Legacy primary and backup | Inactive | `KG_EXTRACT_AI=deepseek` selects DeepSeek with `KG_AI_BACKUP` or the backup in `config/ai_providers.json` (Sol) |
+| Explicit CLI routes | `KG_EXTRACT_AI=astra` pins Astra | `KG_EXTRACT_AI=codex` or the drain's `--codex` pins legacy Sol 6.2 high |
+| Standalone development reviews | Both `scripts/devpipe/deepseek_review.py` and `scripts/devpipe/glm_review.py` use Astra 6.3 **max** with checked stdin | Set `KG_DEV_REVIEW_PROVIDER=deepseek` or `KG_DEV_REVIEW_PROVIDER=glm` respectively for that helper only |
+
+Remove overrides to resume the defaults. Only enable legacy routes with
+existing authorized credentials. There is no automatic paid fallback. Grok
+remains disabled. The GLM helper is for development only. The daemon has no
+Z.ai route. Devpipe design, implementation, review, fixes and audit stay on
+Astra 6.3 **max** in `config/dev_lanes.json`.
+
+Use `--ai` to enable the configured model in the collection, Instagram and
+daemon CLIs. The old `--deepseek` flag is an alias. In the daily pipeline
+and extraction wrapper `KG_DEEPSEEK` remains the compatibility enable switch.
+Use `KG_EXTRACT_AI=none` for deliberate rules-only operation. On an outage
+the daily pipeline instead passes `--defer-ai` to preserve pending work,
+skips Instagram and delivers already reviewed decisions. An in-flight
+provider refusal takes precedence over a review deadline. A blocked drain
+stops before another model stage. A later healthy run can resume pending
+items under the normal cache, evidence and reservation rules.
+
+## Isolated transport and smoke test
+
+The collector needs Linux, bubblewrap with user namespaces, a trusted native
+Codex installation (including the Linux npm package) and an existing Codex
+login. Astra, explicit Sol, Sol fallback and Sol prefetch share this runner.
+The isolated CLI gets a fixed environment, an empty read-only working
+directory, prompt data on stdin and no host project or home directory mount.
+Only the CLI binary, its read-only login file, resolver files and CA bundle
+are bound from the host. Temporary storage and the rest of the CLI home are
+private. The CLI needs network access. It can read these mounts, so this is
+**not** total filesystem isolation. The installed CLI may still report
+`unified_exec=true`. The namespace has no host shell, interpreters or host
+utility directories. Codex may report the missing Code Mode host as an error
+item before the turn. The parser accepts only the notice that Code Mode will
+fail closed. Tool events are rejected. If bubblewrap cannot launch the CLI,
+the run reports `codex_unavailable` and keeps the work pending.
+
+For one intentional live call from the repository root, run
+`python3 scripts/astra_smoke.py`. It sends a fixed JSON task with a 60-second
+timeout, bypasses the database, and has no application retry or fallback.
+Success prints `ASTRA_SMOKE=ok model=gpt-6.3-astra effort=xhigh`. On failure
+only a fixed reason is printed. Never log authentication files or CLI output.
+For monitoring and schedule drift see the [cron guide](../ops/cron-recovery.md).
+
+## Collection policy
 
 The November 20 access policy enables saved-session Instagram in the daily
-pipeline and selects web egress by local tunnel health. Offline verification uses
-injected HTTP and balance responses. `balance_low` and `balance_unavailable`
-select Qwen when configured. Deterministic work continues during provider pauses. The reason is carried through COLLECT, AI_REVIEW, DAEMON and
-the final RESULT summary.
+pipeline and selects web egress by local tunnel health. Deterministic work
+continues during provider pauses. The reason is carried through COLLECT,
+AI_REVIEW, DAEMON and the final RESULT summary.
 
-AI findings publish only after the common DeepSeek review approves an exact
+AI findings publish only after the common collection review approves an exact
 source quote. Publication adds `ai_reviewed`, the `AI 검토` badge, source URL,
 review IDs and `data/ai_review_log.jsonl`. Rejection closes with a reason.
 Rollback: `scripts/ai_review_rollback.py`; core seed fields are not overwritten.
@@ -62,12 +122,14 @@ path combines request accounting, access state and outcome history.
 Supply credentials through the process environment or the operator's secret
 manager. Never pass their values as CLI arguments or enable shell tracing:
 
-- `DEEPSEEK_API_KEY`: primary model credential. A configured Qwen Token Plan credential also supports Qwen-only runs.
+- `DEEPSEEK_API_KEY` is needed only for explicit DeepSeek routing.
 - Session: `/home/box/.secrets/kg_ig_kitchen_genome.session`, mode 0600.
   A missing file skips before any network call. The collector does not
   password-login and does not create a session.
 - Login identity: exactly `kitchen.genome`. The saved session is checked
   against that username. A different or invalid identity stops, without relogin.
+
+### Legacy DeepSeek settings
 
 `DEEPSEEK_MODEL` defaults to the owner-ordered `deepseek-chat`. An operator can set
 `DEEPSEEK_MODEL=deepseek-flash` or `deepseek-v4-pro` explicitly. There is no silent
@@ -104,9 +166,9 @@ collection with `--no-browser`. `KG_DEEPSEEK` enables the model chain. Web
 collection also runs when Instagram is skipped. Direct equivalents:
 
 ```bash
-PYTHONPATH=daemon python3 -m kg_collect --db "$KG_SERVICE_DB" cycle --no-browser --deepseek
-PYTHONPATH=daemon python3 crawler/instagram_kg.py --db "$KG_SERVICE_DB" --deepseek
-PYTHONPATH=daemon python3 -m kg_daemon --db "$KG_SERVICE_DB" run --deepseek
+PYTHONPATH=daemon python3 -m kg_collect --db "$KG_SERVICE_DB" cycle --no-browser --ai
+PYTHONPATH=daemon python3 crawler/instagram_kg.py --db "$KG_SERVICE_DB" --ai
+PYTHONPATH=daemon python3 -m kg_daemon --db "$KG_SERVICE_DB" run --ai
 ```
 
 The collector refreshes deterministic gaps, adds validated query suggestions,
@@ -142,6 +204,8 @@ rejection gets one correction that names the category.
 | --- | --- | --- |
 | `KG_COLLECT` | `1` | Run web collector and daemon bridge |
 | `KG_COLLECT_TIMEOUT` | `1680` | Shell timeout in seconds (120s finalize + 360s source scoring + 1200s extract). The collector leaves time for scoring and finalization. |
+| `KG_ASTRA_MODEL` | `gpt-6.3-astra` | Collection model override for the Astra route |
+| `KG_ASTRA_EFFORT` | `xhigh` | Collection effort override for the Astra route |
 | `KG_DEEPSEEK` | `1` | Enable the configured model chain |
 | `KG_QWEN_MODEL` | `qwen4-max-preview` | Model ID on the existing Qwen Token Plan route |
 | `KG_GUARD_IDENTICAL_FAILURES` | `5` | Consecutive identical failures in one lane |
@@ -156,10 +220,17 @@ across work pools. HTTP dispatch and byte counters are for reporting. Heavy
 collection keeps its scheduled blocks and uses six cross-host workers by
 default. Its optional block runs with at least one due item. Request timeouts,
 body bounds, freshness, deduplication and host access stops still apply.
+Workers share provider stops within each block. The `HEAVY` summary and
+traffic log carry `ai_reason` separately from the block's scheduling reason.
 
 AI requests are registered atomically by request key. Settled requests record
-actual provider tokens and cache usage. Ambiguous responses retain an unknown
-usage row. Request context and output bounds determine batching, and cached
+actual provider tokens and cache usage. Definite unbilled refusals and proven
+launch failures restore the item attempt and any due review retry. A refused
+correction resumes under its own key while the first response stays charged.
+Instagram leaves the post watermark in place until the pending turn resolves.
+Ambiguous responses retain an unknown usage row and consume an attempt.
+Invalid usage leaves the article pending for a later eligible run.
+Request context and output bounds determine batching, and cached
 validated results can be reused. A faulted lane records its reason and last
 committed item. Exhausted items go to review. Delayed and host-blocked jobs
 remain available under their normal policies.
@@ -286,7 +357,7 @@ rollback. Do not commit runtime files, DBs, flags, session copies or credentials
 ## Offline verification
 
 ```bash
-python3 -m pytest -q tests/test_deepseek_client.py tests/test_deepseek_collect.py tests/test_instagram_kg.py tests/test_daily_collect_wiring.py
+python3 -m pytest -q tests/test_astra_provider.py tests/test_astra_review_helpers.py tests/test_kg_ops.py tests/test_deepseek_client.py tests/test_deepseek_collect.py tests/test_instagram_kg.py tests/test_daily_collect_wiring.py
 bash -n scripts/daily_pipeline.sh
 ```
 

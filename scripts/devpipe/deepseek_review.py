@@ -1,4 +1,4 @@
-"""Read a review prompt from stdin and request a single tool-free completion."""
+"""Review stdin with Astra Max. KG_DEV_REVIEW_PROVIDER=deepseek restores the legacy helper."""
 
 from contextlib import closing
 import http.client
@@ -7,14 +7,16 @@ import os
 import sys
 
 if __package__:
-    from .review_prompt import read_prompt
+    from .review_prompt import MAX_RESPONSE, read_prompt, run_review
 else:
-    from review_prompt import read_prompt
-
-MAX_RESPONSE = 2_000_000
+    from review_prompt import MAX_RESPONSE, read_prompt, run_review
 
 
 def main():
+    return run_review("deepseek", legacy_review)
+
+
+def legacy_review():
     """Only quota (75) and unavailability (76) permit fallback. Guards exit 78."""
     key = os.environ.get("DEEPSEEK_API_KEY", "").strip()
     try:

@@ -42,7 +42,7 @@ run_one() {
               fi
               return "$rc" ;;
     deepseek) if $review; then
-                printf "%s" "$prompt" | DEEPSEEK_API_KEY="${DEEPSEEK_API_KEY:-}" python3 "$HERE/scripts/devpipe/deepseek_review.py"
+                printf "%s" "$prompt" | KG_DEV_REVIEW_PROVIDER=deepseek DEEPSEEK_API_KEY="${DEEPSEEK_API_KEY:-}" python3 "$HERE/scripts/devpipe/deepseek_review.py"
                 return $?
               fi
               [ -n "${DEEPSEEK_API_KEY:-}" ] || { echo "DEEPSEEK_API_KEY not set"; return 77; }
@@ -52,7 +52,7 @@ run_one() {
                 ANTHROPIC_MODEL="$model" ANTHROPIC_SMALL_FAST_MODEL="$model" ANTHROPIC_DEFAULT_HAIKU_MODEL="$model" API_TIMEOUT_MS=600000 \
                 claude -p --dangerously-skip-permissions --model "$model" ;;
     glm)      if $review; then
-                printf "%s" "$prompt" | ZAI_CODING_PLAN_API_KEY="${ZAI_CODING_PLAN_API_KEY:-}" ZAI_API_KEY="${ZAI_API_KEY:-}" GLM_REVIEW_MODEL="$model" python3 "$HERE/scripts/devpipe/glm_review.py"
+                printf "%s" "$prompt" | KG_DEV_REVIEW_PROVIDER=glm ZAI_CODING_PLAN_API_KEY="${ZAI_CODING_PLAN_API_KEY:-}" ZAI_API_KEY="${ZAI_API_KEY:-}" GLM_REVIEW_MODEL="$model" python3 "$HERE/scripts/devpipe/glm_review.py"
                 return $?
               fi
               printf "%s\n" "$prompt" | env -u CLAUDE_CONFIG_DIR claude -p --dangerously-skip-permissions --effort xhigh ;;

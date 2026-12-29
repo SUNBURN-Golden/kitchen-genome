@@ -112,6 +112,51 @@ def test_run_hands_off_promising_pages_logs_traffic_and_respects_politeness(worl
     assert line['stats']['content_handoff'] == len(rows)
 
 
+@pytest.mark.parametrize('slots', [1, 2])
+def test_heavy_workers_share_provider_stop_and_resume_next_block(world, monkeypatch, slots):
+    from kg_ai import astra
+    from kg_collect import global_queue
+    from test_lineage_g3 import fetch
+    from test_sol_backup import turn_result
+
+    conn, tmp, clock, sleep, _ = world
+    hc, web = _crawler(world, default_routes, model_workers=slots, max_concurrency=4)
+    hc.roster_config = heavy.michelin.load_config()
+    monkeypatch.setattr(hc, 'seed', lambda: {})
+    monkeypatch.setattr(heavy.michelin, 'bootstrap', lambda *args: None)
+    monkeypatch.setenv('KG_EXTRACT_AI', 'astra')
+    monkeypatch.setattr(astra, 'cli_path', lambda: '/fixture/codex')
+    conn.execute('INSERT INTO global_sweep VALUES (?,3)', (global_queue.SWEEP,))
+    for n in range(4):
+        article = fetch((conn, hc.raw), f'job-{n}', f'Ana Baker worked at Alder House as pastry chef. Article {n}.',
+                        hint='en')
+        global_queue.enqueue(conn, tier=3, kind='extract', target=article['url'], now=clock(),
+                             cursor={'fetch_id': article['fetch_id']})
+    conn.commit()
+    calls, wave = [], threading.Barrier(slots)
+
+    def refuse(*args):
+        calls.append(1)
+        wave.wait(timeout=4)
+        return None, 'usage limit reached'
+
+    monkeypatch.setattr(astra, 'run_cli', refuse)
+    report = hc.run(clock() + 1800)
+    assert report['michelin']['results'] == {'extractor_deferred': 4}
+    assert len(calls) == slots and not web.calls
+    assert report['ai_reason'] == 'quota_exhausted'
+    assert json.loads((tmp / 'crawl_traffic.jsonl').read_text())['ai_reason'] == 'quota_exhausted'
+    assert conn.execute("SELECT COUNT(*) FROM global_work WHERE state='deferred'").fetchone()[0] == 4
+    assert not conn.execute('SELECT 1 FROM career_document').fetchone()
+    assert not conn.execute('SELECT 1 FROM fetch_record WHERE extracted_at IS NOT NULL').fetchone()
+
+    sleep(3601)
+    monkeypatch.setattr(astra, 'run_cli', lambda *a: calls.append(1) or (turn_result('{"assertions":[]}'), ''))
+    recovered = hc.run(clock() + 1800)
+    assert recovered['ai_reason'] == 'none' and recovered['michelin']['results'] == {'ok': 4}
+    assert len(calls) == slots + 4 and conn.execute('SELECT COUNT(*) FROM career_document').fetchone()[0] == 4
+
+
 def test_revisit_sends_conditional_get_and_counts_304(world):
     conn, tmp, clock, sleep, t = world
     hc, web = _crawler(world, default_routes)

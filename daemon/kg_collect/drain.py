@@ -18,6 +18,7 @@ import threading
 import time
 from zoneinfo import ZoneInfo
 
+from kg_ai.deepseek import PROVIDER_BLOCKS
 from kg_daemon import runner
 from kg_daemon.db import connect, db_busy_error, migrate, new_id, utcnow
 
@@ -144,9 +145,11 @@ def _extract_report(stats, adapter):
 
 
 def _ai_reason(value):
-    from kg_ai.deepseek import FALLBACK_CODES, NON_FALLBACK_CODES, NONSTOP, PREVIOUS_ATTEMPT
+    from kg_ai.deepseek import NON_FALLBACK_CODES, NONSTOP, PREVIOUS_ATTEMPT
 
-    if value in set((*FALLBACK_CODES, *NON_FALLBACK_CODES, *NONSTOP, PREVIOUS_ATTEMPT)):
+    if value and value.removeprefix('identical_failures:') in PROVIDER_BLOCKS:
+        return value.removeprefix('identical_failures:')
+    if value in set((*NON_FALLBACK_CODES, *NONSTOP, PREVIOUS_ATTEMPT)):
         return value
     if re.fullmatch(r'identical_failures:[a-z0-9_]{1,60}', value or ''):
         return 'identical_failures'
@@ -221,7 +224,7 @@ def _use_codex():
         raise RuntimeError('codex CLI unavailable')
     os.environ['KG_AI_BACKUP'] = 'sol'
     os.environ.pop('DEEPSEEK_API_KEY', None)
-    os.environ['KG_EXTRACT_AI'] = 'codex'  # pin Codex only; bypass the Qwen-first chain
+    os.environ['KG_EXTRACT_AI'] = 'codex'  # explicit legacy Sol-only mode
     # The per-run Sol web-extract cap assumes serial worst-case turns (one per 240 s of
     # window). Parallel turns mostly return at once; the before-deadline check still applies.
     os.environ.setdefault('KG_SOL_EXTRACT_MAX', str(CODEX_EXTRACT_MAX))
@@ -290,9 +293,6 @@ def _run_worker_inner(db, *, deepseek, limit, owner, extract_until, work_until, 
             reason = 'deadline' if stats['deferred_deadline'] else 'limit' if stats['limit_reached'] else 'queue_exhausted'
         result = {'status': status, 'reason': reason, 'run_id': report['run_id'], 'stages': report.get('stages', {}),
                   'failed_stage': report.get('failed_stage'), 'ai_reason': _ai_reason(report.get('ai_reason'))}
-        # A backup outside KG_AI_ORDER can make client.configured true.
-        if bot.ai and bot.ai.missing_key:
-            result['ai_reason'] = 'missing_key'
         message = {'result': result, 'baseline': baseline}
         if stats is not None:
             message['extract'] = _extract_report(stats, bot.ai)
@@ -552,10 +552,11 @@ def _append_summary(path, report):
     ai = '/'.join(str(report['ai_docs'][key]) for key in ('considered', 'skipped_filter', 'called', 'failed', 'findings'))
     status, reason = report['status'], report['reason']
     ai_error = ''
-    if report.get('ai_reason') == 'missing_key':
+    ai_reason = report.get('ai_reason')
+    if ai_reason in PROVIDER_BLOCKS:
         if status == 'succeeded':
-            status, reason = 'partial', 'missing_key'
-        ai_error = ' ai_status=failed ai_reason=missing_key'
+            status, reason = 'partial', ai_reason
+        ai_error = f' ai_status=failed ai_reason={ai_reason}'
     with path.open('a', encoding='utf-8') as stream:
         stream.write(f"[{report['finished_at']}] EXTRACT_DRAIN={status} reason={reason}{ai_error} "
                      f"run={report['run_id']} docs={report['docs']} first_pass={report['first_pass_completed']} "
@@ -581,7 +582,9 @@ def drain_with_review(db, until, *, codex=False, deepseek=False, daily_checkout=
     cutoff, _ = window(now, until)
     deadline = cutoff or (until if isinstance(until, dt.datetime) else dt.datetime.combine(now.date(), until, KST))
     review = review_drain.drain(db, deadline, codex=codex, daily_checkout=daily_checkout)
-    if review['reason'] in ('locked_daily', 'locked_heavy', 'locked_collect', 'signal'):
+    if review['reason'] in PROVIDER_BLOCKS:
+        report = {'status': 'failed', 'reason': review['reason'], 'ai_reason': review['reason']}
+    elif review['reason'] in ('locked_daily', 'locked_heavy', 'locked_collect', 'signal'):
         report = {'status': review['status'], 'reason': review['reason']}
     else:
         report = drain(db, deadline, codex=codex, deepseek=deepseek, daily_checkout=daily_checkout, limit=limit)
@@ -610,8 +613,8 @@ def drain_until_empty(db, *, codex=False, deepseek=False, daily_checkout=None, l
 
     Outside the gaps it sleeps until the next one opens, so the 07:00 daily pipeline
     and the heavy-crawl slots keep their time. A drain skipped for a held lock retries
-    after busy_sleep. Runs that complete no document count as idle; idle_limit of them
-    in a row stops the loop (for example a Codex usage limit) instead of spinning.
+    after busy_sleep. Provider blocks stop immediately. Other runs that complete
+    no document count as idle and stop the loop after idle_limit attempts.
     """
     run = run or (drain_with_review if review_first else drain)
     if review_first:
@@ -629,6 +632,8 @@ def drain_until_empty(db, *, codex=False, deepseek=False, daily_checkout=None, l
         report = run(db, end if review_first else end.time(), codex=codex, deepseek=deepseek, daily_checkout=daily_checkout)
         if log:
             log(report)
+        if report.get('ai_reason') in PROVIDER_BLOCKS or report.get('reason') in PROVIDER_BLOCKS:
+            return {'status': 'stopped', 'last': report}
         if report.get('remaining') == 0 and (not review_first or report.get('review_remaining') == 0):
             return {'status': 'empty', 'last': report}
         if report.get('reason') == 'signal':

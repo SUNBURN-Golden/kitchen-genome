@@ -6,13 +6,15 @@
 # Runs take ~13+ minutes: callers with a hard time limit should background the pipeline and wait for its RESULT line in the log.
 # Exit 0 always on success; last line is one of: RESULT=NO_CHANGE | RESULT=MERGED_NO_DEPLOY pr=<url> | RESULT=NEEDS_DEPLOY pr=<url> | RESULT=DEPLOYED pr=<url>
 # Collection is in-place and never calls the legacy Instagram account. AI findings never apply through the rule path;
-# the DeepSeek review stage (daemon/kg_ai/review.py) reviews each one: approved -> seed `ai_reviewed` (badged 'AI 검토',
+# the collection review stage (daemon/kg_ai/review.py) reviews each one: approved -> seed `ai_reviewed` (badged 'AI 검토',
 # source URL, data/ai_review_log.jsonl for rollback), rejected -> closed with reason.
 set -euo pipefail
 REPO="${1:-${KG_DAILY_REPO:-/tmp/kg}}"; KG_HOME="${KG_HOME:-/workspace/kitchen-genome}"
 SCRIPT_DIR=$(cd "$(dirname "$0")" && pwd)
 CF_TOKEN="${KG_CF_TOKEN_FILE:-/home/box/.secrets/cloudflare_pages_token}"
+. "$SCRIPT_DIR/collection_ai.sh"
 STAGE=resolve; FINAL=0; AI_REASON=none
+export KG_AI_DEFERRED=0
 DAY=$(date +%Y%m%d); BR="crawl/$DAY"
 CRAWL_CREATED=0; PR_SUCCEEDED=0; BASE_SHA=
 mkdir -p "$KG_HOME/data_store/logs"
@@ -27,17 +29,6 @@ if [ "$KG_INSTAGRAM_ENABLED" != 1 ]; then
 else
   export KG_IG="${KG_IG:-1}"
 fi
-record_ai_reason() {
-  local line="$1" reason=none token
-  for token in $line; do
-    case "$token" in reason=*|ai_reason=*) reason="${token#*=}";; esac
-  done
-  case "$reason" in
-    balance_low) AI_REASON=balance_low;;
-    balance_unavailable) [ "$AI_REASON" = balance_low ] || AI_REASON=balance_unavailable;;
-    missing_summary|invalid_summary) [ "$AI_REASON" != none ] || AI_REASON="$reason";;
-  esac
-}
 finish() {
   local rc=$?
   trap '' HUP INT TERM
@@ -119,7 +110,7 @@ ai_review() {
       echo 'AI_REVIEW failed reason=invalid_budget'
       return 2
     fi
-    if [ "${KG_DEEPSEEK:-1}" != 1 ] || [ "${KG_AI_REVIEW:-1}" != 1 ]; then
+    if [ "$KG_AI_DEFERRED" = 1 ] || [ "${KG_DEEPSEEK:-1}" != 1 ] || [ "${KG_EXTRACT_AI:-auto}" = none ] || [ "${KG_AI_REVIEW:-1}" != 1 ]; then
       args+=(--delivery-only)
     fi
     # Match the delivery reserve in kg_ai.drain.daily_review for both passes.
@@ -128,6 +119,7 @@ ai_review() {
       || rc=$?
     if [ "$rc" != 0 ]; then
       printf '%s\n' "$out" | sed -n '/^AI_REVIEW /p'
+      record_ai_reason "$(printf '%s\n' "$out" | sed -n '/^AI_REVIEW /p' | tail -1)"
       echo "AI_REVIEW failed exit=$rc"
       return "$rc"
     fi
@@ -151,11 +143,11 @@ IG_OUT=$(printf '%s\n' "$COLLECT_LOG" | sed -n '/^IG_/p' | tail -1)
 [ -n "$IG_OUT" ] || IG_OUT='IG_FAILED account=kitchen.genome reason=missing_summary'
 echo "$IG_OUT"
 record_ai_reason "$COLLECT_OUT"
+if [[ "$IG_OUT" == *" ai_reason="* ]]; then record_ai_reason "ai_reason=${IG_OUT##* ai_reason=}"; fi
 # Machine registry edits ship separately through human-reviewed PRs.
 git checkout -q -- sources 2>/dev/null || true
 STAGE=daemon
-AI_ARGS=()
-[ "${KG_DEEPSEEK:-1}" != 1 ] || AI_ARGS=(--deepseek)
+collection_ai_args
 if [ "${KG_COLLECT:-1}" = 1 ] && [ -f "$KG_DB" ]; then
   DAEMON_RC=0
   DAEMON_JSON=$(mktemp)

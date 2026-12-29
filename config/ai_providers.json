@@ -1,4 +1,4 @@
 {
-  "_note": "준태님 2026-11-27 KST (t142u: if DeepSeek does not work, use sol 6.2). backup: 'sol' (logged-in codex CLI, gpt-6.2-sol at reasoning effort high; override model with KG_SOL_MODEL, effort with KG_SOL_EFFORT) or 'qwen' (token plan, exhausted until 2026-12-12 01:00 KST) or 'grok' (logged-in cursor-agent CLI, currently off). DeepSeek stays primary and is skipped by its balance gate. KG_AI_BACKUP env overrides.",
+  "_note": "Collection defaults to Astra via the logged-in Codex CLI (gpt-6.3-astra, xhigh). KG_AI_ORDER selects an explicit order. The backup setting and KG_AI_BACKUP apply to legacy KG_EXTRACT_AI=deepseek mode only. Grok is permanently disabled.",
   "backup": "sol"
 }

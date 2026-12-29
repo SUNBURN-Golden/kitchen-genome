@@ -3,7 +3,7 @@
  1 source_discovery          IMPLEMENTED  registry -> active/paused/skipped (IG pause flag honoured). Cadence scheduler: STUB (all active sources due)
  2 incremental_fetch         IMPLEMENTED for local crawler outputs (crawler/vault.json, crawler/out/ig-*.json); network fetchers: STUB (injected, absent = recorded as stubbed)
  3 change_detection          IMPLEMENTED  new / modified per canonical URL via content hash
- 4 extraction                IMPLEMENTED  rule extractor over vault facts + IG findings; DeepSeek bounded extraction (candidates only, asserted_by=ai_inference)
+ 4 extraction                IMPLEMENTED  rule extractor over vault facts + IG findings and bounded model extraction (candidates only, asserted_by=ai_inference)
  5 entity_resolution         IMPLEMENTED  exact/alias/name-key + stored Michelin/Wikipedia spellings; strips role parentheticals; refuses non-person names; never auto-creates chefs; fuzzy matching: STUB
  6 evidence_verification     IMPLEMENTED  status from tier + independent trusted hosts; social/search leads never exceed 'unverified'
  7 state_history_update      IMPLEMENTED  status events, chef moves (close+add), mentorship (source-asserted only), conflicts
@@ -254,11 +254,12 @@ def extract_from_body(ctx, doc, body) -> int:
 
 
 def extraction(ctx: StageContext) -> StageResult:
+    from .deepseek import eligible, extract
+
     rows = ctx.conn.execute("""SELECT d.*, c.change_id FROM change_event c JOIN document d ON d.document_id=c.document_id WHERE c.state='pending' ORDER BY d.rowid""").fetchall()
     extracted = missing_raw = 0
     ai = ctx.env.get('ai_extractor')
     if ctx.env.get('deepseek') and ai is None:
-        from .deepseek import extract
         ai = lambda doc, body: extract(ctx, doc, body)
     for d in rows:
         if not d['raw_ref'] or not raw_exists(d['raw_ref']):
@@ -266,11 +267,14 @@ def extraction(ctx: StageContext) -> StageResult:
             continue
         body = json.loads(read_raw_text(d['raw_ref']))
         extract_from_body(ctx, d, body)
+        local = not pending(body) and eligible(body)
+        if local and ctx.env.get('defer_ai'):
+            continue
         if ai and not body.get('collect') and not body.get('instagram') and not pending(body):
             for ftype, payload, quote in ai(d, body):
                 _cand(ctx, d, ftype, payload, 'deepseek:local' if ctx.env.get('deepseek') else 'ai:hook', payload.get('evidence_locator') or {}, quote, asserted_by='ai_inference')
         adapter = ctx.env.get('_deepseek')
-        if adapter and adapter.defer_extract:
+        if local and adapter and adapter.defer_extract:
             continue
         ctx.conn.execute("UPDATE change_event SET state='extracted' WHERE change_id=?", (d['change_id'],))
         extracted += 1

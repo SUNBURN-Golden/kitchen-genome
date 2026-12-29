@@ -1,25 +1,22 @@
 #!/usr/bin/env bash
 # Run in the gaps documented in docs/data/EXTRACT_DRAIN_DESIGN.md (Asia/Seoul).
-# KG_EXTRACT_AI: auto (default; ordered chain Qwen -> DeepSeek -> Codex, override with KG_AI_ORDER),
+# KG_EXTRACT_AI: auto (default Astra, override with KG_CRON_AI_ORDER),
 # codex (logged-in codex CLI, gpt-6.2-sol high, parallel turns),
 # deepseek (old behaviour: DeepSeek primary, one backup from config/ai_providers.json), or none (rules only).
-export KG_EXTRACT_AI="${KG_EXTRACT_AI:-auto}"
 set -euo pipefail
+. "$(dirname "${BASH_SOURCE[0]}")/collection_ai.sh"
+configure_collection_cron
 export KG_HOME="${KG_HOME:-/workspace/kitchen-genome}"
 cd "$KG_HOME"
 export PYTHONPATH=daemon
-# cron PATH is /usr/bin:/bin; the codex CLI lives in ~/.local/bin and needs node from /usr/local/bin.
+# cron PATH is /usr/bin:/bin; the Codex launcher lives in ~/.local/bin.
 export PATH="$HOME/.local/bin:/usr/local/bin:$PATH"
-# Cron may lack the exported key. Keep running if the file is absent.
-if [[ -z ${DEEPSEEK_API_KEY:-} && -f "$HOME/.config/pitchboard/env" ]]; then
-  . "$HOME/.config/pitchboard/env" >/dev/null 2>&1 || true
-fi
 DB="${KG_SERVICE_DB:-$KG_HOME/data_store/kg_service.db}"
 AI_ARGS=()
 case "$KG_EXTRACT_AI" in
   codex) AI_ARGS=(--codex) ;;
   none) ;;
-  *) [ "${KG_DEEPSEEK:-1}" != 1 ] || AI_ARGS=(--deepseek) ;;
+  *) [ "${KG_DEEPSEEK:-1}" != 1 ] || AI_ARGS=(--ai) ;;
 esac
 if [ "${KG_AI_REVIEW:-1}" = 1 ] && [ "${#AI_ARGS[@]}" -gt 0 ]; then
   AI_ARGS+=(--review-first)

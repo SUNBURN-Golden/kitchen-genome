@@ -13,7 +13,8 @@ def no_live_deepseek(monkeypatch, tmp_path):
 
     monkeypatch.setattr(deepseek, 'QWEN_KEY_PATH', str(tmp_path / 'missing-model-key'))
     # CLI backups run a local binary; tests never reach them unless they inject a runner.
-    from kg_ai import grok, sol
+    from kg_ai import astra, grok, sol
+    monkeypatch.setattr(astra, 'cli_path', lambda: None)
     monkeypatch.setattr(grok, 'cli_path', lambda: None)
     monkeypatch.setattr(sol, 'cli_path', lambda: None)
     monkeypatch.delenv('KG_AI_BACKUP', raising=False)

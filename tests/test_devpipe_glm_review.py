@@ -12,6 +12,7 @@ FAKE_API = "dummy-zai-api-credential"
 
 @pytest.fixture
 def https(monkeypatch):
+    monkeypatch.setenv("KG_DEV_REVIEW_PROVIDER", "glm")
     factory = Mock()
     monkeypatch.setattr(reviewer.http.client, "HTTPSConnection", factory)
     monkeypatch.setenv("ZAI_CODING_PLAN_API_KEY", FAKE_CODING)

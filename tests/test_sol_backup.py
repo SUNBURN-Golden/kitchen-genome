@@ -4,12 +4,37 @@ from pathlib import Path
 import pytest
 from kg_ai import deepseek as ds, sol
 from kg_ai.budget import Budget
+from kg_ai.sol import cli_path as installed_cli_path
 from kg_ai.deepseek import Client, DeepSeekError, ProtectedReservation, http_transport
 from kg_daemon import db, runner
 from test_deepseek_client import conn, envelope, meter, response  # noqa: F401
 from test_deepseek_balance import wallet
 
 ROOT = Path(__file__).resolve().parents[1]
+
+UNRELATED_ENV = {
+    'KITCHENGENOME_IG_PASSWORD', 'AGAMAJUNG_IG_PASSWORD', 'ARBITRARY_FUTURE_VARIABLE',
+    'ANTHROPIC_API_KEY', 'CURSOR_API_KEY', 'OPENAI_API_KEY', 'CODEX_API_KEY', 'CHATGPT_API_KEY',
+    'DEEPSEEK_API_KEY', 'GROK_API_KEY', 'XAI_API_KEY', 'XAI_KEY', 'ZAI_API_KEY', 'ZAI_CODING_PLAN_API_KEY',
+    'GH_TOKEN', 'CLOUDFLARE_API_TOKEN', 'R2_ACCESS_KEY_ID', 'R2_SECRET_ACCESS_KEY',
+    'SUPABASE_ACCESS_TOKEN_SOULBOUND', 'VERCEL_TOKEN_SOULBOUND', 'TAVILY_API_KEY', 'DEVIN_TOKEN',
+    'ASTRA_DEVIN_GITHUB_TOKEN', 'BINANCE_API_KEY', 'BINANCE_API_SECRET', 'OPENAI_OTHER',
+    'CODEX_API_OTHER', 'CHATGPT_OTHER', 'OTHER_PRIVATE_TOKEN', 'NODE_OPTIONS', 'PYTHONPATH', 'PWD',
+}
+
+
+def assert_collection_flags(cmd, cwd):
+    assert cmd[-2] == '--'
+    options = cmd[:-2]
+    assert {'--ephemeral', '--json', '--ignore-user-config', '--ignore-rules', '--skip-git-repo-check'} <= set(options)
+    pairs = set(zip(options, options[1:]))
+    assert ('--sandbox', 'read-only') in pairs
+    assert ('-C', str(cwd)) in pairs
+    assert ('-c', 'approval_policy="never"') in pairs
+    assert ('-c', 'web_search="disabled"') in pairs
+    for feature in ('shell_tool', 'unified_exec', 'apps', 'browser_use', 'in_app_browser',
+                    'view_image', 'plugins', 'image_generation', 'multi_agent'):
+        assert ('--disable', feature) in pairs
 
 
 def turn_result(text, **usage):
@@ -46,6 +71,7 @@ def test_env_overrides_config(monkeypatch):
 
 
 def test_auto_client_uses_sol_cli_when_present(monkeypatch, conn):
+    monkeypatch.setenv('KG_EXTRACT_AI', 'deepseek')
     monkeypatch.setenv('KG_AI_BACKUP', 'sol')
     monkeypatch.setattr(sol, 'cli_path', lambda: '/usr/bin/codex')
     c = Client(Budget(meter(conn)), key='', transport=http_transport)
@@ -107,13 +133,15 @@ def test_transport_respects_effort_override(monkeypatch):
     assert 'model_reasoning_effort="xhigh"' in got['cmd']
 
 
-def test_transport_maps_result_and_strips_keys(monkeypatch):
+def test_transport_maps_result_and_strips_keys(monkeypatch, tmp_path):
     monkeypatch.setattr(sol, 'cli_path', lambda: '/usr/bin/codex')
-    monkeypatch.setenv('OPENAI_API_KEY', 'never-pass')
-    monkeypatch.setenv('DEEPSEEK_API_KEY', 'never-pass')
+    monkeypatch.setenv('HOME', str(tmp_path))
+    monkeypatch.setenv('CODEX_HOME', str(tmp_path / 'login'))
+    for key in UNRELATED_ENV:
+        monkeypatch.setenv(key, 'never-pass')
     got = {}
     def runner(cmd, env, cwd, timeout):
-        got.update(cmd=cmd, env=env, timeout=timeout)
+        got.update(cmd=cmd, env=env, cwd=Path(cwd), empty=not any(Path(cwd).iterdir()), timeout=timeout)
         return turn_result('{"ok": true}'), ''
     payload = json.dumps({'model': 'gpt-6.2-sol', 'messages': [
         {'role': 'system', 'content': 'Return JSON only. Do X.'}, {'role': 'user', 'content': '{"a":1}'}]}).encode()
@@ -123,11 +151,14 @@ def test_transport_maps_result_and_strips_keys(monkeypatch):
     assert body['choices'][0]['finish_reason'] == 'stop' and json.loads(body['choices'][0]['message']['content']) == {'ok': True}
     assert body['usage'] == {'prompt_tokens': 900, 'completion_tokens': 30, 'total_tokens': 930, 'prompt_cache_hit_tokens': 100}
     assert got['cmd'][:2] == ['/usr/bin/codex', 'exec']
-    assert got['cmd'][got['cmd'].index('--sandbox') + 1] == 'read-only'
+    assert_collection_flags(got['cmd'], got['cwd'])
+    assert got['empty'] and not got['cwd'].exists()
     assert got['cmd'][got['cmd'].index('-m') + 1] == 'gpt-6.2-sol'
     assert 'model_reasoning_effort="high"' in got['cmd']
-    assert '--ephemeral' in got['cmd'] and '--json' in got['cmd']
-    assert 'OPENAI_API_KEY' not in got['env'] and 'DEEPSEEK_API_KEY' not in got['env'] and got['timeout'] == 12
+    assert got['timeout'] == 12
+    assert got['env'] == sol.child_env()
+    assert got['env']['HOME'] == '/home/collector' and got['env']['CODEX_HOME'] == '/home/collector/.codex'
+    assert not UNRELATED_ENV.intersection(got['env'])
     assert 'Do X.' in got['cmd'][-1] and '{"a":1}' in got['cmd'][-1]
 
 
@@ -556,10 +587,6 @@ def test_cli_found_under_cron_path(monkeypatch, tmp_path):
     exe.chmod(0o755)
     monkeypatch.setenv('HOME', str(tmp_path))
     monkeypatch.setenv('PATH', '/usr/bin:/bin')
-    monkeypatch.delenv('KG_SOL_CLI', raising=False)
-    # The autouse fixture stubs cli_path(); exercise the lookup it wraps.
-    import shutil
-    assert shutil.which('codex', path=sol._search_path()) == str(exe)
-    path = sol.child_env()['PATH'].split(':')
-    assert path[:2] == ['/usr/bin', '/bin']
-    assert str(bindir) in path and '/usr/local/bin' in path
+    monkeypatch.setenv('KG_SOL_CLI', '/bin/false')
+    assert installed_cli_path() == str(exe)
+    assert sol.child_env()['PATH'] == '/usr/local/bin:/usr/bin:/bin'
