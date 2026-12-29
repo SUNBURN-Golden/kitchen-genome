@@ -15,7 +15,7 @@ from kg_collect.targets import Gazetteer, name_key
 from kg_daemon.db import stable_id, utcnow
 
 from .promotion_binding import (
-    CONTEST, LABELS, _blocked_name, _endpoint_reason, _literals, _named_subject,
+    CONTEST, LABELS, REVIEWED_AFFILIATIONS, _blocked_name, _endpoint_reason, _literals, _named_subject,
     _outlet_wording, _parse, _reject_reason, _sentences, _spellings, _venue_reason,
     _venue_tail_reason,
 )
@@ -496,7 +496,15 @@ def _promote(conn, seed, raw_dir, log, now):
     supports = state.get('supports', {})
     denied = tombstones(log) | set(state.get('withdrawn', ()))
     gaz = Gazetteer(conn)
-    entries = sorted(annotations(seed), key=lambda entry: entry[1] is None)
+    # Resolve the two reviewed outlets before other unlinked quotes about
+    # them, so even an earlier ambiguous quote gets the same skip on replay.
+    def order(annotation):
+        _, holder, entry = annotation
+        if holder is not None:
+            return 0
+        return 1 if _identifier(entry.get('review_id')) in REVIEWED_AFFILIATIONS else 2
+
+    entries = sorted(annotations(seed), key=order)
     touched, reasons, seen = {}, {}, set()
     blocked = _venue_tombstones(seed)
     invalid = set(supports) - {_identifier(entry.get('review_id')) for _, _, entry in entries}
@@ -586,6 +594,12 @@ def _promote(conn, seed, raw_dir, log, now):
     # Venue-only attachment can deliver an eligible annotation without a graph edge.
     if state:
         site = Site(seed)
+        # A reviewed affiliation alone doesn't resolve other backlog entries
+        # at the same venue. Keep them pending across daily replays.
+        reviewed_only = {supports[rid]['holder'] for rid in REVIEWED_AFFILIATIONS if rid in supports}
+        reviewed_only.intersection_update(state.get('holders', {}))
+        reviewed_only.difference_update(row['holder'] for rid, row in supports.items()
+                                        if rid not in REVIEWED_AFFILIATIONS)
         for entry in list(seed.get('ai_reviewed_unlinked', ())):
             reason = reasons[id(entry)]
             if reason not in {'unsupported_label', 'no_chef', 'no_clause', 'no_relation',
@@ -605,6 +619,8 @@ def _promote(conn, seed, raw_dir, log, now):
             matches = _site_matches(seed, site, gaz, _spellings(venue))
             if len(matches) == 1:
                 kind, holder = next(iter(matches.values()))
+                if holder['id'] in reviewed_only:
+                    continue
                 reviewed_target = entry.get('reviewed_target')
                 if reviewed_target is not None and reviewed_target != f'{kind[:-1]}:{holder["id"]}':
                     continue

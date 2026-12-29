@@ -529,6 +529,59 @@ def test_coverage_target_exclusions(world, venue, expected):
     assert not world.conn.execute('SELECT 1 FROM ai_promotion_identity').fetchone()
 
 
+def test_kang_minchul_exception_is_exact_and_still_requires_a_chef_and_relation():
+    venue = '강민철 레스토랑'
+    quote = '미쉐린 1스타 레스토랑인 ‘강민철 레스토랑’의 강민철 셰프'
+    assert promotion._endpoint_reason('강민철', venue, quote) is None
+    for other in ('강민철  레스토랑', '강민철 2층 레스토랑', '강민철 식당', '강민수 레스토랑', '유명한 레스토랑'):
+        assert promotion._endpoint_reason('강민철', other, quote) == 'invalid_endpoint'
+    assert promotion._endpoint_reason(venue, venue, quote) == 'invalid_endpoint'
+    entry = dict(chef='강민철', restaurant=venue, quote=quote, label='employment_claim')
+    assert promotion._parse(entry, {})[0]['relation'] == 'current'
+    assert promotion._parse(dict(entry, quote='2021년 문을 연 강민철 레스토랑', label='opening'), {})[0] is None
+    assert promotion._parse(dict(entry, quote=quote + '가 팝업에 참여했다.'), {}) == (None, 'temporary')
+
+
+@pytest.mark.parametrize('rid', ['rev_6bf539624b39', 'rev_c13597fcdcdc'])
+def test_reviewed_affiliation_requires_the_exact_approval_and_original(rid):
+    xid, chef, venue, src, quote, fingerprint = promotion.REVIEWED_AFFILIATIONS[rid]
+    entry = dict(chef=chef, restaurant=venue, src=src, quote=quote, label='employment_claim',
+                 extraction_id=xid, review_id=rid)
+    details = dict(context=(quote, 0), evidence_id='fetch', evidence_hash=fingerprint, chef_text=chef)
+    row, reason = promotion._parse(entry, details)
+    assert reason is None and row['relation'] == 'current'
+    assert row['binding_receipt']['rule'] == 'reviewed_affiliation'
+    assert promotion._parse(entry, {})[0] is None
+    assert promotion._parse(entry, dict(details, evidence_hash='changed'))[0] is None
+    for change in (dict(review_id='other'), dict(extraction_id='other'), dict(src=src + '&copy=1'),
+                   dict(quote=quote + '!'), dict(label='career')):
+        assert promotion._parse({**entry, **change}, details)[0] is None
+
+
+def test_reviewed_affiliation_replay_keeps_unrelated_backlog_and_respects_rollback(world, monkeypatch):
+    w = world
+    # This other publisher's claim precedes the reviewed item in the backlog.
+    _, _, ambiguous = finding(w, '정연의 최가람 셰프', chef='최가람', venue='정연', host='newsis.com', approve=True)
+    xid, rid, entry = finding(w, '‘정연’ 오너 셰프인 민하늘', venue='정연', approve=True)
+    _, _, menu = finding(w, '정연의 신메뉴', venue='정연', label='menu', approve=True)
+    assert run(w)['promoted'] == 0
+    (details, _), _ = promotion._original(w.conn, entry, w.raw.root)
+    monkeypatch.setitem(promotion.REVIEWED_AFFILIATIONS, rid,
+                        (xid, entry['chef'], entry['restaurant'], entry['src'], entry['quote'], details['evidence_hash']))
+    assert run(w)['promoted'] == 1
+    seed = read(w)
+    assert seed['ai_reviewed_unlinked'] == [ambiguous, menu]
+    skips = list(w.conn.execute('SELECT * FROM ai_promotion_skip ORDER BY unlinked_index'))
+    assert skips[0]['reason'] == 'branch_unresolved'
+    edge, = jobs(seed)
+    assert edge['lineage_status'] == 'unverified' and edge['evidence'][0]['badge'] == 'AI 검토'
+    assert run(w)['promoted'] == 0 and read(w) == seed
+    assert list(w.conn.execute('SELECT * FROM ai_promotion_skip ORDER BY unlinked_index')) == skips
+    rollback(w, rid, db=True)
+    assert run(w)['promoted'] == 0 and not jobs(read(w))
+    assert read(w)['ai_reviewed_unlinked'] == [ambiguous, menu]
+
+
 def test_coverage_elided_bilingual_opening_and_retention(world):
     w = world
     first = '파리에서 레스토랑 ‘SEOK’이 별빛호텔에 문을 열었다.'

@@ -109,6 +109,14 @@ Render the chef, relation, 확인 중 / Checking or 출처 확인 / Source verif
 
 The existing daily script already runs review before and after collection, then applies and builds. Backfill belongs in those invocations. The design adds no model call, spend limit, volume gate, fetch or deployment step.
 
+## Reviewed affiliations · 2026-12-29
+
+The TOP 4 review adds two exact clause bindings in `promotion_binding.REVIEWED_AFFILIATIONS`. The dated appointment at 비채나 and the owner-chef description at 파브리키친 support affiliations at the time of reporting. Each requires the approved review and extraction IDs, both names, employment label, URL, quote and matching fetch fingerprint. Initial binding requires the retained source span. The normal receipt check handles later raw expiry. Neither binding supplies a branch ID, chef ID, origin, coordinates or verification status. Only the exact spelling 강민철 레스토랑 passes the generic-name exception.
+
+Leave `data/seed.json`, the audit log and the event ledger to the daily writer. After merge, `scripts/daily_pipeline.sh` holds `kg_daily.lock`, refreshes main and acknowledges merged deliveries. Both managed review stages run `promotion.backfill()` on that run’s seed, including in delivery-only mode. The existing identity and evidence checks run on every pass. While either binding is the sole support for a generated holder, a venue match alone cannot move other backlog notes there. The normal review rollback tombstone prevents republication.
+
+`crawler/apply.py` deduplicates events against `crawler/applied.json` before enrichment and the site build. The next successful daily data PR carries the changes. No seed replacement, manual DB import or additional scheduled job is required.
+
 ## Acceptance tests
 
 1. Mock approval of one explicit employment quote. Assert one chef–branch link, stable restaurant ID, exact quote/URL, AI badge and checking status, and that the durable holder's `legacy_id` alias makes the projection attach the edge to that holder's page (no orphan `kg-` page). Exercise current, former, opening and named training separately. Test new city-only, country-only and unknown-location venues, an overseas branch, a Korean/romanized alias, a shared kitchen/restaurant identity and a chef homonym. Include a cite-only host (e.g. `celebinfluencernews.com`) that publishes at checking and never verifies, and the 소재 bare-광주 locative with its disambiguation.
