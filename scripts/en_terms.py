@@ -18,6 +18,7 @@ ROLE={'총괄 셰프':'executive chef','책임주방장':'head chef','오너 셰
 def michelin(s):
     if not s or '미확인' in s and '스타' not in s: return None
     if '없음' in s: return 'Not in the current MICHELIN Guide Seoul (checked 2026-10-20)'
+    if '빕 구르망' in s: return 'MICHELIN Bib Gourmand'
     import re
     m=re.match(r'(\d)스타( \+ 그린스타)?',s)
     if m: return f"{m[1]} MICHELIN Star{'s' if m[1]!='1' else ''}{' + Green Star' if m[2] else ''}"+(' (2026)' if '2026' in s else '')

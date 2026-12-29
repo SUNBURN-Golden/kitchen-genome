@@ -4,6 +4,8 @@ from pathlib import Path
 import re
 import unittest
 
+from scripts.origin_kitchens import site_seed
+
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -107,7 +109,7 @@ class UxAdsLabelsTests(unittest.TestCase):
         self.assertNotIn("인터랙티브 계보도 보기", source)
 
     def test_generated_pages_have_approved_ctas_and_metadata(self):
-        seed = json.loads(read("data/seed.json"))
+        seed = site_seed(json.loads(read("data/seed.json")))
         kitchens = sorted((ROOT / "web/k").glob("*/index.html"))
         self.assertEqual({path.parent.name for path in kitchens}, {k["id"] for k in seed["kitchens"]})
         restaurants = sorted((ROOT / "web/r").glob("*/index.html"))

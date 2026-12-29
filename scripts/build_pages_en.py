@@ -4,15 +4,18 @@ import os, re, json, shutil, sys
 from html import escape as e
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from en_terms import AREA, CITY, CUISINE, ROLE, michelin, VSTAT
-from lineage_evidence import alias_pages, career_html, evidence_html, is_alum, kitchen_badge, kitchen_crews, people_jsonld, latest, public_seed
+from origin_kitchens import branch_ratings, kitchen_info, site_seed
+from lineage_evidence import alias_pages, career_html, evidence_html, is_alum, kitchen_badge, kitchen_crews, people_jsonld, latest
 CHK='<span class="tag">Checking</span>'
 def chk(r,f): return (' '+CHK) if f in (r.get('career_checking') or []) else ''
 def lineage(r):
     return evidence_html(r, 'Lineage evidence', {'lineage':'Origin kitchen', 'affiliation':'Opening or affiliation', 'location':'Location'}, 'Source', True)
 BASE='https://kitchengenome.soulbound.co.kr'
 here=os.path.dirname(os.path.abspath(__file__)); root=os.path.join(here,'..'); web=os.path.join(root,'web')
-d=public_seed(json.load(open(os.path.join(root,'data','seed.json'),encoding='utf-8')))
+d=site_seed(json.load(open(os.path.join(root,'data','seed.json'),encoding='utf-8')))
 K={k['id']:k for k in d['kitchens']}; R=d['restaurants']
+RESTAURANTS={r['id']:r for r in R}
+BY_VENUE={k['restaurant_id']:k for k in K.values() if k.get('restaurant_id')}
 for restaurant in R:
     restaurant['name_en'] = restaurant.get('name_en') or restaurant['name']
 kn=lambda k:k.get('name_en') or k.get('en') or k['name']
@@ -68,6 +71,8 @@ def rpage(r):
     rows=[('Chef',e(c)+LBL.get(r.get('chef_en_type'),'') if c else 'Not confirmed'),
           ('Trained at',(f'<a href="/en/k/{k["id"]}/">{e(kn(k))}</a>' if k else 'Not confirmed')+chk(r,'kitchen')),('Role there',e(role(r) or 'Not stated in sources')+chk(r,'role')),
           ('Location',e(area(r) or 'Not confirmed')),('Cuisine',e(cuisine(r) or 'Not confirmed')),('Opened',e(opened(r) or 'Not confirmed'))]
+    if venue := BY_VENUE.get(r['id']):
+        rows.append(('Kitchen profile', f'<a href="/en/k/{venue["id"]}/">{e(kn(venue))}</a>'))
     if r.get('closed_at'): rows.append(('Closed',e(r['closed_at'])))
     if michelin(r.get('michelin')): rows.append(('MICHELIN',e(michelin(r['michelin']))))
     rows+=[('Korean name',f'<span lang="ko">{e(r["name"])}</span>'),('Verification',e(vstat(r))),('Data checked',e(latest(r,fallback=d['generated'])))]
@@ -108,12 +113,15 @@ def kpage(k):
     else:
         title=f"{kn(k)}: Alumni Chef Lineage | Kitchen Genome"
         desc=f"{kn(k)} origin kitchen page. No restaurants opened or led by {kn(k)} alumni are recorded yet."
-    mi=michelin(k.get('michelin'))
-    if mi:
+    mi=k.get('michelin_en') or michelin(k.get('michelin'))
+    if k.get('branches'):
+        desc += " Seoul holds 2 MICHELIN Stars and New York holds 3 (2026)."
+    elif mi:
         desc+=f" {kn(k)}: {mi}."
     lis=''.join(f'<li><a href="/en/r/{r["id"]}/">{e(r["name_en"])}</a>{" <span class=tag>Closed</span>" if r.get("closed_at") else ""}'+(f' · {e(crew)}' if (crew:=kitchen_crews(r,k["id"],True)) else '')+(f' · {e(area(r))}' if area(r) else '')+kitchen_badge(r, k['id'], True)+'</li>' for r in al)
+    rating=branch_ratings(k, True) if k.get('branches') else f"""<dt>MICHELIN</dt><dd>{e(mi or 'Not confirmed')}{(' · '+link(k['michelin_src'].replace('/kr/ko/','/kr/en/'),'source')) if k.get('michelin_src') else ''}</dd>"""
     body=f'''<article class="card"><p class="muted">Origin kitchen</p><h1>{e(kn(k))} <small class="muted" lang="ko">{e(k['name'])}</small></h1>
-<p class="lead">{e(desc)}</p><dl><dt>MICHELIN</dt><dd>{e(mi or 'Not confirmed')}{(' · '+link(k['michelin_src'].replace('/kr/ko/','/kr/en/'),'source')) if k.get('michelin_src') else ''}</dd><dt>Data checked</dt><dd>{e(latest(k,*al,fallback=d['generated']))}</dd></dl>
+<p class="lead">{e(desc)}</p>{kitchen_info(k, K, RESTAURANTS, True)}<dl>{rating}<dt>Data checked</dt><dd>{e(latest(k,*al,fallback=d['generated']))}</dd></dl>
 <h2>Restaurants by {e(kn(k))} alumni</h2><ul>{lis or '<li>No records yet</li>'}</ul>{career_html(k,K,True,role_labels=ROLE)}{aisec(k)}
 <p class="cta"><a class="btn p" href="/en/#/k/{e(k['id'])}">See this lineage on the map</a> <a class="btn g" href="/en/directory/">Full directory</a></p></article>'''
     ld={'@context':'https://schema.org','@type':'Restaurant','@id':BASE+'/en'+kp+'#kitchen','name':kn(k),'alternateName':k['name'],'url':BASE+'/en'+kp,
@@ -201,7 +209,7 @@ def home():
     <div class="zoom">
       <button type="button" id="zin" aria-label="Zoom in">+</button>
       <button type="button" id="zout" aria-label="Zoom out">−</button>
-      <button type="button" id="zreset" aria-label="Reset map">⌖</button>
+      <button type="button" id="zreset" aria-label="Reset map"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="10" cy="10" r="6"/><path d="M10 1v5m0 8v5M1 10h5m8 0h5"/></svg></button>
     </div>
     <div class="saved-drawer" id="saved-drawer" hidden></div>
     <button type="button" class="sheet-bar" id="sheet-bar"><span id="sheet-sum">VINHO · Mingles lineage</span><span>Open</span></button>

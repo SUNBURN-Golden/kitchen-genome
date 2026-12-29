@@ -8,7 +8,8 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 def test_career_checking_label_rendered(tmp_path):
     for folder in ('data', 'scripts', 'web'):
         (tmp_path / folder).mkdir()
-    for name in ('data/seed.json', 'scripts/build_pages.py', 'scripts/lineage_evidence.py'):
+    for name in ('data/seed.json', 'data/master_origin_kitchens.json', 'scripts/origin_kitchens.py',
+                 'scripts/build_pages.py', 'scripts/en_terms.py', 'scripts/lineage_evidence.py'):
         shutil.copyfile(os.path.join(ROOT, name), tmp_path / name)
     subprocess.run([sys.executable, tmp_path / 'scripts/build_pages.py'], check=True, capture_output=True)
     seed = json.load(open(os.path.join(ROOT, 'data', 'seed.json'), encoding='utf-8'))

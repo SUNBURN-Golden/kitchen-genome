@@ -49,7 +49,9 @@ def publication_world(tmp_path, monkeypatch):
     for folder in ('data', 'scripts', 'crawler', 'web'):
         (repo / folder).mkdir()
     shutil.copytree(ROOT / 'scripts' / 'templates', repo / 'scripts' / 'templates')
-    for filename in ('data/rr.py', 'data/enrich_en.py', 'data/ccw3.ko.json', 'scripts/build_pages.py', 'scripts/build_pages_en.py',
+    for filename in ('data/rr.py', 'data/enrich_en.py', 'data/ccw3.ko.json',
+                     'data/master_origin_kitchens.json', 'scripts/origin_kitchens.py',
+                     'scripts/build_pages.py', 'scripts/build_pages_en.py',
                      'scripts/lineage_evidence.py', 'scripts/en_terms.py', 'scripts/build_feeds.py', 'web/app.js'):
         shutil.copyfile(ROOT / filename, repo / filename)
     seed_path = repo / 'data' / 'seed.json'
