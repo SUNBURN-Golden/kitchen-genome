@@ -321,7 +321,8 @@ def fixture_build(repo, seed, *, deploy=False):
     data = repo / 'data'
     data.mkdir(exist_ok=True)
     (data / 'seed.json').write_text(json.dumps(seed, ensure_ascii=False), encoding='utf-8')
-    for name in ('data/rr.py', 'data/enrich_en.py', 'scripts/build_pages.py', 'scripts/build_pages_en.py',
+    for name in ('data/rr.py', 'data/enrich_en.py', 'data/ccw3.ko.json', 'scripts/build_ccw3.py',
+                 'scripts/build_pages.py', 'scripts/build_pages_en.py',
                  'scripts/lineage_evidence.py', 'scripts/build_feeds.py', 'scripts/en_terms.py',
                  'scripts/templates/en_login.html', 'web/app.js'):
         destination = repo / name

@@ -23,15 +23,17 @@ export async function onRequestGet({ request, env }) {
   if (!claims.sub || !claims.email || claims.email_verified === false) return fail('email');
   const now = new Date().toISOString();
   let user = await env.DB.prepare('SELECT id, withdrawn_at FROM users WHERE provider = ? AND provider_sub = ?').bind('google', claims.sub).first();
+  // Login never grants newsletter consent, even for a pre-deploy cookie with news=true.
+  // New accounts default to opted out. Preserve consent history on existing accounts.
   if (!user) {
     const id = randomToken(16);
-    await env.DB.prepare('INSERT INTO users (id, provider, provider_sub, email, newsletter_opt_in, consent_at, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)')
-      .bind(id, 'google', claims.sub, claims.email, tx.news ? 1 : 0, tx.news ? now : null, now).run();
+    await env.DB.prepare('INSERT INTO users (id, provider, provider_sub, email, created_at) VALUES (?, ?, ?, ?, ?)')
+      .bind(id, 'google', claims.sub, claims.email, now).run();
     user = { id };
+  } else if (user.withdrawn_at) {
+    await env.DB.prepare('UPDATE users SET email = ?, withdrawn_at = NULL WHERE id = ?').bind(claims.email, user.id).run();
   } else {
-    // Returning user: refresh email; re-signup after withdrawal reactivates with the new consent choice.
-    if (user.withdrawn_at) await env.DB.prepare('UPDATE users SET email = ?, withdrawn_at = NULL, newsletter_opt_in = ?, consent_at = ? WHERE id = ?').bind(claims.email, tx.news ? 1 : 0, tx.news ? now : null, user.id).run();
-    else await env.DB.prepare('UPDATE users SET email = ? WHERE id = ?').bind(claims.email, user.id).run();
+    await env.DB.prepare('UPDATE users SET email = ? WHERE id = ?').bind(claims.email, user.id).run();
   }
   const sess = await sign({ uid: user.id, exp: Math.floor(Date.now() / 1000) + SESSION_DAYS * 86400 }, env.SESSION_SECRET);
   return redirect(tx.next || '/', [clear, cookie(SESSION_COOKIE, sess, { maxAge: SESSION_DAYS * 86400 })]);

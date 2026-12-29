@@ -125,11 +125,14 @@ def is_alum(row, kitchen_id):
     return any(edge['kitchen_id'] == kitchen_id for edge in row['origins'])
 
 
+def is_verified(edge):
+    return edge.get('lineage_status') == 'verified' and not {'kitchen', 'chef'}.intersection(edge.get('career_checking') or [])
+
+
 def status(edge, english=False):
-    checking = edge.get('career_checking') or []
-    if edge.get('lineage_status') == 'verified' and not {'kitchen', 'chef'}.intersection(checking):
+    if is_verified(edge):
         return 'Source verified' if english else '출처 확인'
-    if checking:
+    if edge.get('career_checking'):
         return 'Checking' if english else '확인 중'
     return ''
 
@@ -146,7 +149,10 @@ def kitchen_crews(row, kitchen_id, english=False):
 
 
 def kitchen_badge(row, kitchen_id, english=False):
-    values = sorted({status(edge, english) for edge in row['origins'] if edge['kitchen_id'] == kitchen_id} - {''})
+    labels = ({'unverified': 'Unverified', 'conflict': 'Conflicting sources', 'related': 'Related'}
+              if english else {'unverified': '미검증', 'conflict': '출처 상충', 'related': '관련 이력'})
+    values = sorted({status(edge, english) or labels.get(edge.get('lineage_status'), '')
+                     for edge in row['origins'] if edge['kitchen_id'] == kitchen_id} - {''})
     return ''.join(f' <span class="tag">{escape(label)}</span>' for label in values)
 
 
@@ -166,7 +172,9 @@ def career_html(row, kitchens, english=False, *, role_labels=None):
         if kitchen:
             kname = (kitchen.get('name_en') or kitchen.get('en')) if english else None
             bits.append(f'<a href="{base}/k/{escape(kid)}/">{escape(kname or kitchen["name"])}</a>')
-        if relation := relations.get(edge['relation']):
+        if edge['relation'] == 'current' and not is_verified(edge):
+            bits.append('Affiliation' if english else '재직 이력')
+        elif relation := relations.get(edge['relation']):
             bits.append(relation)
         if edge.get('mentor_name'):
             name = (edge.get('mentor_name_en') if english else None) or edge['mentor_name']
@@ -192,7 +200,7 @@ def people_jsonld(row, kitchens, base, restaurant_id, english=False):
         return None
     people = {}
     for edge in (*row['origins'], *row.get('career_affiliations', [])):
-        if edge.get('lineage_status') != 'verified' or {'kitchen', 'chef'}.intersection(edge.get('career_checking', [])):
+        if not is_verified(edge):
             continue
         key = edge.get('chef_id') or edge.get('chef_name')
         if not key:

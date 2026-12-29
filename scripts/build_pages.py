@@ -2,12 +2,16 @@
 Public facts only: never verdicts (과대평가/저평가), gap scores, newsletter, or outreach internals."""
 import os, re, json, shutil
 from html import escape as e
-from lineage_evidence import alias_pages, career_html, evidence_html, is_alum, kitchen_badge, kitchen_crews, people_jsonld, latest, public_seed
+if __package__:
+    from .lineage_evidence import alias_pages, career_html, evidence_html, is_alum, kitchen_badge, kitchen_crews, people_jsonld, latest, public_seed
+else:
+    from lineage_evidence import alias_pages, career_html, evidence_html, is_alum, kitchen_badge, kitchen_crews, people_jsonld, latest, public_seed
 BASE='https://kitchengenome.soulbound.co.kr'
 here=os.path.dirname(os.path.abspath(__file__)); root=os.path.join(here,'..'); web=os.path.join(root,'web')
-d=public_seed(json.load(open(os.path.join(root,'data','seed.json'),encoding='utf-8')))
+with open(os.path.join(root,'data','seed.json'),encoding='utf-8') as seed:
+    d=public_seed(json.load(seed))
 K={k['id']:k for k in d['kitchens']}; R=d['restaurants']
-bad=lambda v:v is None or v=='' or bool(re.search('미확인|미기재',str(v)))
+bad=lambda v:v is None or not str(v).strip() or bool(re.search('미확인|미기재',str(v)))
 VS={'confirmed':'식당 확인 완료','contacted':'식당에 확인 요청함 (답변 대기)'}
 CHK='<span class="tag">확인 중</span>'
 def chk(r,f): return (' '+CHK) if f in (r.get('career_checking') or []) else ''
@@ -18,17 +22,26 @@ def kname(r): k=K.get(r.get('kitchen')); return k['name'] if k else None
 def chef(r): return None if bad(r.get('chef')) else r['chef']
 def role(r): v=r.get('role'); return None if bad(v) or v=='출신' else v
 LOGO='<svg class="mark" viewBox="0 0 24 32" width="18" height="24" aria-hidden="true"><path d="M6 2C6 10 18 10 18 16S6 22 6 30" /><path d="M18 2C18 10 6 10 6 16S18 22 18 30" /><path class="r" d="M8 6H16M8 26H16" /></svg>'
-def page(path,title,desc,body,ld):
-    url=BASE+path; en=BASE+'/en'+(path if path!='/' else '/')
+def page(path,title,desc,body,ld,*,has_english=True,og_image=None):
+    url=BASE+path
+    alternates = ''
+    language = '<a href="/en/" lang="en">EN</a>'
+    if has_english:
+        alternates = (f'<link rel="alternate" hreflang="ko" href="{url}">'
+                      f'<link rel="alternate" hreflang="en" href="{BASE}/en{path}">'
+                      f'<link rel="alternate" hreflang="x-default" href="{url}">')
+        language = f'<span class="seg"><a class="on" href="{path}" hreflang="ko">한국어</a><a href="/en{path}" hreflang="en" lang="en">EN</a></span>'
+    image = f'<meta property="og:image" content="{e(BASE+og_image)}">' if og_image else ''
+    guide = '<a href="/ccw3/">흑백요리사3</a>' if path != '/ccw3/' else ''
     return f'''<!doctype html><html lang="ko" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark light">
-<title>{e(title)}</title><meta name="description" content="{e(desc)}"><link rel="canonical" href="{url}"><link rel="alternate" hreflang="ko" href="{url}"><link rel="alternate" hreflang="en" href="{en}"><link rel="alternate" hreflang="x-default" href="{url}">
-<meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}"><meta property="og:url" content="{url}"><meta property="og:type" content="website"><meta property="og:site_name" content="키친 게놈"><meta property="og:locale" content="ko_KR">
+<title>{e(title)}</title><meta name="description" content="{e(desc)}"><link rel="canonical" href="{url}">{alternates}
+<meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}"><meta property="og:url" content="{url}"><meta property="og:type" content="website"><meta property="og:site_name" content="키친 게놈"><meta property="og:locale" content="ko_KR">{image}
 <meta name="theme-color" content="#1e2428">
 <script>try{{document.documentElement.dataset.theme=localStorage.getItem("kg-theme")==="light"?"light":"dark"}}catch(e){{document.documentElement.dataset.theme="dark"}}</script>
 <link rel="alternate" type="application/rss+xml" title="키친 게놈" href="/rss.xml"><link rel="stylesheet" href="/style.css">
 <script type="application/ld+json">{json.dumps(ld,ensure_ascii=False).replace("</","<\\/")}</script></head><body>
 <header class="top"><div class="wrap bar"><a class="logo" href="/" aria-label="키친 게놈 홈"><span class="dot"></span><span class="wm">키친 게놈<small>KITCHEN GENOME</small></span></a>
-<nav id="nav" aria-label="주요 메뉴"><a href="/">셰프 DNA 계보도</a><a href="/directory/">식당 목록</a><a href="/directory/">디렉터리</a><span class="seg"><a href="{path}" hreflang="ko">한국어</a><a href="/en{path}" hreflang="en" lang="en">EN</a></span><button type="button" class="theme-btn" data-theme-toggle>라이트</button></nav></div></header>
+<nav id="nav" aria-label="주요 메뉴"><a href="/">셰프 DNA 계보도</a><a href="/directory/">식당 목록</a>{guide}{language}<button type="button" class="theme-btn" data-theme-toggle>라이트</button></nav></div></header>
 <main class="wrap">{body}</main>
 <footer class="wrap foot">키친 게놈 · 계보마다 출처와 확인일을 붙였어요.</footer><script src="/auth.js"></script></body></html>
 '''
@@ -45,7 +58,7 @@ def aisec(x):
     items=x.get('ai_reviewed') or []
     if not items: return ''
     return ('<h2>AI 검토 소식</h2><ul class="ai-reviewed">'+''.join(f'<li><span class="tag ai">AI 검토</span> {e(i.get("label_ko") or i["label"])} · “{e(i["quote"])}”'+(f' · {e(i["date"])}' if i.get('date') else '')+f' ({link(i["src"],"출처")})</li>' for i in items)
-            +'</ul><p class="muted">AI가 원문 인용을 검토해 자동으로 올린 정보예요. 사람이 확인하기 전이라 틀린 곳이 있으면 제보해 주세요.</p>')
+            +'</ul><p class="muted">AI가 원문 인용을 검토해 자동으로 올린 정보예요. 아직 사람이 확인하지 않았어요.</p>')
 def rtitle(r):
     c=chef(r); k=kname(r)
     return f"{r['name']}"+(f" {c} 셰프" if c else '')+(f" — {k} 출신" if k else '')+" | 키친 게놈"
@@ -117,17 +130,25 @@ def alumni_label(k):
     count=sum(is_alum(r, k['id']) for r in R)
     return f"{count}곳" if count else "기록 없음"
 def dirpage():
-    path='/directory/'; desc=f"서울 최고 주방 {len(K)}곳 출신 셰프들이 열거나 이끄는 식당 {len(R)}곳 전체 목록. 출신 주방별로 정리했어요."
+    other=[r for r in R if not r['origins']]
+    path='/directory/'; desc=f"식당 {len(R)}곳 중 {len(R)-len(other)}곳의 출신 주방을 기록했어요."
     sec=''.join(f'<section class="card"><h2><a href="/k/{k["id"]}/">{e(k["name"])}</a> <small class="muted">{alumni_label(k)}</small></h2><ul>'+''.join(f'<li><a href="/r/{r["id"]}/">{e(r["name"])}</a> · {e(kitchen_crews(r,k["id"]) or "셰프 미확인")}'+kitchen_badge(r, k['id'])+'</li>' for r in R if is_alum(r, k['id']))+'</ul></section>' for k in d['kitchens'])
-    other=[r for r in R if r.get('kitchen') not in K]
     if other: sec+='<section class="card"><h2>출신 주방 미확인</h2><ul>'+''.join(f'<li><a href="/r/{r["id"]}/">{e(r["name"])}</a></li>' for r in other)+'</ul></section>'
-    if d.get('ai_reviewed_unlinked'): sec+='<section class="card">'+aisec({'ai_reviewed':d['ai_reviewed_unlinked']})+'</section>'
     body=f'<h1>식당 목록</h1><p class="lead">{e(desc)}</p>{sec}<p class="cta"><a class="btn p" href="/#/dir">식당 목록 (필터)</a></p>'
     ld={'@context':'https://schema.org','@type':'CollectionPage','name':'키친 게놈 식당 목록','url':BASE+path}
     return path,page(path,'셰프 계보 식당 목록 | 키친 게놈',desc,body,ld)
-for sub in ('r','k','directory'): shutil.rmtree(os.path.join(web,sub),ignore_errors=True)
-out=[rpage(r) for r in R]+[kpage(k) for k in d['kitchens']]+[dirpage()]
-out.extend(alias_pages(d, BASE))
-for path,html in out:
-    p=os.path.join(web,path.strip('/'),'index.html'); os.makedirs(os.path.dirname(p),exist_ok=True); open(p,'w',encoding='utf-8').write(html)
-print('pages:',len(out))
+
+def build():
+    for sub in ('r','k','directory'):
+        shutil.rmtree(os.path.join(web,sub),ignore_errors=True)
+    out=[rpage(r) for r in R]+[kpage(k) for k in d['kitchens']]+[dirpage()]
+    out.extend(alias_pages(d, BASE))
+    for path,html in out:
+        p=os.path.join(web,path.strip('/'),'index.html')
+        os.makedirs(os.path.dirname(p),exist_ok=True)
+        with open(p,'w',encoding='utf-8') as file:
+            file.write(html)
+    print('pages:',len(out))
+
+if __name__ == '__main__':
+    build()

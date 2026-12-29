@@ -5,7 +5,9 @@
 A Seoul chef-lineage tracker: maps alumni of top kitchens to the restaurants they opened, with public-data verdicts (undervalued / overrated / balanced) and a "next to rise" list.
 
 ## 구조 / Layout
-- `web/` — 정적 사이트 (index.html, app.js, style.css, data.js) + 빌드 생성물 `r/<id>/`, `k/<id>/`, `directory/`, 영어판 `en/…`, sitemap.xml, rss.xml, en/rss.xml (`scripts/build_pages.py`, `build_pages_en.py`, `build_feeds.py`; 영문명은 `data/enrich_en.py`, `name_en_official`=false면 로마자 표기; `build_deploy.py`가 자동 실행) / static site root + generated SEO pages
+- `web/` — 정적 사이트와 빌드 생성물 `r/<id>/`, `k/<id>/`, `directory/`, 영어판 `en/…`, 한국어 전용 가이드 `ccw3/`, sitemap.xml, rss.xml, en/rss.xml
+- `data/enrich_en.py`가 지도용 `web/data.js`를 만들어요. `name_en_official`이 false인 영문명에는 로마자 표기와 비공식 표기가 포함돼요.
+- `python3 scripts/build_deploy.py --web-only`로 시드를 수정하거나 배포하지 않고 공개 파일을 다시 만들 수 있어요. `scripts/build_ccw3.py`는 `data/ccw3.ko.json`의 문안에 빌드된 식당·주방 페이지와 출처가 확인된 계보를 연결해요.
 - `data/` — 시드 데이터와 빌드 스크립트, `outreach/` 식당 확인 절차 / seed data, build scripts, restaurant verification outreach
 - `deploy.sh` — 수동 배포 / manual deploy
 
@@ -57,8 +59,8 @@ bash scripts/daily_pipeline.sh /tmp/kg
 
 ## Login (Cloudflare Pages Functions + D1) — PR #16
 - Social login only (Google now; Kakao stubbed/disabled). Code: `functions/` (Pages Functions), `web/auth.js`, `/login/`, `/en/login/`.
-- Routes: `GET /auth/google/start?news=1|0&next=` → Google (scope `openid email`, state + PKCE in a signed 10-min `kg_oauth` cookie) → `GET /auth/google/callback` → upsert `users` in D1 → signed HttpOnly `kg_session` cookie (30 days). `POST|GET /auth/logout`. `GET /api/me` → `{config:{google,kakao}, user}`.
-- Newsletter checkbox "계보 업데이트 받아보기" is pre-checked; its value travels via `news=` in start and is saved at callback (`newsletter_opt_in`, `consent_at`).
+- `GET /auth/google/start?next=` → Google (scope `openid email`, state + PKCE in a signed 10-min `kg_oauth` cookie) → `GET /auth/google/callback` → upsert `users` in D1 → signed HttpOnly `kg_session` cookie (30 days). `POST|GET /auth/logout`. `GET /api/me` → `{config:{google,kakao}, user}`.
+- Newsletter signup is off. Login ignores `news` in both requests and old OAuth cookies. New accounts default to opted out. Existing `newsletter_opt_in` and `consent_at` values stay intact.
 - D1: `kitchengenome` (`bb88b9ae-9380-4d86-ae8d-226f97c19274`), bound as `DB` on Pages project kitchengenome (production + preview). Schema: `migrations/0001_users.sql` (already applied).
 - Env (Pages → Settings → Variables, as **secrets**): `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `SESSION_SECRET` (random ≥32 bytes). Until all three exist, `/api/me` reports `google:false` and buttons show "준비 중".
 - Google OAuth client redirect URI: `https://kitchengenome.soulbound.co.kr/auth/google/callback` (add `https://kitchengenome.pages.dev/auth/google/callback` for preview if wanted).

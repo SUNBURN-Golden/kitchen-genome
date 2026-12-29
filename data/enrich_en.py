@@ -79,15 +79,39 @@ for k in d['kitchens']:
 if '--public-only' not in sys.argv[1:]:
     json.dump(d,open(P,'w',encoding='utf-8'),ensure_ascii=False,indent=1)
 d = public_seed(d)
-private = {'publication', 'model', 'model_meta', 'request_id', 'fetch_id', 'assertion_id', 'evidence_id',
-           'claim_id', 'content_hash', 'body_fingerprint', 'publisher_group', 'origin_group', 'verification_note'}
-def public(value):
-    if isinstance(value, list):
-        return [public(item) for item in value]
-    if isinstance(value, dict):
-        return {key: public(item) for key, item in value.items() if key not in private}
-    return value
-site = {key: public(d[key]) for key in ('sources', 'kitchens', 'restaurants', 'route_aliases')}
-js='window.SEED='+json.dumps(site,ensure_ascii=False)+';'
+
+# Publish quotes from public evidence only. Keep review records and internal
+# source metadata out of the map.
+MAP_FIELDS = ('id', 'name', 'name_en', 'en', 'chef', 'chef_en', 'area', 'city', 'opened', 'closed_at',
+              'kitchen', 'michelin', 'michelin_src', 'lineage_src', 'official_source_url',
+              'bluer_official_url', 'url', 'press', 'lineage_status', 'career_checking')
+EDGE_FIELDS = ('kitchen_id', 'chef_name', 'chef_name_en', 'relation', 'period', 'lineage_status', 'career_checking')
+EVIDENCE_FIELDS = ('src', 'kind', 'badge', 'quote')
+with open(os.path.join(here, 'ccw3.ko.json'), encoding='utf-8') as f:
+    guide = json.load(f)['entries']
+aliases = {entry['restaurant_id']: [entry['name'], *entry['aliases']]
+           for entry in guide if entry['restaurant_id']}
+
+def pick(row, fields):
+    return {key: row[key] for key in fields if row.get(key) is not None}
+
+def map_row(row):
+    result = pick(row, MAP_FIELDS)
+    names = (row.get('prev_names') or []) + aliases.get(row['id'], [])
+    if names:
+        result['aliases'] = list(dict.fromkeys(names))
+    if row.get('lineage_evidence'):
+        result['lineage_evidence'] = [pick(ref, EVIDENCE_FIELDS) for ref in row['lineage_evidence']]
+    for key in ('origins', 'career_affiliations'):
+        if key in row:
+            result[key] = [
+                {**pick(edge, EDGE_FIELDS),
+                 'evidence': [pick(ref, EVIDENCE_FIELDS) for ref in edge.get('evidence', [])]}
+                for edge in row[key]]
+    return result
+
+site = {key: [map_row(row) for row in d[key]] for key in ('kitchens', 'restaurants')}
+site['route_aliases'] = d['route_aliases']
+js='window.SEED='+json.dumps(site,ensure_ascii=False,separators=(',', ':'))+';'
 open(os.path.join(here,'..','web','data.js'),'w',encoding='utf-8').write(js)
 print(f'restaurant names official {off} romanized {rom}; chef names official {coff} romanized {crom}')
