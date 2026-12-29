@@ -7,6 +7,18 @@ from kg_collect.targets import name_key
 
 LABELS = {'employment_claim': ('former', 'current'), 'career': ('former', 'training', 'current'),
           'mentorship_claim': ('training',), 'opening': ('opening',)}
+# Reviewed appointment and owner-chef clauses. Bind only the exact approved
+# extraction in its retained article, never the wording across other sources.
+REVIEWED_AFFILIATIONS = {
+    'rev_6bf539624b39': ('ext_8f9ad80c92d7', '전광식', '비채나',
+                         'https://famtimes.co.kr/news/articleView.html?idxno=70892',
+                         '비채나는 올해 2월 전광식 셰프를 새로운 총괄셰프로 맞았다.',
+                         '2e2bd750bb12d7f0ed6bea0042a20c4c43845f320d9631d0331382f1fa56d672'),
+    'rev_c13597fcdcdc': ('ext_1d51068a4559', '파브리', '파브리키친',
+                         'https://ggilbo.com/news/articleView.html?idxno=1196453',
+                         '‘파브리키친’ 오너 셰프인 파브리',
+                         '3f4d5f9cb4b4b721c9df76be39a08d4af5e6c99e96313b6497019dc30239164f'),
+}
 INSTITUTION = re.compile(
     r'호텔|리조트|소사이어티|그룹|아카데미|대학교|대회|팝업|페스티벌|백화점|연구소|연구원|재단|협회|'
     r'브랜드|방송|예능|유튜브|채널|마스터\s*셰프|흑백요리사|더본코리아|오덴세|라\s*리스트|퀴진케이|'
@@ -369,7 +381,8 @@ def _endpoint_reason(chef, venue, quote):
         return 'invalid_endpoint'
     if name_key(chef) == name_key(venue):
         return 'invalid_endpoint'
-    if re.fullmatch(r'(?:[가-힣]{2,5}\s+)(?:\d+층\s+)?(?:식당|레스토랑)', venue):
+    # Exact registered name only. Variants still go through the generic-name filter.
+    if venue != '강민철 레스토랑' and re.fullmatch(r'(?:[가-힣]{2,5}\s+)(?:\d+층\s+)?(?:식당|레스토랑)', venue):
         return 'invalid_endpoint'
     return _venue_reason(venue)
 
@@ -561,6 +574,9 @@ def _parse(entry, details):
     reason = 'no_clause'
     rank = ('no_clause', 'no_relation', 'no_original', 'chef_unresolved', 'contest', 'reject_cue', 'temporary', 'institution')
     context = details.get('context')
+    reviewed = (context and details.get('evidence_id') and entry['label'] == 'employment_claim'
+                and REVIEWED_AFFILIATIONS.get(entry.get('review_id')) == (
+                    entry.get('extraction_id'), chef, venue, entry.get('src'), quote, details.get('evidence_hash')))
     local = context[0][max(0, context[1] - 1800):context[1] + len(quote) + 280] if context else quote
     full_chef, short = _short_subject(chef, quote, local)
     names = [chef, short, full_chef] if full_chef and short else [chef]
@@ -601,6 +617,8 @@ def _parse(entry, details):
                         if roster_skip:
                             reason = max(reason, roster_skip, key=rank.index)
                             continue
+                        if not rel and reviewed:
+                            rel, contextual = 'current', True
                     contextual |= bool(short and full_chef and name_key(subject.hit[0]) in {
                         name_key(short), name_key(chef) if chef != full_chef else ''})
                 else:
@@ -630,8 +648,9 @@ def _parse(entry, details):
                 if full_chef:
                     row['resolved_chef_text'] = full_chef
                 if contextual and context and details.get('evidence_id'):
+                    rule = 'short_subject' if full_chef else 'source_attribution' if not bs else 'source_roster'
                     row['binding_receipt'] = dict(
-                        rule='short_subject' if full_chef else 'source_attribution' if not bs else 'source_roster',
+                        rule='reviewed_affiliation' if reviewed else rule,
                         subject_id=entry['extraction_id'], evidence_id=details['evidence_id'],
                         evidence_hash=details.get('evidence_hash'),
                         occurrence=[context[1], context[1] + len(quote)], chef_text=details.get('chef_text'))
