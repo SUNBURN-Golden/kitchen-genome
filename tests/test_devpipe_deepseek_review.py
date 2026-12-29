@@ -12,16 +12,70 @@ from scripts.devpipe import deepseek_review as reviewer
 ROOT = Path(__file__).resolve().parents[1]
 STAGES = ("design_review", "build_review", "re_review")
 FAKE = "dummy-test-credential"
+PROVIDER_KEYS = {
+    "DEEPSEEK_API_KEY": FAKE,
+    "ZAI_CODING_PLAN_API_KEY": "dummy-zai-coding-key",
+    "ZAI_API_KEY": "dummy-zai-api-key",
+}
 
 
 def test_review_lanes():
     lanes = json.loads((ROOT / "config/dev_lanes.json").read_text())
-    glm_fallback = "glm:glm-5:high"
-    fallback = "agy:gemini-4-neon-medium:medium"
-    assert lanes["review_glm_fallback"] == glm_fallback
-    assert lanes["review_fallback_on_deepseek_unavailable"] == fallback
+    assert "review_fallback_on_deepseek_unavailable" not in lanes
+    assert "review_glm_fallback" not in lanes
     for stage in STAGES:
-        assert lanes[stage] == ["deepseek:deepseek-flash:high", glm_fallback, fallback]
+        assert lanes[stage] == ["codex:gpt-6.3-astra:max"]
+
+
+def run_codex_stage(tmp_path, stage, prompt):
+    codex = tmp_path / "codex"
+    codex.write_text("""#!/usr/bin/env python3
+import json, os, sys
+with open("codex-call", "a") as call:
+    json.dump([sys.argv[1:], list(os.environ), sys.stdin.read()], call)
+""")
+    codex.chmod(0o755)
+    env = dict(HOME=str(tmp_path), PATH=f"{tmp_path}:{os.environ['PATH']}", **PROVIDER_KEYS)
+    # Read the prompt inside bash to avoid the OS per-argument limit.
+    command = 'IFS= read -r -d "" prompt; source "$0" "$1" log "$prompt"'
+    return subprocess.run(
+        ["bash", "-c", command, ROOT / "scripts/devpipe/run_stage.sh", stage],
+        cwd=tmp_path, env=env, input=prompt, text=True, capture_output=True,
+    )
+
+
+@pytest.mark.parametrize("stage", STAGES)
+@pytest.mark.parametrize("prompt", ["review this", pytest.param("한" * 60_000, id="180000-bytes")])
+def test_codex_review(tmp_path, stage, prompt):
+    result = run_codex_stage(tmp_path, stage, prompt)
+    assert result.returncode == 0
+    args, env_names, received = json.loads((tmp_path / "codex-call").read_text())
+    assert args == ["exec", "--sandbox", "read-only", "-m", "gpt-6.3-astra",
+                    "-c", 'model_reasoning_effort="max"', "-"]
+    assert PROVIDER_KEYS.keys().isdisjoint(env_names)
+    assert received == prompt
+
+
+@pytest.mark.parametrize("prompt", [
+    "Bearer dummy", *PROVIDER_KEYS.values(), pytest.param("한" * 60_000 + "x", id="180001-bytes"),
+])
+def test_codex_review_blocked(tmp_path, prompt):
+    result = run_codex_stage(tmp_path, "build_review", prompt)
+    assert result.returncode == 78
+    assert not (tmp_path / "codex-call").exists()
+    log = (tmp_path / "log").read_text()
+    assert "(rc=78)" in log
+    assert prompt not in log + result.stdout + result.stderr
+
+
+@pytest.mark.parametrize("stage", ["design", "build", "review_fix"])
+def test_codex_non_review(tmp_path, stage):
+    result = run_codex_stage(tmp_path, stage, "Bearer dummy")
+    assert result.returncode == 0
+    args, _, prompt = json.loads((tmp_path / "codex-call").read_text())
+    assert "--dangerously-bypass-approvals-and-sandbox" in args
+    assert "--sandbox" not in args
+    assert prompt == "Bearer dummy\n"
 
 
 @pytest.mark.parametrize("stage", STAGES)
@@ -42,7 +96,10 @@ def test_stage(tmp_path, stage, scenario, code, glm_rc, agy_rc):
     scripts = tmp_path / "scripts/devpipe"
     scripts.mkdir(parents=True)
     (tmp_path / "config").mkdir()
-    (tmp_path / "config/dev_lanes.json").symlink_to(ROOT / "config/dev_lanes.json")
+    # Exercise the fallback chain independently of the active Codex-only lanes.
+    (tmp_path / "config/dev_lanes.json").write_text(json.dumps({
+        stage: ["deepseek:deepseek-flash:high", "glm:glm-5:high", "agy:gemini-4-neon-medium:medium"],
+    }))
     dispatcher = (ROOT / "scripts/devpipe/run_stage.sh").read_text()
     (scripts / "run_stage.sh").write_text(dispatcher.replace("/home/box/.qwen/token_plan_key", "token"))
     qwen = "dummy-qwen-fixture"
@@ -59,6 +116,7 @@ exit "$AGY_RC"
 """)
     agy.chmod(0o755)
     # Exercise the real helper with an injected HTTP connection.
+    (scripts / "review_prompt.py").symlink_to(ROOT / "scripts/devpipe/review_prompt.py")
     (scripts / "helper.py").symlink_to(ROOT / "scripts/devpipe/deepseek_review.py")
     (scripts / "deepseek_review.py").write_text("""
 import os, sys, helper

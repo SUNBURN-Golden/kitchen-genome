@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
 # Usage: audit_lane.sh <merged_pr_count>  -> prints the audit lane for this checkpoint.
-# Every audit_every_prs merged PRs: alternate audit_rotation (astra high, neon high).
-# If the neon turn hits quota (run_stage exit 75), the caller reruns with audit_neon_exhausted_fallback.
+# Cycle through audit_rotation every audit_every_prs merged PRs. Exit 1 between checkpoints.
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")/../.." && pwd)"
 python3 - "$HERE/config/dev_lanes.json" "$1" <<'PY'
