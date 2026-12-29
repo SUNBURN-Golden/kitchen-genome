@@ -26,6 +26,7 @@ from zoneinfo import ZoneInfo
 
 import yaml
 
+from kg_ai.budget import provider_succeeded
 from kg_ai.deepseek import ProviderStops
 from kg_daemon.db import DEFAULT_DB, ROOT, connect, migrate, stable_id, utcnow
 from kg_daemon.runner import CostMeter
@@ -646,6 +647,7 @@ class HeavyCrawler:
                 rep.update(egress=self.route.name, egress_reason=self.route.reason)
         rep['guard_stops'] = {r['lane']: r['reason'] for r in self.svc.execute(
             'SELECT lane,reason FROM guard_lane WHERE scope=? AND reason IS NOT NULL', (run_id,))}
+        rep['ai_success'] = provider_succeeded(self.svc, run_id)
         reason = halt or 'idle'
         if halt and halt.startswith('crash:'):
             return self._end(rep, 'halted', halt)
@@ -715,7 +717,8 @@ def main(argv=None) -> int:
     signal.signal(signal.SIGTERM, _term)
     rep = hc.run(deadline_for(a.until), block=a.block, optional=a.optional)
     s, tr = rep.get('stats') or {}, rep.get('traffic') or {}
-    print(f"HEAVY={rep['outcome']} reason={rep['reason']} ai_reason={rep['ai_reason']} block={a.block} egress={rep.get('egress')} egress_reason={rep['egress_reason']} requests={s.get('requests', 0)} items={s.get('items_seen', 0)} "
+    print(f"HEAVY={rep['outcome']} reason={rep['reason']} ai_reason={rep['ai_reason']} ai_success={rep.get('ai_success', 0)} "
+          f"block={a.block} egress={rep.get('egress')} egress_reason={rep['egress_reason']} requests={s.get('requests', 0)} items={s.get('items_seen', 0)} "
           f"candidates={s.get('candidates_new', 0)} content={s.get('content_handoff', 0)} bytes_in={tr.get('bytes_in', 0)} bytes_out={tr.get('bytes_out', 0)} rss_mb={rep.get('max_rss_mb')}")
     return 0
 

@@ -18,6 +18,7 @@ import threading
 import time
 from zoneinfo import ZoneInfo
 
+from kg_ai.budget import provider_succeeded
 from kg_ai.deepseek import PROVIDER_BLOCKS
 from kg_daemon import runner
 from kg_daemon.db import connect, db_busy_error, migrate, new_id, utcnow
@@ -292,6 +293,7 @@ def _run_worker_inner(db, *, deepseek, limit, owner, extract_until, work_until, 
         elif status == 'succeeded':
             reason = 'deadline' if stats['deferred_deadline'] else 'limit' if stats['limit_reached'] else 'queue_exhausted'
         result = {'status': status, 'reason': reason, 'run_id': report['run_id'], 'stages': report.get('stages', {}),
+                  'ai_success': provider_succeeded(conn, report['run_id']),
                   'failed_stage': report.get('failed_stage'), 'ai_reason': _ai_reason(report.get('ai_reason'))}
         message = {'result': result, 'baseline': baseline}
         if stats is not None:
@@ -557,10 +559,13 @@ def _append_summary(path, report):
         if status == 'succeeded':
             status, reason = 'partial', ai_reason
         ai_error = f' ai_status=failed ai_reason={ai_reason}'
+    # The first-pass backlog excludes deferred or missing lineage-only documents.
+    complete = reason == 'queue_exhausted' and report['remaining'] == 0 and report['visited'] == report['docs']
     with path.open('a', encoding='utf-8') as stream:
         stream.write(f"[{report['finished_at']}] EXTRACT_DRAIN={status} reason={reason}{ai_error} "
                      f"run={report['run_id']} docs={report['docs']} first_pass={report['first_pass_completed']} "
-                     f"new_extractions={report['new_extractions']} ai_docs={ai} remaining={report['remaining']}\n")
+                     f"new_extractions={report['new_extractions']} ai_docs={ai} ai_success={report.get('ai_success', 0)} "
+                     f"work_complete={int(complete)} remaining={report['remaining']}\n")
 
 
 def _next_gap(now):
@@ -582,8 +587,9 @@ def drain_with_review(db, until, *, codex=False, deepseek=False, daily_checkout=
     cutoff, _ = window(now, until)
     deadline = cutoff or (until if isinstance(until, dt.datetime) else dt.datetime.combine(now.date(), until, KST))
     review = review_drain.drain(db, deadline, codex=codex, daily_checkout=daily_checkout)
-    if review['reason'] in PROVIDER_BLOCKS:
-        report = {'status': 'failed', 'reason': review['reason'], 'ai_reason': review['reason']}
+    block = review.get('ai_reason', review['reason'])
+    if block in PROVIDER_BLOCKS:
+        report = {'status': 'failed', 'reason': block, 'ai_reason': block}
     elif review['reason'] in ('locked_daily', 'locked_heavy', 'locked_collect', 'signal'):
         report = {'status': review['status'], 'reason': review['reason']}
     else:

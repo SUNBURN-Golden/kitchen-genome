@@ -11,6 +11,13 @@ def kst_day():
     return dt.datetime.now(ZoneInfo('Asia/Seoul')).date().isoformat()
 
 
+def provider_succeeded(conn, run_id):
+    """Only a newly validated response advances a model lane, across all tasks and workers."""
+    return conn.execute("""SELECT EXISTS(
+        SELECT 1 FROM guard_lane g JOIN ai_request a ON a.request_key=g.last_committed
+        WHERE g.scope=? AND a.run_id=g.scope AND a.state='done')""", (run_id,)).fetchone()[0]
+
+
 class Budget:
     def __init__(self, meter, day=kst_day):
         self.meter, self.conn, self.day = meter, meter.conn, day

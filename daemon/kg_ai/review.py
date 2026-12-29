@@ -645,6 +645,9 @@ def review(conn, seed_path, log_path, raw_dir, *, client=None, limit=None, budge
 
 def _run_batches(queue, client, stats, decide, checkpoint, write_phase, payload_for, fits, max_tokens, *,
                  workers, concurrent, clock, deadline, call_reserve, codex):
+    # Settle each Astra response before admitting another batch, including on fallback routes.
+    if 'astra' in (client.chain or (client.fallback_provider,)):
+        workers = 1
     active = set()
     pending = {}
 
@@ -834,7 +837,7 @@ def main(argv=None):
             outcome = result['result']
             s = {**empty_stats(), **result.get('stats', {})}
             if outcome['status'] != 'succeeded':
-                s.update(reason=outcome['reason'], stopped=outcome['reason'], remaining=drain.read_remaining(a.db))
+                s.update(reason=outcome['reason'], stopped=s['stopped'] or outcome['reason'], remaining=drain.read_remaining(a.db))
             print_summary(s)
             # A held collector lease is a clean skip. A damaged delivery or hard timeout stops Git staging.
             return 0 if outcome['status'] in ('succeeded', 'skipped') else 2

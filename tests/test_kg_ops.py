@@ -131,7 +131,11 @@ def test_heavy_health_keeps_block_through_skips_then_recovers(tmp_path, fresh_lo
                     'HEAVY=skipped reason=backlog_small ai_reason=none egress=None\n')
     result = run(tmp_path, 'kg_healthcheck.sh')
     assert result.returncode == 2 and 'status=BLOCKED egress=tunnel ai_reason=quota_exhausted' in result.stdout
-    path.write_text(path.read_text() + f'[{stamp}] start block=day\nHEAVY=stopped ai_reason=none egress=tunnel\n')
+    path.write_text(path.read_text() + f'[{stamp}] start block=day\n'
+                    'HEAVY=halted reason=db_locked ai_reason=none egress=tunnel\n')
+    result = run(tmp_path, 'kg_healthcheck.sh')
+    assert result.returncode == 2 and 'status=BLOCKED egress=tunnel ai_reason=quota_exhausted' in result.stdout
+    path.write_text(path.read_text() + 'HEAVY=stopped ai_reason=none ai_success=1 egress=tunnel\n')
     assert run(tmp_path, 'kg_healthcheck.sh').returncode == 0
 
 
@@ -156,7 +160,7 @@ def test_blocked_extraction(tmp_path, fresh_logs, fields):
     result = run(tmp_path, 'kg_healthcheck.sh')
     assert result.returncode == 2
     assert 'fresh status=BLOCKED ai_reason=rate_limited' in result.stdout
-    path.write_text(path.read_text() + f'[{stamp}] EXTRACT_DRAIN=succeeded reason=queue_exhausted\n')
+    path.write_text(path.read_text() + f'[{stamp}] EXTRACT_DRAIN=succeeded reason=queue_exhausted work_complete=1 remaining=0\n')
     assert run(tmp_path, 'kg_healthcheck.sh').returncode == 0
 
 
@@ -169,8 +173,28 @@ def test_zero_call_extraction_preserves_block_with_backlog(tmp_path, fresh_logs,
                     f'[{stamp}] EXTRACT_DRAIN={outcome} ai_docs=0/0/0/0/0 remaining=3\n')
     check = run(tmp_path, 'kg_healthcheck.sh')
     assert check.returncode == 2 and 'fresh status=BLOCKED ai_reason=quota_exhausted' in check.stdout
-    path.write_text(path.read_text() + f'[{stamp}] EXTRACT_DRAIN=succeeded reason=limit ai_docs=1/0/1/0/0 remaining=2\n')
+    path.write_text(path.read_text() + f'[{stamp}] EXTRACT_DRAIN=succeeded reason=limit ai_docs=1/0/1/0/0 ai_success=1 remaining=2\n')
     assert run(tmp_path, 'kg_healthcheck.sh').returncode == 0
+
+
+def test_cached_web_work_preserves_block_until_lineage_response(tmp_path, fresh_logs):
+    logs, stamp = fresh_logs
+    path = logs / 'extract_drain.log'
+    path.write_text(f'[{stamp}] EXTRACT_DRAIN=partial reason=quota_exhausted remaining=2\n'
+                    f'[{stamp}] EXTRACT_DRAIN=succeeded reason=deadline ai_docs=1/0/1/0/0 ai_success=0 work_complete=0 remaining=2\n')
+    result = run(tmp_path, 'kg_healthcheck.sh')
+    assert result.returncode == 2 and 'status=BLOCKED ai_reason=quota_exhausted' in result.stdout
+    path.write_text(path.read_text() + f'[{stamp}] EXTRACT_DRAIN=succeeded reason=limit ai_docs=0/0/0/0/0 ai_success=1 remaining=1\n')
+    assert run(tmp_path, 'kg_healthcheck.sh').returncode == 0
+
+
+def test_review_cleanup_failure_and_cache_hit_keep_provider_block(tmp_path, fresh_logs):
+    logs, stamp = fresh_logs
+    (logs / 'review_drain.log').write_text(
+        f'REVIEW_DRAIN=deferred reason=db_busy ai_reason=quota_exhausted finished_at={stamp}\n'
+        f'REVIEW_DRAIN=succeeded reason=limit calls=1 ai_success=0 remaining=1 finished_at={stamp}\n')
+    result = run(tmp_path, 'kg_healthcheck.sh')
+    assert result.returncode == 2 and 'status=BLOCKED' in result.stdout and 'ai_reason=quota_exhausted' in result.stdout
 
 
 @pytest.mark.parametrize('failures,state,code', [(1, 'DEGRADED', 1), (2, 'DEGRADED', 1), (3, 'CRITICAL', 2)])

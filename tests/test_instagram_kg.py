@@ -206,6 +206,41 @@ def test_astra_refusal_does_not_consume_post_or_handle(world, monkeypatch, corre
     assert conn.execute('SELECT shortcode FROM ig_post_watermark').fetchone()[0] == '8'
 
 
+def test_next_locked_run_retries_interrupted_astra_profile(world, tmp_path, monkeypatch):
+    from kg_ai import astra
+
+    conn, _, calls, opts = world
+    other = meter(conn).run_id
+    monkeypatch.setenv('KG_EXTRACT_AI', 'astra')
+    monkeypatch.setattr(astra, 'available', lambda: 'fixture')
+    monkeypatch.setattr(ig.signal, 'signal', lambda *_: None)
+    monkeypatch.setattr(ig, 'ROOT', tmp_path)
+    (tmp_path / 'data').mkdir()
+    (tmp_path / 'data/seed.json').write_text('{"restaurants":[{"id":"r0","instagram":"brand0","name":"Brand"}]}')
+    collect = ig.collect
+    monkeypatch.setattr(ig, 'collect', lambda db, rows, client:
+                        collect(db, rows, lambda g: Backend(g, calls, posts=[]), client=client, **opts))
+    turns = []
+
+    def transport(payload, key):
+        turns.append(payload)
+        if len(turns) == 1:
+            return response({'handles': []})
+        if len(turns) == 2:
+            raise KeyboardInterrupt
+        return response({'findings': [], 'follow': 'skip'})
+
+    monkeypatch.setattr(astra, 'astra_transport', transport)
+    args = ['--db', str(tmp_path / 'state.db'), '--ai']
+    with pytest.raises(KeyboardInterrupt):
+        ig.main(args)
+    owner = conn.execute("SELECT run_id FROM ai_request WHERE state='unknown'").fetchone()[0]
+    assert ig.main(args) == 0 and len(turns) == 3 and turns[1] == turns[2]
+    assert conn.execute("SELECT 1 FROM daemon_run WHERE run_id=? AND status='abandoned' AND finished_at IS NOT NULL", (owner,)).fetchone()
+    assert conn.execute("SELECT status FROM daemon_run WHERE run_id=?", (other,)).fetchone()[0] == 'running'
+    assert conn.execute("SELECT complete FROM ig_handle_day WHERE handle='brand0'").fetchone()[0] == 1
+
+
 @pytest.mark.parametrize('exhausted', ['plan', 'profile', 'post'])
 def test_exhausted_astra_item_does_not_stall_other_handles(world, monkeypatch, exhausted):
     from kg_ai import astra, deepseek

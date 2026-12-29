@@ -144,7 +144,7 @@ def test_heavy_workers_share_provider_stop_and_resume_next_block(world, monkeypa
     report = hc.run(clock() + 1800)
     assert report['michelin']['results'] == {'extractor_deferred': 4}
     assert len(calls) == slots and not web.calls
-    assert report['ai_reason'] == 'quota_exhausted'
+    assert report['ai_reason'] == 'quota_exhausted' and report['ai_success'] == 0
     assert json.loads((tmp / 'crawl_traffic.jsonl').read_text())['ai_reason'] == 'quota_exhausted'
     assert conn.execute("SELECT COUNT(*) FROM global_work WHERE state='deferred'").fetchone()[0] == 4
     assert not conn.execute('SELECT 1 FROM career_document').fetchone()
@@ -153,6 +153,7 @@ def test_heavy_workers_share_provider_stop_and_resume_next_block(world, monkeypa
     sleep(3601)
     monkeypatch.setattr(astra, 'run_cli', lambda *a: calls.append(1) or (turn_result('{"assertions":[]}'), ''))
     recovered = hc.run(clock() + 1800)
+    assert recovered['ai_success'] == 1
     assert recovered['ai_reason'] == 'none' and recovered['michelin']['results'] == {'ok': 4}
     assert len(calls) == slots + 4 and conn.execute('SELECT COUNT(*) FROM career_document').fetchone()[0] == 4
 

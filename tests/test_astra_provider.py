@@ -3,6 +3,7 @@ import datetime as dt
 import json
 from pathlib import Path
 import shutil
+import sqlite3
 import subprocess
 import sys
 import time
@@ -21,7 +22,7 @@ from test_ai_review import add, env, rv
 from test_deepseek_balance import wallet
 from test_deepseek_client import conn, meter, response
 from test_deepseek_collect import doc, finding, world
-from test_review_drain import add_article_findings
+from test_review_drain import add_article_findings, approve
 from test_sol_backup import UNRELATED_ENV, assert_collection_flags, turn_result
 
 
@@ -628,6 +629,53 @@ def test_sibling_stop_during_reservation_prevents_dispatch(conn, monkeypatch):
     assert not conn.execute('SELECT 1 FROM ai_request').fetchone()
     assert not conn.execute('SELECT 1 FROM guard_item WHERE attempts>0').fetchone()
     assert client.provider_stops.reason() == 'quota_exhausted'
+
+
+@pytest.mark.parametrize('body,reason', [(b'insufficient_quota', 'quota_exhausted'), (b'', 'rate_limited')])
+def test_astra_review_waits_for_each_result_before_next_dispatch(env, monkeypatch, body, reason):
+    conn, seed, log, raw = env
+    for article in 'abc':
+        add_article_findings(conn, article, 1)
+    calls = []
+
+    def transport(payload, key, **kwargs):
+        calls.append(1)
+        return approve(payload, key) if len(calls) == 1 else (429, body)
+
+    monkeypatch.setattr(astra, 'astra_transport', transport)
+    checkpoints = []
+    stats = rv.review(conn, seed, log, raw, workers=2, deferred=True,
+                      checkpoint=lambda s: checkpoints.append((s['calls'], s['approved'])))
+    assert (2, 0) not in checkpoints
+    assert len(calls) == 2 and stats['stopped'] == reason
+    assert stats['approved'] == 1 and stats['remaining'] == 2
+
+
+@pytest.mark.parametrize('cleanup', ['worker', 'release'])
+def test_review_cleanup_busy_preserves_refusal_and_stops_extraction(env, monkeypatch, cleanup):
+    conn, seed, _, _ = env
+    add_article_findings(conn, 'a', 1)
+    now = dt.datetime(2026, 12, 29, 13, 10, tzinfo=drain.KST)
+    monkeypatch.setenv('KG_HOME', str(seed.parent))
+    (seed.parent / 'data_store').mkdir()
+    monkeypatch.setattr(drain, 'seoul_now', lambda: now)
+    monkeypatch.setattr(drain, 'daily_repo', lambda *_: seed.parent)
+    monkeypatch.setattr(drain.site_publish, 'daily_lock_path', lambda *a, **k: seed.parent / 'daily.lock')
+    monkeypatch.setattr(review_drain, '_git_file', lambda *_: seed.read_bytes())
+    monkeypatch.setattr(astra, 'run_cli', lambda *args: (None, 'quota exceeded'))
+    monkeypatch.setattr(drain, 'drain', forbidden)
+
+    def busy(*args):
+        raise sqlite3.OperationalError('database is locked')
+
+    if cleanup == 'worker':
+        monkeypatch.setattr(rv, '_remaining_stats', busy)
+    else:
+        monkeypatch.setattr(review_drain, '_release', lambda *_: False)
+    report = drain.drain_with_review(seed.parent / 'state.db', now + dt.timedelta(minutes=10))
+    assert report['review']['reason'] == 'db_busy'
+    assert report['ai_reason'] == report['review']['ai_reason'] == 'quota_exhausted'
+    assert 'ai_reason=quota_exhausted' in (seed.parent / 'logs/review_drain.log').read_text()
 
 
 @pytest.mark.parametrize('due_retry', [False, True])

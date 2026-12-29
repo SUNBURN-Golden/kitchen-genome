@@ -476,6 +476,9 @@ def main(argv=None):
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError:
             print(f'IG_SKIPPED account={LOGIN} reason=locked'); return 0
+        # With the exclusive lock held, any previous Instagram owner has exited.
+        conn.execute("UPDATE daemon_run SET status='abandoned', finished_at=? WHERE daemon='instagram_kg' AND status='running'",
+                     (utcnow(),))
         run = new_id('run')
         conn.execute('INSERT INTO daemon_run(run_id,daemon,status,trigger,cost_cap_units,started_at) VALUES (?,?,?,?,?,?)',
                      (run, 'instagram_kg', 'running', 'daily', 0, utcnow()))

@@ -34,15 +34,12 @@ def blocked_reason(line):
 def drain_block(previous, status, line):
     if reason := blocked_reason(line):
         return reason
-    # A local failure or deferral says nothing about provider recovery.
-    if status != 'succeeded':
+    if status not in ('succeeded', 'stopped'):
         return previous
-    # ai_docs is considered/filtered/called/failed/findings. Older summaries
-    # may omit counts. An empty queue also resolves the outstanding work.
-    if (re.search(r'\b(?:calls=0|ai_docs=\d+/\d+/0/\d+/\d+)\b', line)
-            and not re.search(r'\b(?:remaining=0|reason=empty)\b', line)):
-        return previous
-    return None
+    # Calls can be cache hits. Require a new validated answer or a completed queue.
+    if {'ai_success=1', 'work_complete=1', 'reason=empty'}.intersection(line.split()):
+        return None
+    return previous
 
 
 def tag(line):
@@ -151,7 +148,7 @@ def health(lines, desired):
                             stamp = match[1]
                         match = re.search(r'\bHEAVY=(\w+)', line)
                         if match and match[1] in ('stopped', 'halted'):
-                            blocked = blocked_reason(line)
+                            blocked = drain_block(blocked, match[1], line)
                             route = re.search(r'\begress=(box|zecbot|tunnel|exit_ip_unknown)\b', line)
                             egress = route[1] if route else 'unknown'
         except OSError:
