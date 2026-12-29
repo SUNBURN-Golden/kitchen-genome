@@ -3,14 +3,18 @@ Public facts only: never verdicts (과대평가/저평가), gap scores, newslett
 import os, re, json, shutil
 from html import escape as e
 if __package__:
-    from .lineage_evidence import alias_pages, career_html, evidence_html, is_alum, kitchen_badge, kitchen_crews, people_jsonld, latest, public_seed
+    from .origin_kitchens import branch_ratings, kitchen_info, site_seed
+    from .lineage_evidence import alias_pages, career_html, evidence_html, is_alum, kitchen_badge, kitchen_crews, people_jsonld, latest
 else:
-    from lineage_evidence import alias_pages, career_html, evidence_html, is_alum, kitchen_badge, kitchen_crews, people_jsonld, latest, public_seed
+    from origin_kitchens import branch_ratings, kitchen_info, site_seed
+    from lineage_evidence import alias_pages, career_html, evidence_html, is_alum, kitchen_badge, kitchen_crews, people_jsonld, latest
 BASE='https://kitchengenome.soulbound.co.kr'
 here=os.path.dirname(os.path.abspath(__file__)); root=os.path.join(here,'..'); web=os.path.join(root,'web')
 with open(os.path.join(root,'data','seed.json'),encoding='utf-8') as seed:
-    d=public_seed(json.load(seed))
+    d=site_seed(json.load(seed))
 K={k['id']:k for k in d['kitchens']}; R=d['restaurants']
+RESTAURANTS={r['id']:r for r in R}
+BY_VENUE={k['restaurant_id']:k for k in K.values() if k.get('restaurant_id')}
 bad=lambda v:v is None or not str(v).strip() or bool(re.search('미확인|미기재',str(v)))
 VS={'confirmed':'식당 확인 완료','contacted':'식당에 확인 요청함 (답변 대기)'}
 CHK='<span class="tag">확인 중</span>'
@@ -73,6 +77,8 @@ def rpage(r):
     rows=[('셰프',c or '미확인'),('출신 주방',(f'<a href="/k/{k["id"]}/">{e(k["name"])}</a>' if k else '미확인')+chk(r,'kitchen')),('직책·기간',e(role(r) or '미기재')+chk(r,'role')),
           ('지역',e(' · '.join(v for v in (r.get('city'),r.get('area')) if not bad(v)) or '미확인')),('요리',e(r.get('cuisine') or '미확인')),
           ('오픈',e(r.get('opened') or '미확인')),]
+    if venue := BY_VENUE.get(r['id']):
+        rows.append(('주방 소개', f'<a href="/k/{venue["id"]}/">{e(venue["name"])}</a>'))
     if r.get('closed_at'): rows.append(('폐업',e(r['closed_at'])))
     if not bad(r.get('michelin')): rows.append(('미쉐린',e(r['michelin'])))
     rows+= [('확인 상태',e(vstat(r))),('자료 확인일',e(latest(r,fallback=d['generated'])))]
@@ -116,11 +122,14 @@ def kpage(k):
     else:
         title=f"{k['name']} 출신 셰프 계보 | 키친 게놈"
         desc=f"{k['name']}({k.get('en','')}) 출신 주방을 소개해요. 출신 셰프가 열거나 이끄는 식당은 아직 수집된 기록이 없어요."
-    if not bad(k.get('michelin')):
+    if k.get('branches'):
+        desc += " 2026 미쉐린 가이드 기준 서울점은 2스타, 뉴욕점은 3스타예요."
+    elif not bad(k.get('michelin')):
         desc+=f" {k['michelin']}."
     lis=''.join(f'<li><a href="/r/{r["id"]}/">{e(r["name"])}</a>{" <span class=tag>폐업</span>" if r.get("closed_at") else ""} · {e(kitchen_crews(r,k["id"]) or "셰프 미확인")}{kitchen_badge(r, k["id"])} · {e(" ".join(v for v in (r.get("area"),r.get("cuisine")) if not bad(v)))}</li>' for r in al)
+    rating=branch_ratings(k) if k.get('branches') else f"""<dt>미쉐린</dt><dd>{e(k.get('michelin') or '미확인')}{(' · '+link(k['michelin_src'],'출처')) if k.get('michelin_src') else ''}</dd>"""
     body=f'''<article class="card"><p class="muted">출신 주방</p><h1>{e(k['name'])} <small class="muted">{e(k.get('en',''))}</small></h1>
-<p class="lead">{e(desc)}</p><dl><dt>미쉐린</dt><dd>{e(k.get('michelin') or '미확인')}{(' · '+link(k['michelin_src'],'출처')) if k.get('michelin_src') else ''}</dd><dt>자료 확인일</dt><dd>{e(latest(k,*al,fallback=d['generated']))}</dd></dl>
+<p class="lead">{e(desc)}</p>{kitchen_info(k, K, RESTAURANTS)}<dl>{rating}<dt>자료 확인일</dt><dd>{e(latest(k,*al,fallback=d['generated']))}</dd></dl>
 <h2>출신 셰프가 열거나 이끄는 식당</h2><ul>{lis or '<li>아직 수집된 기록이 없어요</li>'}</ul>{career_html(k,K)}{aisec(k)}
 <p class="cta"><a class="btn p" href="/#/k/{e(k['id'])}">셰프 DNA 계보도 보기</a> <a class="btn g" href="/directory/">전체 식당 목록</a></p></article>'''
     ld={'@context':'https://schema.org','@type':'Restaurant','@id':BASE+path+'#kitchen','name':k['name'],'alternateName':k.get('en'),'url':BASE+path,

@@ -6,7 +6,7 @@ import json, re, os, sys
 from rr import person, place
 here=os.path.dirname(os.path.abspath(__file__)); P=os.path.join(here,'seed.json')
 sys.path.insert(0, os.path.join(here, '..', 'scripts'))
-from lineage_evidence import public_seed
+from origin_kitchens import site_seed
 
 d=json.load(open(P,encoding='utf-8'))
 M=lambda r:(r.get('michelin_src') or '').replace('/kr/ko/','/kr/en/')
@@ -78,13 +78,15 @@ for k in d['kitchens']:
     k['name_en_official']='michelin' in (k.get('michelin_src') or '')
 if '--public-only' not in sys.argv[1:]:
     json.dump(d,open(P,'w',encoding='utf-8'),ensure_ascii=False,indent=1)
-d = public_seed(d)
+d = site_seed(d)
 
 # Publish quotes from public evidence only. Keep review records and internal
 # source metadata out of the map.
 MAP_FIELDS = ('id', 'name', 'name_en', 'en', 'chef', 'chef_en', 'area', 'city', 'opened', 'closed_at',
               'kitchen', 'michelin', 'michelin_src', 'lineage_src', 'official_source_url',
               'bluer_official_url', 'url', 'press', 'lineage_status', 'career_checking')
+KITCHEN_FIELDS = ('categories', 'category', 'category_en', 'city_en', 'michelin_en', 'branches',
+                  'restaurant_id', 'related_ids', 'parent_ids')
 EDGE_FIELDS = ('kitchen_id', 'chef_name', 'chef_name_en', 'relation', 'period', 'lineage_status', 'career_checking')
 EVIDENCE_FIELDS = ('src', 'kind', 'badge', 'quote')
 with open(os.path.join(here, 'ccw3.ko.json'), encoding='utf-8') as f:
@@ -92,12 +94,26 @@ with open(os.path.join(here, 'ccw3.ko.json'), encoding='utf-8') as f:
 aliases = {entry['restaurant_id']: [entry['name'], *entry['aliases']]
            for entry in guide if entry['restaurant_id']}
 
+kitchen_aliases = {entry['kitchen_id']: [entry['name'], *entry['aliases']] for entry in guide}
+
 def pick(row, fields):
     return {key: row[key] for key in fields if row.get(key) is not None}
 
-def map_row(row):
+def map_row(row, kind):
     result = pick(row, MAP_FIELDS)
-    names = (row.get('prev_names') or []) + aliases.get(row['id'], [])
+    names = row.get('prev_names') or []
+    if kind == 'kitchens':
+        result.update({key: row[key] for key in KITCHEN_FIELDS if row.get(key)})
+        names = names + row.get('aliases', []) + kitchen_aliases.get(row['id'], [])
+        names = [name for name in names if name not in (row['name'], row.get('name_en'))]
+        # Detail pages retain the full bibliography. Avoid repeating long directory URLs.
+        refs = [u for u in row.get('press', []) if u != row.get('michelin_src')]
+        if refs:
+            result['press'] = [next((u for u in refs if not u.startswith('https://namu.wiki/')), refs[0])]
+        else:
+            result.pop('press', None)
+    else:
+        names = names + aliases.get(row['id'], [])
     if names:
         result['aliases'] = list(dict.fromkeys(names))
     if row.get('lineage_evidence'):
@@ -110,7 +126,7 @@ def map_row(row):
                 for edge in row[key]]
     return result
 
-site = {key: [map_row(row) for row in d[key]] for key in ('kitchens', 'restaurants')}
+site = {key: [map_row(row, key) for row in d[key]] for key in ('kitchens', 'restaurants')}
 site['route_aliases'] = d['route_aliases']
 js='window.SEED='+json.dumps(site,ensure_ascii=False,separators=(',', ':'))+';'
 open(os.path.join(here,'..','web','data.js'),'w',encoding='utf-8').write(js)

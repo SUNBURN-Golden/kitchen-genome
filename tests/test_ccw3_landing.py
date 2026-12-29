@@ -25,7 +25,8 @@ def built_site(tmp_path_factory):
     # Exercise the same clean web build that deploy.sh runs, without rewriting the checkout.
     site = tmp_path_factory.mktemp('guide')
     for source in ('data/seed.json', 'data/ccw3.ko.json', 'data/enrich_en.py', 'data/rr.py',
-                   'scripts/build_deploy.py', 'scripts/build_ccw3.py', 'scripts/build_pages.py',
+                   'scripts/build_deploy.py', 'scripts/build_ccw3.py', 'data/top4_replay.json', 'data/ai_review_log.jsonl',
+                   'data/master_origin_kitchens.json', 'scripts/origin_kitchens.py', 'scripts/build_pages.py',
                    'scripts/build_pages_en.py', 'scripts/build_feeds.py', 'scripts/lineage_evidence.py',
                    'scripts/en_terms.py', 'scripts/templates/en_login.html'):
         (site / source).parent.mkdir(exist_ok=True, parents=True)
@@ -156,7 +157,8 @@ def test_korean_sitemap_entry(guide):
 
 def test_import_and_missing_or_unverified_records(tmp_path):
     for name in ('data/seed.json', 'data/ccw3.ko.json', 'scripts/build_ccw3.py',
-                 'scripts/build_pages.py', 'scripts/lineage_evidence.py'):
+                 'data/master_origin_kitchens.json', 'scripts/origin_kitchens.py',
+                 'scripts/build_pages.py', 'scripts/en_terms.py', 'scripts/lineage_evidence.py'):
         (tmp_path / name).parent.mkdir(exist_ok=True)
         shutil.copyfile(ROOT / name, tmp_path / name)
     # Simulate incomplete output in a clean build. Importing must not rebuild the missing pages.

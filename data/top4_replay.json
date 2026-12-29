@@ -1,0 +1,65 @@
+{
+  "seed_sha256": "e354e252b2ef4f5671f75a27cd52bc81796a1314c53a4f98bcab4fadcc80a625",
+  "review_log_sha256": "9be5ddf44551d0ad6c6daa40bbff409365861c45f4e8190dbbff689cb16e6a21",
+  "restaurants": {
+    "rev_6bf539624b39": {
+      "id": "kg-8c4c81158dfd",
+      "origins": [],
+      "career_affiliations": [
+        {
+          "chef_id": "chf_545e82f268d5",
+          "chef_name": "전광식",
+          "chef_name_en": null,
+          "role": "총괄 셰프",
+          "period": null,
+          "relation": "current",
+          "lineage_status": "unverified",
+          "career_checking": [
+            "chef",
+            "role"
+          ],
+          "evidence": [
+            {
+              "kind": "affiliation",
+              "src": "https://famtimes.co.kr/news/articleView.html?idxno=70892",
+              "quote": "비채나는 올해 2월 전광식 셰프를 새로운 총괄셰프로 맞았다.",
+              "badge": "AI 검토"
+            }
+          ]
+        }
+      ],
+      "name": "비채나",
+      "type": "established",
+      "kitchen": null
+    },
+    "rev_c13597fcdcdc": {
+      "id": "kg-b3e40c3f1182",
+      "origins": [],
+      "career_affiliations": [
+        {
+          "chef_id": "chf_1ef5a9d9ca50",
+          "chef_name": "파브리",
+          "chef_name_en": null,
+          "role": null,
+          "period": null,
+          "relation": "current",
+          "lineage_status": "unverified",
+          "career_checking": [
+            "chef"
+          ],
+          "evidence": [
+            {
+              "kind": "affiliation",
+              "src": "https://ggilbo.com/news/articleView.html?idxno=1196453",
+              "quote": "‘파브리키친’ 오너 셰프인 파브리",
+              "badge": "AI 검토"
+            }
+          ]
+        }
+      ],
+      "name": "파브리키친",
+      "type": "established",
+      "kitchen": null
+    }
+  }
+}

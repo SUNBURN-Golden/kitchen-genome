@@ -5,7 +5,7 @@ import subprocess
 from bs4 import BeautifulSoup
 import pytest
 
-from scripts.lineage_evidence import public_seed
+from scripts.origin_kitchens import site_seed
 
 ROOT = Path(__file__).resolve().parents[1]
 WEB = ROOT / 'web'
@@ -15,7 +15,7 @@ BENU = 'kg-87c8ba2adfb7'
 
 def test_directory_counts_only_public_restaurants_and_keeps_status():
     seed = json.loads((ROOT / 'data/seed.json').read_text())
-    rows = public_seed(seed)['restaurants']
+    rows = site_seed(seed)['restaurants']
     total = len(rows)
     linked = sum(bool(r['origins']) for r in rows)
     assert seed['ai_reviewed_unlinked']
@@ -46,7 +46,7 @@ def test_compact_map_data_retains_public_evidence():
     affiliation = next(edge for edge in row['career_affiliations'] if edge['chef_name'] == '이연복')
     assert 'chef' in affiliation['career_checking']
     assert affiliation['evidence'][0]['badge'] == 'AI 검토' and affiliation['evidence'][0]['src']
-    public = public_seed(json.loads((ROOT / 'data/seed.json').read_text()))
+    public = site_seed(json.loads((ROOT / 'data/seed.json').read_text()))
     for kind in ('kitchens', 'restaurants'):
         by_id = {r['id']: r for r in data[kind]}
         for r in public[kind]:
@@ -268,6 +268,10 @@ assert.equal(SHOW_VERDICTS,false);
 assert.equal(SHOW_NEWSLETTER,false);
 assert.equal(districtOf({city:' ',area:''}),T.unconfirmed);
 assert.equal(districtOf({city:'서울'}),EN?'Seoul':'서울');
+const onHits=searchHits('ON');
+assert.equal(onHits.length,12);
+assert.equal(onHits[0].id,'on');
+assert.equal(onHits[0].label,EN?'ON':'레스토랑 온');
 for(const q of ['이스트','와이스트',"Y'east",'Y’east'])assert.ok(searchHits(q).some(hit=>hit.id==='yeast'),q);
 for(const q of ['흑백요리사3','흑백요리사 3','백수저'])assert.equal(searchHits(q)[0].href,'/ccw3/');
 assert.ok(searchHits('GAGGEN').some(h=>h.id==='kg-f95872352f8d'));
@@ -313,3 +317,79 @@ console.log(inspectorHtml());
     assert {a['href'] for a in links} == {'https://sample.test/?a=1&b=2'}
     assert [(a.q.text, [t.text for t in a.select('.tag.ai')]) for a in links] == [
         ('Origin <chef> & "kitchen"', [badge]), ('First quote', []), ('Second quote', [badge])]
+
+
+@pytest.mark.parametrize('lang', ['ko', 'en'])
+def test_kitchen_search_matches_both_approved_names_and_branch_aliases(lang):
+    run_map(lang, r"""
+const master = require('./data/master_origin_kitchens.json');
+for(const row of master.kitchens.filter(k=>k.display_ready)){
+  for(const name of [row.name_ko,row.name_en]){
+    assert.ok(searchHits(name).some(h=>h.kind==='k'&&h.id===row.id),name);
+  }
+}
+for(const id of ['yeast','sosuheon']){
+  const hits=searchHits(K[id].name).filter(h=>h.id===id);
+  assert.equal(hits.length,2);
+  assert.ok(hits.some(h=>h.kind==='k')&&hits.some(h=>h.kind!=='k'));
+}
+for(const q of ['정식당 서울','정식당 뉴욕','Jungsik NYC','Jungsik Seoul']){
+  const hit=searchHits(q).find(h=>h.kind==='k'&&h.id==='jungsik');
+  assert.match(hit.meta,EN?/Seoul 2.*New York 3/:/서울 2스타.*뉴욕 3스타/);
+}
+assert.equal(starLabel('3스타 이력'),'');
+assert.equal(starLabel('과거 3스타'),'');
+""")
+
+
+@pytest.mark.parametrize(('prefix', 'width', 'height'), [('', 1440, 900), ('en/', 390, 844)])
+def test_marker_placement_filters_and_empty_kitchen(map_page, prefix, width, height):
+    page = map_page
+    page.set_viewport_size({'width': width, 'height': height})
+    page.goto(f'https://map.test/{prefix}index.html')
+    page.evaluate('document.fonts.ready')
+    assert page.locator('html').get_attribute('data-theme') == 'dark'
+    for group, count in [('', 67), ('ccw3', 10), ('white', 42), ('stars', 17), ('seoul', 8)]:
+        page.locator(f'[data-filter="{group}"]').click()
+        hubs = page.locator('#nodes .hub')
+        assert hubs.count() == count
+        assert hubs.evaluate_all("""nodes=>nodes.every(node=>{
+            const {x,y,width,height}=node.getBoundingClientRect();
+            return document.elementFromPoint(x+width/2,y+height/2)?.closest('.node')===node;
+        })"""), group
+    page.locator('#q').fill('이스트')
+    page.locator('#suggest [data-kind=k][data-id=yeast]').click()
+    assert page.url.endswith('#/k/yeast')
+    inspector = page.locator('#sheet-body' if prefix else '#inspector')
+    assert inspector.locator(f'a[href="/{prefix}r/yeast/"]').count() == 1
+    assert ('No restaurants recorded yet.' if prefix else '아직 수집된 식당 기록이 없어요.') in inspector.inner_text()
+    assert not inspector.locator('[data-focus]').count()
+    if prefix:
+        page.locator('.sheet-close').click()
+    page.locator('#theme-btn').click()
+    assert page.locator('html').get_attribute('data-theme') == 'light'
+    page.locator('#zreset').click()
+    assert page.locator('.node.hub').count() == 67
+
+
+def test_shared_restaurant_uses_local_coordinates_and_one_saved_id(map_page):
+    page = map_page
+    page.set_viewport_size({'width': 1440, 'height': 900})
+    page.goto('https://map.test/index.html')
+    page.evaluate("""() => {
+        const r=restaurantById.get('vinho');
+        r.origins.push({...r.origins[0],kitchen_id:'evett'});
+        redraw();
+    }""")
+    buttons = page.locator('.node.rest[data-id=vinho]')
+    assert set(buttons.evaluate_all("items=>items.map(b=>b.dataset.kid)")) == {'mingles', 'evett'}
+    assert len(set(buttons.evaluate_all("items=>items.map(b=>b.style.left+','+b.style.top)"))) == 2
+    page.locator('.node.rest[data-id=vinho][data-kid=evett]').click()
+    assert page.url.endswith('#/r/vinho')
+    page.locator('#inspector [data-save]').click()
+    assert page.evaluate('savedIds()') == ['vinho']
+    page.locator('#inspector [data-focus=evett]').click()
+    assert page.locator('.node.hub').count() == 1
+    assert buttons.count() == 1
+    page.locator('#zreset').click()
+    assert buttons.count() == 2
