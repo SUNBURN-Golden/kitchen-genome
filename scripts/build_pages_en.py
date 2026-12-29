@@ -18,7 +18,8 @@ for restaurant in R:
 kn=lambda k:k.get('name_en') or k.get('en') or k['name']
 def kof(r): return K.get(r.get('kitchen'))
 def area(r):
-    a=AREA.get(r.get('area')); return a or CITY.get(r.get('city')) or r.get('city')
+    city=(r.get('city') or '').strip()
+    return AREA.get(r.get('area')) or (CITY.get(city,city) if city not in ('미확인','미기재') else None)
 def cuisine(r): return CUISINE.get(r.get('cuisine'))
 def role(r): return ROLE.get(r.get('role'))
 def opened(r):
@@ -131,16 +132,16 @@ def alumni_label(k, *, home=False):
         return f"{count} alumni restaurants" if count else "no alumni restaurants recorded yet"
     return str(count) if count else "No records yet"
 def dirpage():
-    kp='/directory/'; desc=f"All {len(R)} restaurants opened or led by alumni of {len(K)} top Seoul kitchens, grouped by where the chef trained."
-    sec=''.join(f'<section class="card"><h2><a href="/en/k/{k["id"]}/">{e(kn(k))}</a> <small class="muted">{alumni_label(k)}</small></h2><ul>'+''.join(f'<li><a href="/en/r/{r["id"]}/">{e(r["name_en"])}</a>'+(f' · {e(crew)}' if (crew:=kitchen_crews(r,k["id"],True)) else '')+kitchen_badge(r, k['id'], True)+'</li>' for r in R if is_alum(r, k['id']))+'</ul></section>' for k in d['kitchens'])
     other = [r for r in R if not r['origins']]
+    kp='/directory/'; desc=f"We’ve recorded origin kitchens for {len(R)-len(other)} of the {len(R)} restaurants in this directory."
+    sec=''.join(f'<section class="card"><h2><a href="/en/k/{k["id"]}/">{e(kn(k))}</a> <small class="muted">{alumni_label(k)}</small></h2><ul>'+''.join(f'<li><a href="/en/r/{r["id"]}/">{e(r["name_en"])}</a>'+(f' · {e(crew)}' if (crew:=kitchen_crews(r,k["id"],True)) else '')+kitchen_badge(r, k['id'], True)+'</li>' for r in R if is_alum(r, k['id']))+'</ul></section>' for k in d['kitchens'])
     if other:
-        sec += '<section class="card"><h2>Other restaurants</h2><ul>' + ''.join(
+        sec += '<section class="card"><h2>Origin kitchen not yet recorded</h2><ul>' + ''.join(
             f'<li><a href="/en/r/{r["id"]}/">{e(r["name_en"])}</a></li>' for r in other) + '</ul></section>'
     body=f'<h1>Directory</h1><p class="lead">{e(desc)}</p>{sec}'
-    return '/en'+kp,page(kp,'Seoul Chef Lineage Directory — Restaurants by Alumni of Top Kitchens | Kitchen Genome',desc,body,{'@context':'https://schema.org','@type':'CollectionPage','name':'Kitchen Genome directory','url':BASE+'/en'+kp,'inLanguage':'en'})
+    return '/en'+kp,page(kp,'Restaurant Directory and Chef Lineage | Kitchen Genome',desc,body,{'@context':'https://schema.org','@type':'CollectionPage','name':'Kitchen Genome directory','url':BASE+'/en'+kp,'inLanguage':'en'})
 def home():
-    desc=f"Who trained where, and which restaurants they opened or lead: {len(R)} restaurants by alumni of {len(K)} acclaimed kitchens such as Mingles, Jungsik and Mosu, each with sources."
+    desc=f"Explore {len(R)} restaurants and trace chefs’ paths from {len(K)} kitchens including Mingles, Jungsik and Mosu, with sources for recorded connections."
     ks=''.join(f'<li><a href="/en/k/{k["id"]}/">{e(kn(k))}</a> · {alumni_label(k, home=True)}</li>' for k in d['kitchens'])
     html=f'''<!doctype html>
 <html lang="en" data-theme="dark">
@@ -190,6 +191,7 @@ def home():
             <a class="on" href="/en/" hreflang="en">EN</a>
           </span>
           <a href="/en/directory/">Directory</a>
+          <button type="button" id="saved-btn" aria-controls="saved-drawer" aria-expanded="false">Saved</button>
           <button type="button" class="theme-btn" id="theme-btn">Light</button>
         </nav>
       </div>

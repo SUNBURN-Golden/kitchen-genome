@@ -31,7 +31,20 @@ def test_career_checking_label_rendered(tmp_path):
         assert 'noindex' not in html
 
 
-def test_spa_badge_prefers_checking():
+def test_spa_badge_checks_employment_separately_from_role_and_period():
     js = open(os.path.join(ROOT, 'web', 'app.js'), encoding='utf-8').read()
-    assert "const badge=r=>(r.career_checking||[]).length?'<span class=\"tag\">확인 중</span>'" in js
-    assert 'const SHOW_VERDICTS=false;' in js and 'const SHOW_NEWSLETTER=false;' in js
+    setup = """
+const assert = require('node:assert/strict');
+global.window = {};
+global.document = {documentElement:{lang:'ko'},readyState:'loading',addEventListener(){}};
+"""
+    checks = """
+assert.equal(SHOW_VERDICTS, false);
+assert.equal(SHOW_NEWSLETTER, false);
+for (const field of ['chef', 'kitchen', 'role', 'period']) {
+  const edge = {lineage_status:'verified',career_checking:[field]};
+  const checking = field === 'chef' || field === 'kitchen';
+  assert.equal(badgeUi(edge), checking ? '<span class="tag">확인 중</span>' : '<span class="tag v">출처 확인</span>');
+}
+"""
+    subprocess.run(['node', '-'], input=setup + js + checks, text=True, check=True)

@@ -7,9 +7,7 @@ if [ -z "${CLOUDFLARE_API_TOKEN:-}" ] && [ -f /home/box/.secrets/cloudflare_page
   export CLOUDFLARE_API_TOKEN="$(tr -d '\r\n' < /home/box/.secrets/cloudflare_pages_token)"
 fi
 mkdir -p node_modules/.cache/wrangler
-python3 scripts/build_pages.py
-python3 scripts/build_pages_en.py
-python3 scripts/build_feeds.py
+python3 scripts/build_deploy.py --web-only
 npx -y wrangler pages deploy web --project-name kitchengenome --branch "${1:-main}" --commit-dirty=true
 for u in https://kitchengenome.pages.dev https://kitchengenome.soulbound.co.kr https://kitchengenome.soulbound.co.kr/api/me; do
   echo "$u $(curl -s -o /tmp/kg.html -w '%{http_code}' "$u") $(head -c 120 /tmp/kg.html | tr '\n' ' ')"

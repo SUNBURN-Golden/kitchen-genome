@@ -1,0 +1,179 @@
+{
+  "checked_on": "2026-12-29",
+  "premiere": "2027-01-05",
+  "sources": {
+    "netflix": "https://about.netflix.com/en/news/culinary-class-wars-s3-premieres-january-5-2027",
+    "trailer": "https://www.youtube.com/watch?v=YiEHZf-4YI4",
+    "mbc": "https://m.imbc.com/enews/view/528890",
+    "vogue": "https://www.vogue.co.kr/2026/12/23/%ED%9D%91%EB%B0%B1%EC%9A%94%EB%A6%AC%EC%82%AC-3-%EB%B0%B1%EC%88%98%EC%A0%80-%EC%8B%9D%EB%8B%B9-10%EA%B3%B3/",
+    "gaggen": "https://gaggenseoul.com/",
+    "michelin_gaggen": "https://guide.michelin.com/kr/ko/seoul-capital-area/kr-seoul/restaurant/gaggen"
+  },
+  "entries": [
+    {
+      "name": "스와니예",
+      "district": "서울 강남구",
+      "kitchen_id": "soigne",
+      "restaurant_id": "soigne_r",
+      "aliases": [
+        "Soigné",
+        "Soigne"
+      ],
+      "blurb": "이준 셰프가 이끄는 컨템퍼러리 레스토랑이에요.",
+      "chefs": [
+        "이준"
+      ],
+      "sources": [
+        "vogue"
+      ]
+    },
+    {
+      "name": "에빗",
+      "district": "서울 강남구",
+      "kitchen_id": "evett",
+      "restaurant_id": "evett_r",
+      "aliases": [
+        "Evett"
+      ],
+      "blurb": "조셉 리저우드 셰프가 한국 식재료로 코스 요리를 선보여요.",
+      "chefs": [
+        "조셉 리저우드"
+      ],
+      "sources": [
+        "vogue"
+      ]
+    },
+    {
+      "name": "목란",
+      "district": "서울 서대문구",
+      "kitchen_id": "mokran",
+      "restaurant_id": "kg-449bc361bfc8",
+      "aliases": [
+        "Mokran"
+      ],
+      "blurb": "이연복 셰프가 연 연희동의 중식당이에요. 동파육과 멘보샤로 알려져 있어요.",
+      "chefs": [
+        "이연복"
+      ],
+      "sources": [
+        "vogue"
+      ]
+    },
+    {
+      "name": "홍보각",
+      "district": "서울 강남구",
+      "kitchen_id": "hongbokak",
+      "restaurant_id": null,
+      "aliases": [
+        "Hong Bo Gak"
+      ],
+      "blurb": "여경래 셰프가 이끄는 중식당이에요. 광둥과 쓰촨 요리를 선보여요.",
+      "chefs": [
+        "여경래"
+      ],
+      "sources": [
+        "vogue"
+      ]
+    },
+    {
+      "name": "비채나",
+      "district": "서울 송파구",
+      "kitchen_id": "bicena",
+      "restaurant_id": null,
+      "aliases": [
+        "Bicena"
+      ],
+      "blurb": "잠실에서 서울 풍경과 함께 한식을 맛볼 수 있는 곳이에요.",
+      "chefs": [],
+      "sources": [
+        "vogue"
+      ]
+    },
+    {
+      "name": "레스쁘아",
+      "district": "서울 강남구",
+      "kitchen_id": "lespoir",
+      "restaurant_id": null,
+      "aliases": [
+        "레스쁘아 뒤 이브",
+        "L'Espoir du Hibou"
+      ],
+      "blurb": "뉴욕과 서울의 호텔 주방을 거친 임기학 셰프가 연 프렌치 레스토랑이에요.",
+      "chefs": [
+        "임기학"
+      ],
+      "sources": [
+        "vogue"
+      ]
+    },
+    {
+      "name": "강민철 레스토랑",
+      "district": "서울 강남구",
+      "kitchen_id": "kang-minchul-restaurant",
+      "restaurant_id": null,
+      "aliases": [
+        "Kang Minchul Restaurant"
+      ],
+      "blurb": "강민철 셰프가 프랑스 요리의 고전적인 조리법을 코스에 담아내요.",
+      "chefs": [
+        "강민철"
+      ],
+      "sources": [
+        "vogue"
+      ]
+    },
+    {
+      "name": "가겐",
+      "district": "서울 강남구",
+      "kitchen_id": "gagen",
+      "restaurant_id": "kg-f95872352f8d",
+      "aliases": [
+        "가겐 바이 최준호",
+        "GAGGEN",
+        "GAGGEN by Choi Junho"
+      ],
+      "blurb": "최현아 셰프는 도쿄의 칸다에서, 원진희 셰프는 쿠로기에서 일했어요. 두 사람은 청담동에서 함께 가이세키를 선보여요.",
+      "chefs": [
+        "최현아",
+        "원진희"
+      ],
+      "sources": [
+        "gaggen",
+        "michelin_gaggen",
+        "vogue"
+      ]
+    },
+    {
+      "name": "이스트",
+      "district": "서울 강남구",
+      "kitchen_id": "yeast",
+      "restaurant_id": "yeast",
+      "aliases": [
+        "와이스트",
+        "Y'east",
+        "Y’east"
+      ],
+      "blurb": "와이스트(Y’east)로도 불려요. 조영동 셰프가 카야 토스트 같은 친숙한 음식에서 아이디어를 얻어 한입 요리를 선보여요.",
+      "chefs": [
+        "조영동"
+      ],
+      "sources": [
+        "vogue"
+      ]
+    },
+    {
+      "name": "삼원가든",
+      "district": "서울 강남구",
+      "kitchen_id": "samwon-garden",
+      "restaurant_id": null,
+      "aliases": [
+        "Samwon Garden"
+      ],
+      "blurb": "양념갈비와 생갈비로 알려진 한식당이에요. 언주로에 있어요.",
+      "chefs": [],
+      "sources": [
+        "vogue"
+      ]
+    }
+  ]
+}

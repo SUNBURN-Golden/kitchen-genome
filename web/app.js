@@ -1,20 +1,32 @@
 // 판정(과대평가/저평가)은 데이터가 모일 때까지 비공개. true로 바꾸면 카드·배지·필터·#/gap이 다시 보여요.
 const SHOW_VERDICTS=false;
 const SHOW_NEWSLETTER=false;
-const {kitchens,restaurants,sources,route_aliases={}}=window.SEED||{kitchens:[],restaurants:[],sources:{}};
+const {kitchens,restaurants,route_aliases={}}=window.SEED||{kitchens:[],restaurants:[]};
 const K=Object.fromEntries(kitchens.map(k=>[k.id,k]));
 const $=s=>document.querySelector(s);
 const esc=s=>(s??'').toString().replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const origins=r=>r.origins||(r.kitchen?[{kitchen_id:r.kitchen,chef_name:r.chef,role:r.role,period:r.period,
- lineage_status:r.lineage_status,career_checking:r.career_checking,evidence:r.lineage_evidence}]:[]);
+const legacyOrigin=r=>({kitchen_id:r.kitchen,chef_name:r.chef,chef_name_en:r.chef_en,role:r.role,period:r.period,
+ lineage_status:r.lineage_status,career_checking:r.career_checking,evidence:r.lineage_evidence});
+const origins=r=>r.origins||(r.kitchen?[legacyOrigin(r)]:[]);
+const careers=r=>[...origins(r),...(r.career_affiliations||[])];
 const member=(r,kid)=>origins(r).some(o=>o.kitchen_id===kid);
 const alumni=restaurants.filter(r=>origins(r).length);
-const ver=r=>r.lineage_status==='verified';
-const badge=r=>(r.career_checking||[]).length?'<span class="tag">확인 중</span>':ver(r)?'<span class="tag v">출처 확인</span>':r.lineage_status==='unverified'?'<span class="tag">미검증</span>':r.lineage_status==='conflict'?'<span class="tag">출처 상충</span>':r.lineage_status==='related'?'<span class="tag">관련 이력</span>':'';
-const badgeUi=r=>{
- if(!EN)return badge(r);
- return (r.career_checking||[]).length?'<span class="tag">Checking</span>':ver(r)?'<span class="tag v">Source verified</span>':r.lineage_status==='unverified'?'<span class="tag">Unverified</span>':r.lineage_status==='conflict'?'<span class="tag">Conflicting sources</span>':r.lineage_status==='related'?'<span class="tag">Related</span>':'';
-};
+// Match lineage_evidence.is_verified: role and period checks are separate from employment.
+const affiliationChecking=r=>(r.career_checking||[]).some(field=>field==='chef'||field==='kitchen');
+const ver=r=>r.lineage_status==='verified'&&!affiliationChecking(r);
+function careerStatus(r,english){
+ if(affiliationChecking(r))return english?'Checking':'확인 중';
+ if(ver(r))return english?'Source verified':'출처 확인';
+ if(r.lineage_status==='unverified')return english?'Unverified':'미검증';
+ if(r.lineage_status==='conflict')return english?'Conflicting sources':'출처 상충';
+ if(r.lineage_status==='related')return english?'Related':'관련 이력';
+ return '';
+}
+function badge(r,english=false){
+ const label=careerStatus(r,english);
+ return label?`<span class="tag${ver(r)?' v':''}">${label}</span>`:'';
+}
+const badgeUi=r=>badge(r,EN);
 const AREA={강남:'Gangnam-gu, Seoul',금호동:'Geumho-dong, Seoul',논현:'Nonhyeon-dong, Seoul',뉴욕:'New York','명동 (르메르디앙)':'Myeong-dong, Seoul (Le Méridien)','명동 (호텔)':'Myeong-dong, Seoul (hotel)',북촌:'Bukchon, Seoul',서초:'Seocho-gu, Seoul',성수:'Seongsu-dong, Seoul','성수(왕십리로)':'Seongsu-dong, Seoul (Wangsimni-ro)',신사:'Sinsa-dong, Seoul',역삼:'Yeoksam-dong, Seoul',울산:'Ulsan','잠실·삼성·판교':'Jamsil, Samseong and Pangyo',정동:'Jeong-dong, Seoul',창성동:'Changseong-dong, Seoul',청담:'Cheongdam-dong, Seoul','청담(선릉로)':'Cheongdam-dong, Seoul (Seolleung-ro)',한남:'Hannam-dong, Seoul','한남/이태원':'Hannam-dong / Itaewon, Seoul'};
 const CITY={서울:'Seoul',뉴욕:'New York',울산:'Ulsan',부산:'Busan'};
 function sourceUrl(u){
@@ -22,10 +34,11 @@ function sourceUrl(u){
  try{const p=new URL(u);return /^https?:$/.test(p.protocol)&&!p.username&&!p.password?u:''}catch{return ''}
 }
 const link=(u,t)=>sourceUrl(u)?`<a href="${esc(u)}" target="_blank" rel="noopener">${t||'출처'}</a>`:'<span>출처 없음</span>';
+const aiBadge=(english=false)=>`<span class="tag ai">${english?'AI-reviewed':'AI 검토'}</span>`;
 function lineageEvidence(r){
  const labels={lineage:'출신 주방',affiliation:'개업·재직',location:'지역'};
  const items=(r.lineage_evidence||[]).filter(x=>x.quote&&sourceUrl(x.src));
- return items.length?`<ul>${items.map(x=>`<li>${labels[x.kind]||'근거'}${x.badge==='AI 검토'?' <span class="tag ai">AI 검토</span>':''} · “${esc(x.quote)}” (${link(x.src)})</li>`).join('')}</ul>`:'';
+ return items.length?`<ul>${items.map(x=>`<li>${labels[x.kind]||'근거'}${x.badge==='AI 검토'?' '+aiBadge():''} · “${esc(x.quote)}” (${link(x.src)})</li>`).join('')}</ul>`:'';
 }
 const news=()=>!SHOW_NEWSLETTER?"":`<section class="card" id="news"><h2 style="margin-top:0">뉴스레터</h2><p class="muted">새로 문 연 계보 식당과 셰프 이동 소식을 한 주에 한 번 보내 드려요. 지금은 준비 중이에요.</p><div class="news"><input type="email" placeholder="이메일 주소" aria-label="이메일 주소" disabled><button class="btn p" disabled>구독하기</button></div></section>`;
 
@@ -35,19 +48,19 @@ const T=EN?{
  all:'All',legend:'Alumni count · by origin kitchen',open:'Open',close:'Close',save:'Save',savedOn:'Saved',
  focus:k=>`Focus ${k} lineage`,detail:'Open detail page →',chef:'Chef',district:'District',opened:'Opened',
  sources:'Sources',from:k=>`— From ${k}`,kitchen:'Origin kitchen',alumni:'Alumni restaurants',
- verified:'Verified sources',empty:'No restaurants recorded yet.',none:'No saved restaurants yet.',
+ empty:'No restaurants recorded yet.',none:'No saved restaurants yet.',
  sheet:(n,k)=>`${n} · ${k} lineage`,unconfirmed:'Not confirmed',closed:'Closed',michelin:'MICHELIN',
- selectedR:'Selected restaurant',selectedK:'Selected kitchen',lineageSources:'Lineage sources',
- siblings:'From the same kitchen',cityFallback:'Seoul'
+ selectedR:'Selected restaurant',selectedK:'Selected kitchen',career:'Career history',
+ more:n=>`More references (${n})`,siblings:'From the same kitchen'
 }:{
- search:'셰프나 식당 찾기',dir:'디렉터리',saved:'저장',dark:'다크',light:'라이트',
+ search:'셰프나 식당 찾기',dir:'디렉터리',saved:'저장 목록',dark:'다크',light:'라이트',
  all:'전체',legend:'계보 식당 수 · 출발 주방별',open:'열기',close:'닫기',save:'저장',savedOn:'저장됨',
  focus:k=>`${k} 계보만 보기`,detail:'상세 페이지 열기 →',chef:'셰프',district:'지역',opened:'개업',
  sources:'출처',from:k=>`— ${k}에서 이어진 계보`,kitchen:'출발 주방',alumni:'계보 식당',
- verified:'확인된 출처',empty:'아직 수집된 식당 기록이 없어요.',none:'저장한 식당이 아직 없어요.',
+ empty:'아직 수집된 식당 기록이 없어요.',none:'저장한 식당이 아직 없어요.',
  sheet:(n,k)=>`${n} · ${k} 계보`,unconfirmed:'미확인',closed:'폐업',michelin:'미쉐린',
- selectedR:'선택한 식당',selectedK:'선택한 주방',lineageSources:'계보 출처',
- siblings:'같은 주방에서 나온 식당',cityFallback:'서울'
+ selectedR:'선택한 식당',selectedK:'선택한 주방',career:'셰프 근무 이력',
+ more:n=>`근거 ${n}건 더 보기`,siblings:'같은 주방에서 나온 식당'
 };
 const HUE={mosu:'#B82600',mingles:'#C85A0E',jungsik:'#B57600',soigne:'#8A6D00',onjium:'#2B6B4F',kwonsooksoo:'#255C8A',
  layeon:'#6E4B3A',gaon:'#2B6B4F',evett:'#255C8A',mitou:'#6E4B3A',allen:'#2B6B4F',allaprima:'#255C8A',sushicho:'#6E4B3A'};
@@ -65,13 +78,47 @@ const rName=r=>EN?(r.name_en||r.name):r.name;
 const chefName=r=>EN?(r.chef_en||r.chef):r.chef;
 const hueOf=id=>document.documentElement.dataset.theme==='light'?(HUE[id]||'#6E4B3A'):(DARK_HUE[id]||'#e06c1a');
 const alumniOf=kid=>alumni.filter(a=>member(a,kid));
-const srcList=r=>{
- const out=[];const add=u=>{u=sourceUrl(u);if(u&&!out.includes(u))out.push(u)};
- add(r.lineage_src);add(r.michelin_src);add(r.official_source_url);add(r.bluer_official_url);add(r.url);
- (r.press||[]).forEach(add);(r.lineage_evidence||[]).forEach(x=>add(x.src));
- origins(r).forEach(o=>(o.evidence||[]).forEach(x=>add(x.src)));
- return out;
-};
+function srcList(row,...related){
+ const claims=[], plain=new Set();
+ for(const r of [row,...related]){
+  const edges=careers(r);
+  // public_seed copies curated evidence onto the origin without a projected relation.
+  let legacy=edges.find(e=>e.kitchen_id&&e.kitchen_id===r.kitchen&&!e.relation);
+  if(!legacy&&r.lineage_evidence?.length){
+   legacy=legacyOrigin(r);
+   edges.push(legacy);
+  }
+  for(const edge of edges){
+   const refs=[...(edge.evidence||[])];
+   if(edge===legacy){
+    refs.push(...(r.lineage_evidence||[]));
+    if(r.lineage_src&&!refs.some(ref=>ref.src===r.lineage_src))refs.unshift({src:r.lineage_src});
+   }
+   // A review belongs to this claim and quote, even when another claim cites the same URL.
+   const unique=new Map();
+   for(const ref of refs){
+    if(!sourceUrl(ref.src))continue;
+    unique.set(JSON.stringify([ref.src,ref.kind,ref.quote,ref.badge]),ref);
+   }
+   claims.push({edge,venue:r===row?'':rName(r),refs:[...unique.values()]});
+  }
+  for(const url of [r.lineage_src,r.michelin_src,r.official_source_url,r.bluer_official_url,r.url,...(r.press||[])]){
+   if(sourceUrl(url))plain.add(url);
+  }
+ }
+ // Lead with the selected search result, then show lineage before other affiliations.
+ const priority=({edge})=>edge===state.sel.edge?0:edge.kitchen_id?1:2;
+ claims.sort((a,b)=>priority(a)-priority(b));
+ // Share only the source number across claims. Number in display order.
+ const numbers=new Map();
+ function numbered(ref){
+  if(!numbers.has(ref.src))numbers.set(ref.src,numbers.size+1);
+  return {...ref,number:numbers.get(ref.src)};
+ }
+ for(const claim of claims)claim.refs=claim.refs.map(numbered);
+ const links=[...plain].filter(src=>!numbers.has(src)).map(src=>numbered({src}));
+ return {claims,links,count:numbers.size};
+}
 const starLabel=m=>{
  m=m||'';
  if(/3\s*스타|3\s*star/i.test(m))return EN?'3 MICHELIN stars':'미쉐린 3스타';
@@ -82,11 +129,9 @@ const starLabel=m=>{
  return '';
 };
 const openedOf=r=>{const m=String(r.opened||'').match(/\d{4}(?:-\d{2})?/);return m?m[0]:T.unconfirmed};
-const districtOf=r=>{
- if(EN) return AREA[r.area]||CITY[r.city]||[r.area,r.city].filter(v=>v&&v!=='미확인').join(' · ')||T.unconfirmed;
- return [r.area,r.city].filter(v=>v&&v!=='미확인').join(' · ')||T.unconfirmed;
-};
-const cityOf=r=>EN?(CITY[r.city]||r.city||T.cityFallback):(r.city&&r.city!=='미확인'?r.city:T.cityFallback);
+const knownPlace=v=>v&&v.trim()&&!/미확인|미기재/.test(v)?v.trim():'';
+const cityOf=r=>knownPlace(EN?CITY[r.city]||r.city:r.city);
+const districtOf=r=>(EN&&AREA[r.area])||[knownPlace(r.area),cityOf(r)].filter(Boolean).join(' · ')||T.unconfirmed;
 function hostLabel(u){
  try{
   const host=new URL(u).hostname.replace(/^www\./,'');
@@ -319,8 +364,8 @@ function paint(){
  nudgeClear();
 }
 
-function select(kind,id,focus){
- state.sel={type:kind,id};
+function select(kind,id,focus,edge){
+ state.sel={type:kind,id,edge};
  if(kind==='k') state.filter=id;
  layout(); collide(state.scale);
  if(focus) focusNode(kind==='k'?'k:'+id:'r:'+id);
@@ -329,9 +374,22 @@ function select(kind,id,focus){
  history.replaceState(null,'',`${pathPrefix}/#/${kind}/${id}`);
 }
 
-function sourceRows(urls){
- if(!urls.length)return '';
- return `<section class="src-block"><h2>${esc(T.lineageSources)}</h2><div class="src-rows">${urls.map((u,i)=>`<a class="src-row" href="${esc(u)}" target="_blank" rel="noopener"><span>${String(i+1).padStart(2,'0')}</span><em>${esc(hostLabel(u))}</em></a>`).join('')}</div></section>`;
+function referenceLinks(refs,limit){
+ if(!refs.length)return '';
+ const links=refs.map(({src,badge,quote,number})=>`<a class="src-row" href="${esc(src)}" target="_blank" rel="noopener">
+  <span>${String(number).padStart(2,'0')}</span><em>${esc(hostLabel(src))}</em>${badge==='AI 검토'?aiBadge(EN):''}
+  ${quote?`<q>${esc(quote)}</q>`:''}</a>`);
+ const more=links.length>limit?`<details><summary>${T.more(links.length-limit)}</summary>
+  <div class="src-rows">${links.slice(limit).join('')}</div></details>`:'';
+ return `<div class="src-rows">${links.slice(0,limit).join('')}${more}</div>`;
+}
+function sourceRows({claims,links}){
+ const history=claims.map(({edge,venue,refs})=>{
+  const label=[venue,careerLabel(edge)].filter(Boolean).join(' · ');
+  return `<article class="career-claim"><h3>${esc(label)}</h3>${referenceLinks(refs,2)}</article>`;
+ });
+ return (history.length?`<section class="src-block"><h2>${esc(T.career)}</h2>${history.join('')}</section>`:'')+
+  (links.length?`<section class="src-block"><h2>${esc(T.sources)}</h2>${referenceLinks(links,4)}</section>`:'');
 }
 function specRows(rows){
  return `<dl class="spec">${rows.map(([k,v])=>`<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>`;
@@ -340,8 +398,7 @@ function inspectorHtml(){
  if(state.sel.type==='k'){
   const k=K[state.sel.id]; if(!k)return '';
   const list=alumniOf(k.id);
-  const srcs=[]; list.forEach(r=>srcList(r).forEach(u=>{if(!srcs.includes(u))srcs.push(u)}));
-  if(k.michelin_src&&sourceUrl(k.michelin_src)&&!srcs.includes(k.michelin_src)) srcs.push(k.michelin_src);
+  const srcs=srcList(k,...list);
   const color=hueOf(k.id);
   const star=starLabel(k.michelin);
   return `<div class="insp" style="--cluster:${color}">
@@ -351,11 +408,11 @@ function inspectorHtml(){
     <div class="insp-title-row"><h1 class="insp-title">${esc(kName(k))}</h1></div>
     <p class="insp-sub">${esc(EN?(k.name||''):(k.name_en||k.en||''))}</p>
     ${star?`<span class="badge star">${esc(star)}</span>`:''}
-    ${specRows([[T.alumni,String(list.length)],[T.verified,String(srcs.length)],[T.michelin,k.michelin||T.unconfirmed]])}
-    ${sourceRows(srcs.slice(0,8))}
+    ${specRows([[T.alumni,String(list.length)],[T.sources,String(srcs.count)],[T.michelin,k.michelin||T.unconfirmed]])}
     <section class="src-block"><h2>${esc(T.alumni)}</h2>
     ${list.length?`<div class="sibs">${list.map(r=>`<button type="button" data-jump="${esc(r.id)}">${esc(rName(r))}</button>`).join('')}</div>`:`<p class="muted">${esc(T.empty)}</p>`}
     </section>
+    ${sourceRows(srcs)}
    </div>
    <div class="insp-foot"><button type="button" class="focus-cta" data-focus="${esc(k.id)}">${esc(T.focus(kName(k)))}</button>
    <a class="detail-link" href="${pathPrefix}/k/${esc(k.id)}/">${esc(T.detail)}</a></div>
@@ -369,16 +426,17 @@ function inspectorHtml(){
  const saved=savedIds().includes(r.id);
  const star=starLabel(r.michelin);
  const color=k?hueOf(k.id):'#C85A0E';
- const sub=`${EN?(r.name_en||r.name): (r.name_en||'')} · ${cityOf(r)}`.replace(/^ · /,'');
+ const sub=[EN?r.name:r.name_en,cityOf(r),r.closed_at&&T.closed].filter(Boolean).join(' · ');
+ const srcs=srcList(r);
  return `<div class="insp" style="--cluster:${color}">
   <div class="insp-head"><span>${esc(T.selectedR)}</span><a class="insp-go" href="${pathPrefix}/r/${esc(r.id)}/" aria-label="${esc(T.detail)}">›</a></div>
   <div class="insp-body">
    <p class="insp-kicker"><i></i>${esc(k?T.from(kName(k)):'')}</p>
    <div class="insp-title-row"><h1 class="insp-title">${esc(rName(r))}</h1><button type="button" class="save-ico" data-save="${esc(r.id)}" aria-pressed="${saved}">${saved?esc(T.savedOn):esc(T.save)}</button></div>
-   <p class="insp-sub">${esc(sub)}${r.closed_at?` · ${esc(T.closed)}`:''}</p>
+   <p class="insp-sub">${esc(sub)}</p>
    ${star?`<span class="badge star">${esc(star)}</span>`:''}
-   ${specRows([[T.chef,chefName(r)||T.unconfirmed],[T.district,districtOf(r)],[T.opened,openedOf(r)],[T.sources,String(srcList(r).length)]])}
-   ${sourceRows(srcList(r))}
+   ${specRows([[T.chef,chefName(r)||T.unconfirmed],[T.district,districtOf(r)],[T.opened,openedOf(r)],[T.sources,String(srcs.count)]])}
+   ${sourceRows(srcs)}
    ${sibs.length?`<section class="src-block"><h2>${esc(T.siblings)}</h2><div class="sibs">${sibs.map(s=>`<button type="button" data-jump="${esc(s.id)}">${esc(rName(s))}</button>`).join('')}</div></section>`:''}
   </div>
   <div class="insp-foot">${k?`<button type="button" class="focus-cta" data-focus="${esc(k.id)}">${esc(T.focus(kName(k)))}</button>`:''}
@@ -405,7 +463,7 @@ function renderInspector(){
  if(sum){
   if(state.sel.type==='k'&&K[state.sel.id]) sum.textContent=T.sheet(kName(K[state.sel.id]),kName(K[state.sel.id]));
   else{const r=restaurants.find(x=>x.id===state.sel.id); const k=r&&K[(origins(r)[0]||{}).kitchen_id||r.kitchen];
-   sum.textContent=r?T.sheet(rName(r),k?kName(k):''):'Kitchen Genome'}
+   sum.textContent=k?T.sheet(rName(r),kName(k)):r?rName(r):'Kitchen Genome'}
  }
 }
 function renderChips(){
@@ -425,6 +483,7 @@ function renderLegend(){
 }
 function renderSaved(){
  const d=$('#saved-drawer'); if(!d)return;
+ const button=$('#saved-btn'); if(button)button.setAttribute('aria-expanded',String(state.savedOpen));
  d.hidden=!state.savedOpen;
  if(!state.savedOpen)return;
  const ids=savedIds();
@@ -435,30 +494,54 @@ function renderSaved(){
  d.querySelectorAll('[data-jump]').forEach(b=>b.onclick=()=>{state.savedOpen=false;select('r',b.dataset.jump,true)});
 }
 
+const careerRank=edge=>(ver(edge)?2:0)+(edge.relation==='current'?1:0);
+function careerLabel(edge){
+ const name=(EN&&edge.chef_name_en)||edge.chef_name||edge.chef_name_en;
+ const kitchen=K[edge.kitchen_id];
+ const relation=EN?{former:'Former staff',current:ver(edge)?'Current staff':'Affiliation',opening:'Opening',training:'Training'}
+                   :{former:'과거 근무',current:ver(edge)?'재직':'재직 이력',opening:'개업',training:'수련'};
+ const origin=kitchen&&(EN?`Origin · ${kName(kitchen)}`:`${kName(kitchen)} 출신`);
+ const role=relation[edge.relation]||(!origin&&T.career);
+ const status=careerStatus(edge,EN)||(EN?'Unverified':'미검증');
+ const period=(edge.career_checking||[]).includes('period')?'':edge.period;
+ return [name,origin,role,period,status].filter(Boolean).join(' · ');
+}
+const searchKey=value=>String(value||'').normalize('NFD').replace(/\p{M}/gu,'').normalize('NFC')
+ .toLowerCase().replace(/[\s’'‘-]/g,'');
 function searchHits(q){
- q=q.trim().toLowerCase(); if(!q)return [];
+ const key=searchKey(q); if(!key)return [];
+ const matches=(...values)=>values.some(v=>searchKey(v).includes(key));
  const hits=[];
- kitchens.forEach(k=>{
-  const blob=[k.name,k.en,k.name_en,k.id].join(' ').toLowerCase();
-  if(blob.includes(q)) hits.push({kind:'k',id:k.id,label:kName(k),meta:T.kitchen});
- });
- restaurants.forEach(r=>{
-  const blob=[r.name,r.name_en,r.chef,r.chef_en,r.id].join(' ').toLowerCase();
-  if(blob.includes(q)) hits.push({kind:origins(r).length?'r':'x',id:r.id,label:rName(r),meta:chefName(r)||''});
- });
+ if(['흑백요리사3','백수저','culinaryclasswars3','whitespoon'].some(term=>key.includes(term))){
+  hits.push({kind:'guide',href:'/ccw3/',label:EN?'Culinary Class Wars 3':'흑백요리사3 백수저 식당',meta:EN?'Korean guide':'예고편 가이드'});
+ }
+ function add(row,kind,label){
+  const [edge]=careers(row).filter(e=>matches(e.chef_name,e.chef_name_en))
+   .sort((a,b)=>careerRank(b)-careerRank(a));
+  if(!edge&&!matches(row.name,row.en,row.name_en,row.chef,row.chef_en,row.id,...(row.aliases||[])))return;
+  const meta=kind==='k'?[T.kitchen,edge&&careerLabel(edge)].filter(Boolean).join(' · '):
+   edge?careerLabel(edge):chefName(row)||'';
+  hits.push({kind,id:row.id,label,meta,edge});
+ }
+ kitchens.forEach(k=>add(k,'k',kName(k)));
+ restaurants.forEach(r=>add(r,origins(r).length?'r':'x',rName(r)));
  return hits.slice(0,12);
 }
 function renderSuggest(){
  const box=$('#suggest'), q=$('#q'); if(!box||!q)return;
  const hits=searchHits(q.value);
- if(!q.value.trim()||!hits.length){box.hidden=true;box.innerHTML='';return}
+ if(!hits.length){box.hidden=true;box.innerHTML='';return}
  box.hidden=false;
- box.innerHTML=hits.map(h=>`<button type="button" data-kind="${h.kind}" data-id="${esc(h.id)}"><span>${esc(h.label)}</span><small>${esc(h.meta)}</small></button>`).join('');
+ box.innerHTML=hits.map((h,i)=>{
+  const text=`<span>${esc(h.label)}</span><small>${esc(h.meta)}</small>`;
+  if(h.href)return `<a href="${esc(h.href)}">${text}</a>`;
+  if(h.kind==='x')return `<a href="${pathPrefix}/r/${esc(h.id)}/">${text}</a>`;
+  return `<button type="button" data-kind="${h.kind}" data-id="${esc(h.id)}" data-hit="${i}">${text}</button>`;
+ }).join('');
  box.querySelectorAll('button').forEach(b=>b.onclick=()=>{
   box.hidden=true; q.value='';
-  if(b.dataset.kind==='k') select('k',b.dataset.id,true);
-  else if(b.dataset.kind==='r') select('r',b.dataset.id,true);
-  else location.href=`${pathPrefix}/r/${b.dataset.id}/`;
+  const hit=hits[b.dataset.hit];
+  select(hit.kind,hit.id,true,hit.edge);
  });
 }
 
@@ -486,7 +569,14 @@ function bindMap(){
  $('#zreset').onclick=()=>{state.filter='';layout();fit();collide(state.scale);paint();fit();paint()};
  $('#theme-btn').onclick=()=>applyTheme(document.documentElement.dataset.theme==='light'?'dark':'light');
  const savedBtn=$('#saved-btn'); if(savedBtn) savedBtn.onclick=()=>{state.savedOpen=!state.savedOpen;renderSaved()};
- $('#q').addEventListener('input',renderSuggest);
+ $('#q').addEventListener('input',()=>{
+  if(state.savedOpen){state.savedOpen=false;renderSaved()}
+  renderSuggest();
+ });
+ document.addEventListener('click',e=>{if(!e.target.closest('.search'))$('#suggest').hidden=true});
+ document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){$('#suggest').hidden=true;state.savedOpen=false;renderSaved()}
+ });
  $('#sheet-bar').onclick=()=>{state.sheet=!state.sheet;renderInspector()};
  addEventListener('resize',()=>{paintDust();layout();fit();collide(state.scale);layout();fit();collide(state.scale);paint()});
 }
