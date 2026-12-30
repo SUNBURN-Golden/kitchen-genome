@@ -160,60 +160,35 @@
   "field": null,
   "value": null,
   "reliable_hosts": [
-   "yna.co.kr"
+   "msn.com"
   ],
   "sources": [
-   "https://www.yna.co.kr/view/AKR20261229160000056"
+   "https://www.msn.com/ko-kr/news/other/%EC%B2%AD%EC%99%80%EB%8C%80-b%EC%BB%B7-%EC%82%BC%EC%84%B1-%EC%95%9E%EC%84%B0%EB%8D%98-%ED%95%9C%EC%A0%84%EC%9D%B4-%EB%B0%94%EA%BE%BC-%EB%82%98%EC%A3%BC-%EF%A7%A1%EA%B0%80-%ED%95%9C%EC%9D%80-%EC%9D%B4%EC%A0%84-%ED%9E%98%EC%A3%BC%EB%8A%94-%EC%9D%B4%EC%9C%A0%EB%8A%94/ar-AA2kDeUt"
   ],
   "dates": [
-   "2026-12-29"
+   "2026-12-30"
   ],
   "note": null,
   "first_seen": "2026-12-30"
  },
  {
-  "id": "kg-b5dfdcb370e6",
-  "name": "소울",
-  "kind": "chef_move",
-  "new_name": null,
-  "field": null,
-  "value": null,
-  "reliable_hosts": [
-   "mk.co.kr",
-   "ppss.kr"
-  ],
-  "sources": [
-   "https://www.mk.co.kr/news/stock/12234118",
-   "https://www.ppss.kr/news/articleView.html?idxno=328868"
-  ],
-  "dates": [
-   "2026-12-14",
-   "2026-12-28"
-  ],
-  "note": null,
-  "first_seen": "2026-12-24"
- },
- {
-  "id": "kg-b5dfdcb370e6",
-  "name": "소울",
+  "id": "kg-dc79f444c649",
+  "name": "SEOK",
   "kind": "opening",
   "new_name": null,
   "field": null,
   "value": null,
   "reliable_hosts": [
-   "gamemeca.com",
-   "gokorea.kr"
+   "msn.com"
   ],
   "sources": [
-   "https://www.gamemeca.com/view.php?gid=1785801",
-   "https://www.gokorea.kr/news/articleView.html?idxno=890722"
+   "https://www.msn.com/ko-kr/entertainment/news/i-am-seriously-thinking-about-seeing-a-doctor-producer-na-young-seok-opens-up-about-depression-and-burnout/ar-AA2kwR7r"
   ],
   "dates": [
-   "2026-12-17",
    "2026-12-29"
   ],
   "note": null,
-  "first_seen": "2026-12-30"
+  "first_seen": "2026-12-31"
  },
  {
   "id": "kg-dc7deb51f2f7",
@@ -235,6 +210,25 @@
   "first_seen": "2026-12-30"
  },
  {
+  "id": "kg-de32ca9c40c8",
+  "name": "온빛",
+  "kind": "chef_move",
+  "new_name": null,
+  "field": null,
+  "value": null,
+  "reliable_hosts": [
+   "msn.com"
+  ],
+  "sources": [
+   "https://www.msn.com/ko-kr/news/other/%EB%8C%80%EC%A0%84%EC%9C%A0%EC%84%B1%EA%B5%AC%EC%86%8C%EC%8B%9D-%EC%98%A8%EC%B2%9C-%EA%B4%80%EA%B4%91%EC%97%90-%EC%83%88%EB%A1%9C%EC%9A%B4-%EA%B0%80%EB%8A%A5%EC%84%B1%EC%9D%84-%EC%97%B0-%EC%9C%A0%EC%84%B1%EC%98%A8%EB%82%A0-%EC%84%B1%EB%A3%8C-%EC%99%B8/ar-AA2ks5vk"
+  ],
+  "dates": [
+   "2026-12-27"
+  ],
+  "note": null,
+  "first_seen": "2026-12-31"
+ },
+ {
   "id": "kg-e7fb12e21076",
   "name": "오스테리아 샘킴",
   "kind": "relocation",
@@ -247,7 +241,7 @@
   ],
   "sources": [
    "https://www.fnnews.com/news/202612230003148061",
-   "https://www.msn.com/ko-kr/news/other/%ED%95%A9%EC%A0%95%EB%8F%99-%EA%B3%A8%EB%AA%A9%EC%84%9C-%EC%8B%9D%EB%8B%B9-%EC%97%B4%EB%8D%94%EB%8B%88-%EC%83%98%ED%82%B4-9%EB%85%84-%EB%A7%8C%EC%97%90-50%EC%96%B5-%EA%B1%B4%EB%AC%BC%EC%A3%BC-%EC%A7%91%EC%BD%94%EB%85%B8%EB%AF%B8-%ED%95%AB%EB%B6%80%EB%8F%99%EC%82%B0/ar-AA2kzl6M"
+   "https://www.msn.com/ko-kr/money/%EC%9D%BC%EB%B0%98/%EC%86%8D%EB%B3%B4-%ED%95%A9%EC%A0%95%EB%8F%99-%EA%B3%A8%EB%AA%A9%EC%84%9C-%EC%8B%9D%EB%8B%B9-%EC%97%B4%EB%8D%94%EB%8B%88-%EC%83%98%ED%82%B4-9%EB%85%84-%EB%A7%8C%EC%97%90-50%EC%96%B5-%EA%B1%B4%EB%AC%BC%EC%A3%BC-%EC%A7%91%EC%BD%94%EB%85%B8%EB%AF%B8-%ED%95%AB-%EB%B6%80%EB%8F%99%EC%82%B0/ar-AA2kzl6M"
   ],
   "dates": [
    "2026-12-22",
