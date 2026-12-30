@@ -172,7 +172,7 @@ def test_astra_refusal_does_not_consume_post_or_handle(world, monkeypatch, corre
     conn, clock, calls, opts = world
     monkeypatch.setenv('KG_EXTRACT_AI', 'auto')
     monkeypatch.setenv('KG_GUARD_MAX_ATTEMPTS', '2' if correction else '1')
-    monkeypatch.delenv('KG_AI_ORDER', raising=False)
+    monkeypatch.setenv('KG_AI_ORDER', 'astra')
     monkeypatch.setattr(astra, 'cli_path', lambda: '/fixture/codex')
     monkeypatch.setattr(deepseek, 'http_balance', lambda *_: pytest.fail('unexpected balance check'))
     turns = []

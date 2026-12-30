@@ -24,7 +24,7 @@ def fallback_client(conn, deepseek, qwen, **kw):
 
 def test_dev_lanes_and_audit_rotation():
     lanes = json.loads((ROOT / 'config' / 'dev_lanes.json').read_text())
-    codex = 'codex:gpt-6.3-astra:medium'
+    codex = 'deepseek:deepseek-flash:high'
     for stage in ('design', 'build', 'review_fix', 'design_review', 'build_review', 're_review', 'audit_rotation'):
         assert lanes[stage] == [codex]
 
@@ -85,7 +85,7 @@ def test_primary_success_does_not_call_qwen(conn):
         pytest.fail('qwen called on primary success')
     client = fallback_client(conn, lambda *a: response({'ok': True}), qwen)
     assert client.call('task', 'JSON', {}, lambda o: o) == {'ok': True}
-    assert client.last_meta['provider'] == 'deepseek' and client.last_meta['model'] == 'deepseek-chat'
+    assert client.last_meta['provider'] == 'deepseek' and client.last_meta['model'] == 'deepseek-flash'
 
 
 def test_rejected_primary_does_not_fall_back(conn):
@@ -128,7 +128,7 @@ def test_primary_stays_paused_for_later_requests(conn, code):
     assert client.primary_paused == code and client.status == 'enabled'
     assert client.check_balance() is None
     assert len(dcalls) == 1 and len(qcalls) == 2 and len(balances) == 1
-    assert conn.execute("SELECT COUNT(*) FROM ai_request WHERE model='deepseek-chat'").fetchone()[0] == 1
+    assert conn.execute("SELECT COUNT(*) FROM ai_request WHERE model='deepseek-flash'").fetchone()[0] == 1
 
 
 @pytest.mark.parametrize('code', ['missing_key',
@@ -218,7 +218,7 @@ def test_transport_unknown_falls_back_to_qwen_and_is_never_replayed(conn):
     assert first.call('task', 'JSON', {}, lambda o: o) == {'ok': True}
     assert len(dcalls) == 1 and len(qcalls) == 1
     assert first.stopped is None and first.last_meta['provider'] == 'qwen'
-    row = conn.execute("SELECT state,error FROM ai_request WHERE model='deepseek-chat'").fetchone()
+    row = conn.execute("SELECT state,error FROM ai_request WHERE model='deepseek-flash'").fetchone()
     assert row['state'] == 'unknown' and row['error'] == 'transport_unknown'
     # A later run must not resend the lost payload to DeepSeek; the cached backup result answers.
     later = fallback_client(conn, lambda *a: pytest.fail('lost primary replayed'),
@@ -262,7 +262,7 @@ def test_previous_unknown_attempt_routes_to_qwen_without_primary_replay(conn):
     assert later.call('task', 'JSON', {}, lambda o: o) == {'ok': True}
     assert len(qcalls) == 1 and later.stopped is None and later.last_meta['provider'] == 'qwen'
     rows = list(conn.execute('SELECT model,state,error FROM ai_request ORDER BY rowid'))
-    assert [(r['model'], r['state']) for r in rows] == [('deepseek-chat', 'unknown'), (QWEN_MODEL, 'done')]
+    assert [(r['model'], r['state']) for r in rows] == [('deepseek-flash', 'unknown'), (QWEN_MODEL, 'done')]
     assert rows[0]['error'] == 'transport_unknown'
 
 

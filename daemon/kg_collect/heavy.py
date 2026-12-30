@@ -6,7 +6,7 @@ when healthy and falls back to the box on a confirmed local tunnel failure.
 
 The Michelin frontier shares the service DB with the 07:00 collector. Eligible
 multilingual article snapshots use the shared extractor and the collection model
-(Astra by default). The block writes private collection state for subsequent integration."""
+(DeepSeek by default). The block writes private collection state for subsequent integration."""
 import argparse
 import contextlib
 import concurrent.futures as cf

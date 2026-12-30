@@ -24,10 +24,19 @@ def test_review_lanes():
     assert "review_fallback_on_deepseek_unavailable" not in lanes
     assert "review_glm_fallback" not in lanes
     for stage in STAGES:
-        assert lanes[stage] == ["codex:gpt-6.3-astra:medium"]
+        assert lanes[stage] == ["deepseek:deepseek-flash:high"]
 
 
 def run_codex_stage(tmp_path, stage, prompt):
+    # Exercise the explicit Codex runner independently of the default lanes.
+    repo = tmp_path / "repo"
+    (repo / "scripts/devpipe").mkdir(parents=True)
+    (repo / "config").mkdir()
+    lanes = json.loads((ROOT / "config/dev_lanes.json").read_text())
+    lanes[stage] = ["codex:gpt-6.3-astra:medium"]
+    (repo / "config/dev_lanes.json").write_text(json.dumps(lanes))
+    (repo / "scripts/devpipe/run_stage.sh").write_text((ROOT / "scripts/devpipe/run_stage.sh").read_text())
+    (repo / "scripts/devpipe/review_prompt.py").symlink_to(ROOT / "scripts/devpipe/review_prompt.py")
     codex = tmp_path / "codex"
     codex.write_text("""#!/usr/bin/env python3
 import json, os, sys
@@ -39,7 +48,7 @@ with open("codex-call", "a") as call:
     # Read the prompt inside bash to avoid the OS per-argument limit.
     command = 'IFS= read -r -d "" prompt; source "$0" "$1" log "$prompt"'
     return subprocess.run(
-        ["bash", "-c", command, ROOT / "scripts/devpipe/run_stage.sh", stage],
+        ["bash", "-c", command, repo / "scripts/devpipe/run_stage.sh", stage],
         cwd=tmp_path, env=env, input=prompt, text=True, capture_output=True,
     )
 
@@ -183,7 +192,7 @@ sys.exit(rc)
 
 @pytest.fixture
 def https(monkeypatch):
-    monkeypatch.setenv("KG_DEV_REVIEW_PROVIDER", "deepseek")
+    monkeypatch.delenv("KG_DEV_REVIEW_PROVIDER", raising=False)
     factory = Mock()
     monkeypatch.setattr(reviewer.http.client, "HTTPSConnection", factory)
     monkeypatch.setenv("DEEPSEEK_API_KEY", FAKE)

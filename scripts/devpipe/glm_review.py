@@ -1,4 +1,4 @@
-"""Review stdin with Astra medium. KG_DEV_REVIEW_PROVIDER=glm restores the legacy helper."""
+"""Review stdin with DeepSeek flash. KG_DEV_REVIEW_PROVIDER=glm selects GLM instead."""
 
 from contextlib import closing
 import http.client

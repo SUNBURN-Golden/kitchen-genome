@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Run in the gaps documented in docs/data/EXTRACT_DRAIN_DESIGN.md (Asia/Seoul).
-# KG_EXTRACT_AI: auto (default Astra, override with KG_CRON_AI_ORDER),
+# KG_EXTRACT_AI: auto (default DeepSeek, override with KG_CRON_AI_ORDER),
 # codex (logged-in codex CLI, gpt-6.2-sol high, parallel turns),
 # deepseek (old behaviour: DeepSeek primary, one backup from config/ai_providers.json), or none (rules only).
 set -euo pipefail

@@ -1,11 +1,11 @@
 {
-  "_note": "2026-12-29 준태님 지시로 agy 리뷰를 전면 생략한다. 설계·구현·수정·리뷰·재리뷰와 감리 로테이션에는 모두 Codex gpt-6.3-astra medium만 사용한다. PR이 10개 머지될 때마다 감리한다. lane 형식 kind:model:effort.",
-  "design":        ["codex:gpt-6.3-astra:medium"],
-  "build":         ["codex:gpt-6.3-astra:medium"],
-  "review_fix":    ["codex:gpt-6.3-astra:medium"],
-  "design_review": ["codex:gpt-6.3-astra:medium"],
-  "build_review":  ["codex:gpt-6.3-astra:medium"],
-  "re_review":     ["codex:gpt-6.3-astra:medium"],
-  "audit_rotation": ["codex:gpt-6.3-astra:medium"],
+  "_note": "2026-12-30 준태님 지시로 전부 DeepSeek. agy 리뷰는 계속 전면 생략한다. PR이 10개 머지될 때마다 감리한다. lane 형식 kind:model:effort.",
+  "design":        ["deepseek:deepseek-flash:high"],
+  "build":         ["deepseek:deepseek-flash:high"],
+  "review_fix":    ["deepseek:deepseek-flash:high"],
+  "design_review": ["deepseek:deepseek-flash:high"],
+  "build_review":  ["deepseek:deepseek-flash:high"],
+  "re_review":     ["deepseek:deepseek-flash:high"],
+  "audit_rotation": ["deepseek:deepseek-flash:high"],
   "audit_every_prs": 10
 }

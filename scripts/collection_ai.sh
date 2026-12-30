@@ -1,12 +1,8 @@
 # Shared by the scheduled and manual collection entry points.
-# Only cron wrappers translate the deployed DeepSeek pin. Direct callers
-# retain their explicit KG_AI_ORDER, including a single DeepSeek route.
+# Collection defaults to DeepSeek. Explicit KG_AI_ORDER values are preserved.
 configure_collection_cron() {
   export KG_EXTRACT_AI="${KG_EXTRACT_AI:-auto}"
-  local order="${KG_AI_ORDER:-astra}"
-  if [[ "${order,,}" == deepseek && "$KG_EXTRACT_AI" == auto ]]; then
-    order=astra
-  fi
+  local order="${KG_AI_ORDER:-deepseek}"
   export KG_AI_ORDER="${KG_CRON_AI_ORDER:-$order}"
 
   # An Astra-only job has no reason to source a shared credentials file.

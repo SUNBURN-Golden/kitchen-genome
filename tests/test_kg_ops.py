@@ -93,7 +93,7 @@ def test_collection_cron_order():
     tags = {'kg-extract-drain', 'kg-daily-pipeline', 'kg-daily-catchup'}
     jobs = [line for line in ops.snapshot() if ops.tag(line) in tags]
     assert len(jobs) == 3
-    assert all(' KG_AI_ORDER=astra ' in job for job in jobs)
+    assert all(' KG_AI_ORDER=deepseek ' in job for job in jobs)
 
 
 @pytest.fixture
@@ -279,7 +279,8 @@ def test_wrapper_key_presence(tmp_path):
 
 
 @pytest.mark.parametrize('settings,expected', [
-    ({}, 'astra'), ({'KG_AI_ORDER': 'deepseek'}, 'astra'),
+    ({}, 'deepseek'), ({'KG_AI_ORDER': 'deepseek'}, 'deepseek'),
+    ({'KG_AI_ORDER': 'astra'}, 'astra'),
     ({'KG_AI_ORDER': 'deepseek', 'KG_CRON_AI_ORDER': 'deepseek'}, 'deepseek'),
     ({'KG_AI_ORDER': 'astra,deepseek'}, 'astra,deepseek')])
 def test_cron_migration_and_explicit_rollback(tmp_path, settings, expected):
