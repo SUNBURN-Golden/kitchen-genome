@@ -24,7 +24,7 @@ def test_review_lanes():
     assert "review_fallback_on_deepseek_unavailable" not in lanes
     assert "review_glm_fallback" not in lanes
     for stage in STAGES:
-        assert lanes[stage] == ["codex:gpt-6.3-astra:max"]
+        assert lanes[stage] == ["codex:gpt-6.3-astra:medium"]
 
 
 def run_codex_stage(tmp_path, stage, prompt):
@@ -51,7 +51,7 @@ def test_codex_review(tmp_path, stage, prompt):
     assert result.returncode == 0
     args, env_names, received = json.loads((tmp_path / "codex-call").read_text())
     assert args == ["exec", "--sandbox", "read-only", "-m", "gpt-6.3-astra",
-                    "-c", 'model_reasoning_effort="max"', "-"]
+                    "-c", 'model_reasoning_effort="medium"', "-"]
     assert PROVIDER_KEYS.keys().isdisjoint(env_names)
     assert received == prompt
 

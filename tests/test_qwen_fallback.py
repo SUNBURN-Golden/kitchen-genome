@@ -24,7 +24,7 @@ def fallback_client(conn, deepseek, qwen, **kw):
 
 def test_dev_lanes_and_audit_rotation():
     lanes = json.loads((ROOT / 'config' / 'dev_lanes.json').read_text())
-    codex = 'codex:gpt-6.3-astra:max'
+    codex = 'codex:gpt-6.3-astra:medium'
     for stage in ('design', 'build', 'review_fix', 'design_review', 'build_review', 're_review', 'audit_rotation'):
         assert lanes[stage] == [codex]
 

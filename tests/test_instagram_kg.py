@@ -179,7 +179,7 @@ def test_astra_refusal_does_not_consume_post_or_handle(world, monkeypatch, corre
 
     def runner(cmd, env, cwd, timeout):
         turns.append(cmd)
-        assert 'gpt-6.3-astra' in cmd and 'model_reasoning_effort="xhigh"' in cmd
+        assert 'gpt-6.3-astra' in cmd and 'model_reasoning_effort="medium"' in cmd
         if correction and len(turns) == 3:  # First post, after ranking and the profile.
             return {'text': '{}', 'usage': {'input_tokens': 10, 'output_tokens': 5}}, ''
         if len(turns) == 3 + correction:
