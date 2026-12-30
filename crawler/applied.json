@@ -1795,5 +1795,41 @@
   "sources": [
    "https://etoday.co.kr/news/view/2625732"
   ]
+ },
+ {
+  "id": "kg-5ac4ea64183a",
+  "name": "Paste",
+  "kind": "new_alumni",
+  "applied_at": "2026-12-30",
+  "day_kst": "2026-12-30",
+  "event_id": "ai-link_0ae8747d0891:create",
+  "gate": "checking",
+  "sources": [
+   "https://guide.michelin.com/kr/ko/article/people/female-chefs-michelin-starred-restaurants-asia-china-japan-korea-taiwan-hongkong-thailand-kr"
+  ]
+ },
+ {
+  "id": "kg-b3e40c3f1182",
+  "name": "파브리키친",
+  "kind": "new_alumni",
+  "applied_at": "2026-12-30",
+  "day_kst": "2026-12-30",
+  "event_id": "ai-link_15b8fd8f7b7d:create",
+  "gate": "checking",
+  "sources": [
+   "https://ggilbo.com/news/articleView.html?idxno=1196453"
+  ]
+ },
+ {
+  "id": "kg-8c4c81158dfd",
+  "name": "비채나",
+  "kind": "new_alumni",
+  "applied_at": "2026-12-30",
+  "day_kst": "2026-12-30",
+  "event_id": "ai-link_655bea683942:create",
+  "gate": "checking",
+  "sources": [
+   "https://famtimes.co.kr/news/articleView.html?idxno=70892"
+  ]
  }
 ]

@@ -10,15 +10,18 @@
    "enewstoday.co.kr",
    "foodbank.co.kr",
    "nanumy.co.kr",
+   "nbntv.kr",
    "news.nate.com"
   ],
   "sources": [
    "https://www.enewstoday.co.kr/news/articleView.html?idxno=2476673",
    "https://www.foodbank.co.kr/news/articleView.html?idxno=68603",
    "https://www.nanumy.co.kr/news/articleView.html?idxno=4010357",
+   "https://www.nbntv.kr/news/articleView.html?idxno=340904",
    "https://news.nate.com/view/20261005n09125"
   ],
   "dates": [
+   "2026-10-02",
    "2026-10-02",
    "2026-10-02",
    "2026-10-02",
@@ -41,6 +44,7 @@
    "khan.co.kr",
    "mt.co.kr",
    "nanumy.co.kr",
+   "nbntv.kr",
    "news.nate.com",
    "ttlnews.com",
    "womentimes.co.kr"
@@ -52,11 +56,13 @@
    "https://www.khan.co.kr/article/202610021459001",
    "https://www.mt.co.kr/living/2026/10/02/2026100209382599397",
    "https://www.nanumy.co.kr/news/articleView.html?idxno=4010357",
+   "https://www.nbntv.kr/news/articleView.html?idxno=340904",
    "https://www.ttlnews.com/news/articleView.html?idxno=3148831",
    "https://www.womentimes.co.kr/news/articleView.html?idxno=106760",
    "https://news.nate.com/view/20261005n09125"
   ],
   "dates": [
+   "2026-10-02",
    "2026-10-02",
    "2026-10-02",
    "2026-10-02",
@@ -147,6 +153,25 @@
   "first_seen": "2026-12-25"
  },
  {
+  "id": "kg-b483d7ef759f",
+  "name": "청와대",
+  "kind": "relocation",
+  "new_name": null,
+  "field": null,
+  "value": null,
+  "reliable_hosts": [
+   "yna.co.kr"
+  ],
+  "sources": [
+   "https://www.yna.co.kr/view/AKR20261229160000056"
+  ],
+  "dates": [
+   "2026-12-29"
+  ],
+  "note": null,
+  "first_seen": "2026-12-30"
+ },
+ {
   "id": "kg-b5dfdcb370e6",
   "name": "소울",
   "kind": "chef_move",
@@ -169,42 +194,45 @@
   "first_seen": "2026-12-24"
  },
  {
-  "id": "kg-c823dfa7537b",
-  "name": "Delfina",
-  "kind": "chef_move",
+  "id": "kg-b5dfdcb370e6",
+  "name": "소울",
+  "kind": "opening",
   "new_name": null,
   "field": null,
   "value": null,
   "reliable_hosts": [
-   "cronica.com.mx"
+   "gamemeca.com",
+   "gokorea.kr"
   ],
   "sources": [
-   "https://www.cronica.com.mx/metropoli/2026/12/23/delfina-gomez-anuncia-obras-de-alumbrado-caminos-y-seguridad-en-el-oro/"
+   "https://www.gamemeca.com/view.php?gid=1785801",
+   "https://www.gokorea.kr/news/articleView.html?idxno=890722"
   ],
   "dates": [
-   "2026-12-23"
+   "2026-12-17",
+   "2026-12-29"
   ],
   "note": null,
-  "first_seen": "2026-12-29"
+  "first_seen": "2026-12-30"
  },
  {
-  "id": "kg-dd37b44ffe5e",
-  "name": "나비",
-  "kind": "chef_move",
+  "id": "kg-dc7deb51f2f7",
+  "name": "하네",
+  "kind": "relocation",
   "new_name": null,
   "field": null,
   "value": null,
   "reliable_hosts": [
-   "msn.com"
+   "imaeil.com"
   ],
   "sources": [
-   "https://www.msn.com/ko-kr/news/other/mlb-%EC%A7%81%EC%9E%A5%ED%8F%90%EC%87%84-%EB%82%98%EB%B9%84%ED%9A%A8%EA%B3%BC-%EC%8B%9C%EB%A6%B0-%EA%B2%A8%EC%9A%B8-%EB%B3%B4%EB%82%B4%EB%8A%94-%EC%BD%94%EB%A6%AC%EC%95%88-%EB%B9%85%EB%A6%AC%EA%B1%B0/ar-AA2k5JL2"
+   "https://www.imaeil.com/page/view/2026122021431823296"
   ],
   "dates": [
-   "2026-12-21"
+   "2026-12-20"
   ],
   "note": null,
-  "first_seen": "2026-12-28"
+  "first_seen": "2026-12-30"
  },
  {
   "id": "kg-e7fb12e21076",
@@ -214,13 +242,16 @@
   "field": null,
   "value": null,
   "reliable_hosts": [
-   "fnnews.com"
+   "fnnews.com",
+   "msn.com"
   ],
   "sources": [
-   "https://www.fnnews.com/news/202612230003148061"
+   "https://www.fnnews.com/news/202612230003148061",
+   "https://www.msn.com/ko-kr/news/other/%ED%95%A9%EC%A0%95%EB%8F%99-%EA%B3%A8%EB%AA%A9%EC%84%9C-%EC%8B%9D%EB%8B%B9-%EC%97%B4%EB%8D%94%EB%8B%88-%EC%83%98%ED%82%B4-9%EB%85%84-%EB%A7%8C%EC%97%90-50%EC%96%B5-%EA%B1%B4%EB%AC%BC%EC%A3%BC-%EC%A7%91%EC%BD%94%EB%85%B8%EB%AF%B8-%ED%95%AB%EB%B6%80%EB%8F%99%EC%82%B0/ar-AA2kzl6M"
   ],
   "dates": [
-   "2026-12-22"
+   "2026-12-22",
+   "2026-12-29"
   ],
   "note": null,
   "first_seen": "2026-12-26"
@@ -243,25 +274,6 @@
   ],
   "note": null,
   "first_seen": "2026-12-25"
- },
- {
-  "id": "legume",
-  "name": "레귬",
-  "kind": "opening",
-  "new_name": null,
-  "field": null,
-  "value": null,
-  "reliable_hosts": [
-   "newstomato.com"
-  ],
-  "sources": [
-   "https://www.newstomato.com/ReadNews.aspx?no=1324234&inflow=G"
-  ],
-  "dates": [
-   "2026-12-15"
-  ],
-  "note": null,
-  "first_seen": "2026-12-16"
  },
  {
   "id": "oct19",
