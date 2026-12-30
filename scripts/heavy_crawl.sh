@@ -5,7 +5,7 @@
 # cron (box): 00:00-03:00 and 11:00-14:00 KST, optional 22:00-24:00 (runs when work is due);
 #             catch-up tick every 15 min (see scripts/heavy_crawl.crontab). flock + timeout in cron.
 # Public web prefers the zecbot tunnel. Confirmed local tunnel failure selects box egress.
-# Extraction shares the daily DeepSeek default and request ledger. KG_IG=0.
+# Extraction shares the configured daily AI default and request ledger. KG_IG=0.
 set -uo pipefail
 . "$(dirname "${BASH_SOURCE[0]}")/collection_ai.sh" || exit 1
 configure_collection_cron
