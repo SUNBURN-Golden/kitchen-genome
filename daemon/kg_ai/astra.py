@@ -4,7 +4,7 @@ import os
 from . import sol
 
 ASTRA_MODEL = 'gpt-6.3-astra'
-ASTRA_EFFORT = 'xhigh'
+ASTRA_EFFORT = 'medium'
 ASTRA_TIMEOUT_SEC = 240
 LOGIN_MARKER = sol.LOGIN_MARKER
 cli_path = sol.cli_path

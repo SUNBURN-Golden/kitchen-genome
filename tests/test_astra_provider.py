@@ -41,7 +41,7 @@ def forbidden(*args, **kwargs):
 
 
 @pytest.mark.parametrize('answer,reason', [
-    ((turn_result('{"ok":true}'), ''), 'ok model=gpt-6.3-astra effort=xhigh'),
+    ((turn_result('{"ok":true}'), ''), 'ok model=gpt-6.3-astra effort=medium'),
     ((turn_result('{"ok":1}'), ''), 'failed reason=transport_or_invalid_output'),
     ((turn_result('{"ok":true,"other":"unsafe"}'), ''), 'failed reason=transport_or_invalid_output'),
     ((None, 'HTTP 429 unsafe'), 'failed reason=rate_limited'),
@@ -58,7 +58,7 @@ def test_smoke_single_turn_no_raw_output(monkeypatch, capsys, answer, reason):
     assert astra_smoke.main() == int(reason.startswith('failed'))
     assert capsys.readouterr() == ('ASTRA_SMOKE=' + reason + '\n', '')
     assert len(calls) == 1 and calls[0][3] == 60
-    assert 'model_reasoning_effort="xhigh"' in calls[0][0]
+    assert 'model_reasoning_effort="medium"' in calls[0][0]
 
 
 def test_default_and_explicit_order(conn, monkeypatch):
@@ -171,7 +171,7 @@ def test_gap_recheck_and_heavy_roster_use_same_astra_route(world, tmp_path, monk
     calls = []
 
     def runner(cmd, env, cwd, timeout):
-        assert 'gpt-6.3-astra' in cmd and 'model_reasoning_effort="xhigh"' in cmd
+        assert 'gpt-6.3-astra' in cmd and 'model_reasoning_effort="medium"' in cmd
         assert env == sol.child_env() and not list(Path(cwd).iterdir())
         calls.append(1)
         return turn_result('{"queries":[],"findings":[],"assertions":[]}'), ''
@@ -224,7 +224,7 @@ def test_cli_contract_secrets_and_cleanup(monkeypatch):
     status, raw = astra.astra_transport(json.dumps(body).encode(), runner=runner, timeout=13)
     cmd = seen['cmd']
     assert cmd[:2] == ['/fixture/codex', 'exec']
-    assert cmd[cmd.index('-m') + 1] == 'gpt-6.3-astra' and 'model_reasoning_effort="xhigh"' in cmd
+    assert cmd[cmd.index('-m') + 1] == 'gpt-6.3-astra' and 'model_reasoning_effort="medium"' in cmd
     assert_collection_flags(cmd, seen['cwd'])
     assert seen['empty'] and not seen['cwd'].exists()
     assert seen['timeout'] == 13
@@ -329,7 +329,7 @@ int main(int argc, char **argv) {
                            env={'HOME': str(tmp_path), 'CODEX_HOME': str(tmp_path), 'PATH': '/usr/bin:/bin'},
                            text=True, capture_output=True, timeout=8)
     assert smoke.returncode == 0 and not smoke.stderr
-    assert smoke.stdout == 'ASTRA_SMOKE=ok model=gpt-6.3-astra effort=xhigh\n'
+    assert smoke.stdout == 'ASTRA_SMOKE=ok model=gpt-6.3-astra effort=medium\n'
 
 
 def test_astra_refuses_tool_events_and_host_file_fallback(tmp_path):

@@ -1,4 +1,4 @@
 {
-  "_note": "Collection defaults to Astra via the logged-in Codex CLI (gpt-6.3-astra, xhigh). KG_AI_ORDER selects an explicit order. The backup setting and KG_AI_BACKUP apply to legacy KG_EXTRACT_AI=deepseek mode only. Grok is permanently disabled.",
+  "_note": "Collection defaults to Astra via the logged-in Codex CLI (gpt-6.3-astra, medium). KG_AI_ORDER selects an explicit order. The backup setting and KG_AI_BACKUP apply to legacy KG_EXTRACT_AI=deepseek mode only. Grok is permanently disabled.",
   "backup": "sol"
 }

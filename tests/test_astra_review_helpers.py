@@ -1,4 +1,4 @@
-"""Manual development reviews use the isolated Max route, independent of collection."""
+"""Manual development reviews use the isolated medium route, independent of collection."""
 import io
 import json
 from pathlib import Path
@@ -40,7 +40,7 @@ def test_standalone_max(helper, monkeypatch, capsys):
     assert len(calls) == 1 and empty and not cwd.exists()
     assert set(env) == {'HOME', 'CODEX_HOME', 'LANG', 'PATH'}
     assert cmd[cmd.index('-m') + 1] == 'gpt-6.3-astra'
-    assert 'model_reasoning_effort="max"' in cmd and '--sandbox' in cmd and 'read-only' in cmd
+    assert 'model_reasoning_effort="medium"' in cmd and '--sandbox' in cmd and 'read-only' in cmd
     assert 'Please review this diff.' in cmd[-1]
     assert capsys.readouterr() == ('PASS\n', '')
 
