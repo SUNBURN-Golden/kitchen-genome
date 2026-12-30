@@ -16,7 +16,7 @@ def helper(request, monkeypatch):
     def forbidden(*args, **kwargs):
         pytest.fail('unexpected legacy provider')
 
-    monkeypatch.delenv('KG_DEV_REVIEW_PROVIDER', raising=False)
+    monkeypatch.setenv('KG_DEV_REVIEW_PROVIDER', 'astra')
     monkeypatch.setenv('KG_ASTRA_MODEL', 'irrelevant')
     monkeypatch.setenv('KG_ASTRA_EFFORT', 'xhigh')
     for name in review_prompt.KEY_NAMES:

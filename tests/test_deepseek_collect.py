@@ -275,7 +275,7 @@ def test_qwen_extract_continues_after_both_plan_providers_fail(world, low_balanc
     assert len(dcalls) == (0 if low_balance else 1) and len(qcalls) == 2
     rows = list(world.execute('SELECT task,model,state FROM ai_request ORDER BY rowid'))
     assert [(r['task'], r['model'], r['state']) for r in rows] == (
-        ([] if low_balance else [('gap-plan-2', 'deepseek-chat', 'unknown')]) +
+        ([] if low_balance else [('gap-plan-2', 'deepseek-flash', 'unknown')]) +
         [('gap-plan-2', QWEN_MODEL, 'unknown'), ('web-extract-2', QWEN_MODEL, 'done')])
     row = world.execute("SELECT pending_only,model_meta_json FROM extraction WHERE extractor='deepseek:web'").fetchone()
     assert row['pending_only'] == 1 and json.loads(row['model_meta_json'])['provider'] == 'qwen'
@@ -502,7 +502,7 @@ def test_invalid_json_skips_one_document_and_extracts_next(world, provider):
     rows = world.execute('SELECT model,state,error,result_json FROM ai_request ORDER BY rowid').fetchall()
     assert [r['state'] for r in rows] == ['failed', 'failed', 'done']
     assert all(r['error'].startswith('invalid_task_json len=') and r['result_json'] is None for r in rows[:-1])
-    assert all(r['model'] == (QWEN_MODEL if provider == 'qwen' else 'deepseek-chat') for r in rows)
+    assert all(r['model'] == (QWEN_MODEL if provider == 'qwen' else 'deepseek-flash') for r in rows)
 
 
 @pytest.mark.parametrize('failure', ['transport_unknown', 'balance_low'])

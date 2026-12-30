@@ -300,9 +300,9 @@ def configured_backup():
         return 'qwen'
 
 
-# Collection defaults to Astra alone. Other providers require an explicit order
+# Collection defaults to DeepSeek alone. Other providers require an explicit order
 # or legacy mode. The existing 'codex' alias still pins Sol.
-DEFAULT_AI_ORDER = 'astra'
+DEFAULT_AI_ORDER = 'deepseek'
 ORDER_ALIASES = {'astra': 'astra', 'qwen': 'qwen', 'deepseek': 'deepseek', 'codex': 'sol', 'sol': 'sol'}
 
 
@@ -335,7 +335,7 @@ class Client:
         if key is None:
             key = os.environ.get('DEEPSEEK_API_KEY', '') if not self.chain or 'deepseek' in self.chain else ''
         self.key = key
-        self.model = model or os.environ.get('DEEPSEEK_MODEL', 'deepseek-chat')
+        self.model = model or os.environ.get('DEEPSEEK_MODEL', 'deepseek-flash')
         self.budget, self.transport, self.stopped = budget, transport, None
         self._schema_rejections = 0
         self.primary_paused = None

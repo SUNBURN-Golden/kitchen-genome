@@ -53,7 +53,7 @@ def client_for(conn, decisions, calls):
     def transport(payload, key):
         body = json.loads(payload); calls.append(body)
         data = json.loads(body['messages'][2]['content'])
-        assert body['temperature'] == 0 and body['thinking'] == {'type': 'disabled'} and body['model'] == 'deepseek-chat'
+        assert body['temperature'] == 0 and body['thinking'] == {'type': 'disabled'} and body['model'] == 'deepseek-flash'
         return response({'reviews': [{'id': f['id'], 'decision': decisions[f['id']], 'reason': 'ok' if decisions[f['id']] == 'approve' else 'fiction'}
                                      for f in data['findings']]})
     return Client(Budget(meter(conn)), key='dummy', transport=transport, balance_transport=healthy_balance)

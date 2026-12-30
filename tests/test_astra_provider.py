@@ -66,6 +66,11 @@ def test_default_and_explicit_order(conn, monkeypatch):
     monkeypatch.setenv('DEEPSEEK_API_KEY', 'unrelated-fixture')
     monkeypatch.setattr(ds, 'load_qwen_key', forbidden)
     monkeypatch.setattr(sol, 'available', forbidden)
+    monkeypatch.delenv('DEEPSEEK_MODEL', raising=False)
+    default = ds.Client(Budget(meter(conn)), balance_transport=forbidden)
+    assert default.chain == ('deepseek',)
+    assert default._route('deepseek') == ('unrelated-fixture', ds.http_transport, 'deepseek-flash')
+    monkeypatch.setenv('KG_AI_ORDER', 'astra')
     client = ds.Client(Budget(meter(conn)), balance_transport=forbidden)
     assert client.chain == ('astra',) and client.configured and not client.key
     assert client._route('astra') == (astra.LOGIN_MARKER, astra.astra_transport, 'gpt-6.3-astra')
@@ -166,7 +171,7 @@ def test_gap_recheck_and_heavy_roster_use_same_astra_route(world, tmp_path, monk
     monkeypatch.setattr(ds, 'http_balance', forbidden)
     monkeypatch.setattr(sol, 'sol_transport', forbidden)
     monkeypatch.setenv('DEEPSEEK_API_KEY', 'unused-fixture')
-    monkeypatch.delenv('KG_AI_ORDER')
+    monkeypatch.setenv('KG_AI_ORDER', 'astra')
     adapter = Adapters.for_meter(meter(world))
     calls = []
 

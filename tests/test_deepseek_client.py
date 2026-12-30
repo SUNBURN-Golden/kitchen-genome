@@ -46,7 +46,7 @@ def test_measured_usage_and_cache(conn):
     r = conn.execute('SELECT * FROM ai_request').fetchone()
     assert (r['prompt_tokens'], r['completion_tokens'], r['cache_tokens']) == (100, 20, 40)
     client.call('test', 'JSON', {'source': 'text'}, lambda o: o)
-    assert len(calls) == 1 and calls[0][0]['model'] == 'deepseek-chat'
+    assert len(calls) == 1 and calls[0][0]['model'] == 'deepseek-flash'
     assert calls[0][0]['max_tokens'] == 2048 and calls[0][1] == 'synthetic-key'
     assert calls[0][0]['thinking'] == {'type': 'disabled'} and calls[0][0]['temperature'] == 0
     assert 'reasoning_effort' not in calls[0][0] and calls[0][0]['response_format'] == {'type': 'json_object'}

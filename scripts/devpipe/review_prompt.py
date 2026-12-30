@@ -30,10 +30,16 @@ def read_prompt(*keys):
 
 
 def run_review(provider, legacy):
-    """Direct review helpers default to medium. A named legacy route is opt-in."""
-    selected = os.environ.get("KG_DEV_REVIEW_PROVIDER") or "astra"
+    """Direct review helpers default to DeepSeek. Other routes are opt-in."""
+    selected = os.environ.get("KG_DEV_REVIEW_PROVIDER") or "deepseek"
     if selected == provider:
         return legacy()
+    if selected == "deepseek":
+        if __package__:
+            from .deepseek_review import legacy_review
+        else:
+            from deepseek_review import legacy_review
+        return legacy_review()
     if selected != "astra":
         sys.exit(1)
     keys = tuple(os.environ.get(name, "").strip() for name in KEY_NAMES)
