@@ -3333,6 +3333,48 @@
      "review_id": "rev_127ca7c4a618",
      "reviewed_at": "2026-12-22T01:05:44Z",
      "src": "https://spotvnews.co.kr/news/articleView.html?idxno=799247"
+    },
+    {
+     "badge": "AI 검토",
+     "chef": "박정현",
+     "date": "2026-02-19",
+     "extraction_id": "ext_2393fa48e2e5",
+     "label": "employment_claim",
+     "label_ko": "근무",
+     "provenance": "ai_reviewed",
+     "quote": "뉴욕의 한식 파인 다이닝 '아토믹스'의 공동 대표 박정현, 박정은 부부를 조명한다.",
+     "restaurant": "아토믹스",
+     "review_id": "rev_b7a7511e59c1",
+     "reviewed_at": "2026-12-30T00:47:48Z",
+     "src": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008447255"
+    },
+    {
+     "badge": "AI 검토",
+     "chef": "박정은",
+     "date": "2026-02-19",
+     "extraction_id": "ext_7046a606cb5d",
+     "label": "employment_claim",
+     "label_ko": "근무",
+     "provenance": "ai_reviewed",
+     "quote": "뉴욕의 한식 파인 다이닝 '아토믹스'의 공동 대표 박정현, 박정은 부부를 조명한다.",
+     "restaurant": "아토믹스",
+     "review_id": "rev_c73ba4ea5bae",
+     "reviewed_at": "2026-12-30T00:47:48Z",
+     "src": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008447255"
+    },
+    {
+     "badge": "AI 검토",
+     "chef": null,
+     "date": "2026-02-19",
+     "extraction_id": "ext_03cedd13e285",
+     "label": "opening",
+     "label_ko": "오픈",
+     "provenance": "ai_reviewed",
+     "quote": "뉴욕의 한식 파인 다이닝 '아토믹스'의 공동 대표 박정현, 박정은 부부를 조명한다. 이곳은 오픈 8년이 지난 지금까지도 예약이 열리는 날이면 '예약 전쟁'이라는 말이 나올 정도로 뜨거운 관심을 받고 있다.",
+     "restaurant": "아토믹스",
+     "review_id": "rev_0c17ae0a23eb",
+     "reviewed_at": "2026-12-30T00:47:48Z",
+     "src": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008447255"
     }
    ]
   },
@@ -6338,6 +6380,90 @@
      "review_id": "rev_f44406dbd161",
      "reviewed_at": "2026-12-24T23:05:08Z",
      "src": "https://hani.co.kr/arti/culture/travel/1292764.html"
+    },
+    {
+     "badge": "AI 검토",
+     "chef": "강민구",
+     "date": "2026-03-06",
+     "extraction_id": "ext_271247213030",
+     "label": "employment_claim",
+     "label_ko": "근무",
+     "provenance": "ai_reviewed",
+     "quote": "최고 등급인 3스타는 강민구 셰프가 이끄는 밍글스가 유일했다.",
+     "restaurant": "밍글스",
+     "review_id": "rev_3033f5f0a45d",
+     "reviewed_at": "2026-12-30T00:45:54Z",
+     "src": "https://fnnews.com/news/202603060022344838"
+    },
+    {
+     "badge": "AI 검토",
+     "chef": "강민구",
+     "date": "2026-03-06",
+     "extraction_id": "ext_89ac66651eb3",
+     "label": "career",
+     "label_ko": "경력",
+     "provenance": "ai_reviewed",
+     "quote": "강민구 셰프의 '밍글스'가 지난해에 이어 올해도 미쉐린 가이드 3스타를 유지하며 국내 유일의 최고 등급 레스토랑 자리를 지켰다.",
+     "restaurant": "밍글스",
+     "review_id": "rev_0a23654dc7ee",
+     "reviewed_at": "2026-12-30T00:45:54Z",
+     "src": "https://fnnews.com/news/202603060022344838"
+    },
+    {
+     "badge": "AI 검토",
+     "chef": "강민구",
+     "date": "2026-03-30",
+     "extraction_id": "ext_c8d7c5a69c9d",
+     "label": "employment_claim",
+     "label_ko": "근무",
+     "provenance": "ai_reviewed",
+     "quote": "밍글스는 강민구 셰프가 이끄는 레스토랑으로",
+     "restaurant": "밍글스",
+     "review_id": "rev_022786e31220",
+     "reviewed_at": "2026-12-30T00:46:03Z",
+     "src": "https://foodbank.co.kr/news/articleView.html?idxno=67763"
+    },
+    {
+     "badge": "AI 검토",
+     "chef": "강민구",
+     "date": "2021-03-04",
+     "extraction_id": "ext_20fa3fc788a1",
+     "label": "employment_claim",
+     "label_ko": "근무",
+     "provenance": "ai_reviewed",
+     "quote": "미쉐린 2 스타 레스토랑 밍글스의 강민구 셰프",
+     "restaurant": "밍글스",
+     "review_id": "rev_ffeca2423d4a",
+     "reviewed_at": "2026-12-30T00:46:38Z",
+     "src": "https://guide.michelin.com/kr/ko/article/people/female-chefs-michelin-starred-restaurants-asia-china-japan-korea-taiwan-hongkong-thailand-kr"
+    },
+    {
+     "badge": "AI 검토",
+     "chef": "강민구",
+     "date": "2026-07-08",
+     "extraction_id": "ext_708d9faddbab",
+     "label": "employment_claim",
+     "label_ko": "근무",
+     "provenance": "ai_reviewed",
+     "quote": "밍글스 강민구 셰프의 뒤를 이어야 한다는 또 다른 과제를 마주했습니다.",
+     "restaurant": "밍글스",
+     "review_id": "rev_ae34a334cdd3",
+     "reviewed_at": "2026-12-30T00:47:30Z",
+     "src": "https://guide.michelin.com/kr/ko/article/people/chef-lee-choong-hu-banyan-tree-seoul-festa-by-choonghu"
+    },
+    {
+     "badge": "AI 검토",
+     "chef": "강민구",
+     "date": "2026-07-08",
+     "extraction_id": "ext_d406d070d687",
+     "label": "collab",
+     "label_ko": "협업",
+     "provenance": "ai_reviewed",
+     "quote": "이 셰프는 이후에도 협업 행사 등에서 도움을 보태는 강 셰프의 모습을 보며 많은 것을 배웠다고 말합니다.",
+     "restaurant": null,
+     "review_id": "rev_e1b562787f33",
+     "reviewed_at": "2026-12-30T00:47:30Z",
+     "src": "https://guide.michelin.com/kr/ko/article/people/chef-lee-choong-hu-banyan-tree-seoul-festa-by-choonghu"
     }
    ]
   },
@@ -10013,6 +10139,160 @@
      "review_id": "rev_87c4cd4ee1a1",
      "reviewed_at": "2026-12-24T23:05:09Z",
      "src": "https://sports.donga.com/ent/article/all/20260114/133159704/1&utm_source=newspic&utm_medium=outlink&utm_campaign=coalition"
+    },
+    {
+     "badge": "AI 검토",
+     "chef": "안성재",
+     "date": "2026-12-26",
+     "extraction_id": "ext_03cc1227c455",
+     "label": "career",
+     "label_ko": "경력",
+     "provenance": "ai_reviewed",
+     "quote": "안성재는 활동 중단 기간 레스토랑의 운영 시스템과 서비스 개선에 집중했다고 밝혔다.",
+     "restaurant": null,
+     "review_id": "rev_6f56573abf1a",
+     "reviewed_at": "2026-12-30T00:44:59Z",
+     "src": "https://mk.co.kr/news/culture/12243222"
+    },
+    {
+     "badge": "AI 검토",
+     "chef": "안성재",
+     "date": "2026-12-26",
+     "extraction_id": "ext_67939509293e",
+     "label": "employment_claim",
+     "label_ko": "근무",
+     "provenance": "ai_reviewed",
+     "quote": "안성재는 26일 유튜브 채널 ‘셰프 안성재 Chef Sung Anh’를 통해 ‘안성재입니다’라는 제목의 영상을 게재하며 공식적인 대외 활동을 재개했다. 지난 5월 활동을 중단한 이후 약 7개월 만에 카메라 앞에 선 그는 운영 중인 레스토랑 ‘모수’에서 발생했던 논란을 언급하며 고개를 숙였다.",
+     "restaurant": "모수",
+     "review_id": "rev_e8c93be939a1",
+     "reviewed_at": "2026-12-30T00:45:07Z",
+     "src": "https://news.jkn.co.kr/post/1198629"
+    },
+    {
+     "badge": "AI 검토",
+     "chef": "안성재",
+     "date": "2026-12-26",
+     "extraction_id": "ext_27bf2df23ea4",
+     "label": "menu",
+     "label_ko": "메뉴",
+     "provenance": "ai_reviewed",
+     "quote": "이날 공개된 영상에는 복싱을 마친 뒤 자신의 레스토랑 모수로 출근해 직원들과 소통하고 신메뉴를 개발하는 안성재의 일상도 함께 담겼다.",
+     "restaurant": "모수",
+     "review_id": "rev_d1933188e85e",
+     "reviewed_at": "2026-12-30T00:45:07Z",
+     "src": "https://news.jkn.co.kr/post/1198629"
+    },
+    {
+     "badge": "AI 검토",
+     "chef": "안성재",
+     "date": "2026-12-26",
+     "extraction_id": "ext_0c10e89bb6fd",
+     "label": "employment_claim",
+     "label_ko": "근무",
+     "provenance": "ai_reviewed",
+     "quote": "이후 모수 측이 공식 사과문을 냈으나 총괄 셰프인 안성재가 별다른 대응을 하지 않았다는 점이 알려지며 구설이 이어지기도 했다.",
+     "restaurant": "모수",
+     "review_id": "rev_ae39636f295e",
+     "reviewed_at": "2026-12-30T00:45:07Z",
+     "src": "https://news.jkn.co.kr/post/1198629"
+    },
+    {
+     "badge": "AI 검토",
+     "chef": "안성재",
+     "date": "2026-03-06",
+     "extraction_id": "ext_10023a2393a0",
+     "label": "employment_claim",
+     "label_ko": "근무",
+     "provenance": "ai_reviewed",
+     "quote": "안성재 셰프가 이끄는 레스토랑 ‘모수’는 미쉐린 2스타에 이름을 올렸다.",
+     "restaurant": "모수",
+     "review_id": "rev_4257d4028824",
+     "reviewed_at": "2026-12-30T00:45:44Z",
+     "src": "https://health.chosun.com/site/data/html_dir/2026/03/06/2026030601803.html"
+    },
+    {
+     "badge": "AI 검토",
+     "chef": null,
+     "date": "2026-03-06",
+     "extraction_id": "ext_6dbfeca817f4",
+     "label": "opening",
+     "label_ko": "오픈",
+     "provenance": "ai_reviewed",
+     "quote": "안성재 셰프가 이끄는 레스토랑 ‘모수’는 미쉐린 2스타에 이름을 올렸다. 지난해 3월 재개장 이후 1년 만에 다시 미쉐린 스타 레스토랑에 선정됐다.",
+     "restaurant": "모수",
+     "review_id": "rev_47969d95ce5f",
+     "reviewed_at": "2026-12-30T00:45:44Z",
+     "src": "https://health.chosun.com/site/data/html_dir/2026/03/06/2026030601803.html"
+    },
+    {
+     "badge": "AI 검토",
+     "chef": "안성재",
+     "date": "2026-03-06",
+     "extraction_id": "ext_1f17a66a08fa",
+     "label": "opening",
+     "label_ko": "오픈",
+     "provenance": "ai_reviewed",
+     "quote": "재정비를 거쳐 지난해 재개장한 안성재 셰프의 모수도 2스타를 받았다.",
+     "restaurant": "모수",
+     "review_id": "rev_06688599bca5",
+     "reviewed_at": "2026-12-30T00:45:54Z",
+     "src": "https://fnnews.com/news/202603060022344838"
+    },
+    {
+     "badge": "AI 검토",
+     "chef": "안성재",
+     "date": "2026-03-06",
+     "extraction_id": "ext_8b74eb541e95",
+     "label": "career",
+     "label_ko": "경력",
+     "provenance": "ai_reviewed",
+     "quote": "재정비를 거쳐 다시 문을 연 안성재 셰프의 '모수'는 2스타를 받으며 미쉐린 스타 레스토랑에 재진입했다.",
+     "restaurant": "모수",
+     "review_id": "rev_bd65aa2a36e2",
+     "reviewed_at": "2026-12-30T00:45:54Z",
+     "src": "https://fnnews.com/news/202603060022344838"
+    },
+    {
+     "badge": "AI 검토",
+     "chef": "안성재",
+     "date": "2024-11-08",
+     "extraction_id": "ext_e7c06190c8c8",
+     "label": "employment_claim",
+     "label_ko": "근무",
+     "provenance": "ai_reviewed",
+     "quote": "국내 유일 미쉐린 3스타 레스토랑인 '모수'의 안성재 오너 셰프",
+     "restaurant": "모수",
+     "review_id": "rev_7bd4eb6bb1d6",
+     "reviewed_at": "2026-12-30T00:46:08Z",
+     "src": "http://news.tf.co.kr/read/photomovie/2149506.htm"
+    },
+    {
+     "badge": "AI 검토",
+     "chef": "안성재",
+     "date": "2026-12-26",
+     "extraction_id": "ext_c99546efd298",
+     "label": "employment_claim",
+     "label_ko": "근무",
+     "provenance": "ai_reviewed",
+     "quote": "앞서 안성재는 지난 4월 자신이 운영 중인 미쉐린 2스타 레스토랑 모수에서 와인 바꿔치기 논란이 불거졌고, 5월 사과문을 올린 바 있다.",
+     "restaurant": "모수",
+     "review_id": "rev_466a6474f780",
+     "reviewed_at": "2026-12-30T00:47:57Z",
+     "src": "https://fnnews.com/news/202612262003365280"
+    },
+    {
+     "badge": "AI 검토",
+     "chef": "안성재",
+     "date": "2026-12-26",
+     "extraction_id": "ext_433525ca33e7",
+     "label": "employment_claim",
+     "label_ko": "근무",
+     "provenance": "ai_reviewed",
+     "quote": "이날 카메라 앞에 선 안성재는 근황을 묻는 말에 \"이븐이(구독자 애칭)들과 모수를 찾아주시는 분들이 재밌는 것도 선물로 주시고 모수에서도 열심히 일을 하면서 이것저것 하면서 잘 지냈다\"라고 얘기했다.",
+     "restaurant": "모수",
+     "review_id": "rev_2924d710c714",
+     "reviewed_at": "2026-12-30T00:47:57Z",
+     "src": "https://fnnews.com/news/202612262003365280"
     }
    ]
   },
@@ -11838,6 +12118,34 @@
      "review_id": "rev_224ad71c9789",
      "reviewed_at": "2026-12-22T01:05:36Z",
      "src": "https://newsnjeju.com/news/articleView.html?idxno=243409"
+    },
+    {
+     "badge": "AI 검토",
+     "chef": "조셉 리저우드",
+     "date": "2026-12-23",
+     "extraction_id": "ext_68b4cfd6027b",
+     "label": "opening",
+     "label_ko": "오픈",
+     "provenance": "ai_reviewed",
+     "quote": "에빗 은 호주 출신 조셉 리저우드 셰프가 한국 식재료에 매료돼 서울에 정착해 연 레스토랑으로, 2025~2026년 미쉐린 2스타다.",
+     "restaurant": "에빗",
+     "review_id": "rev_8da1646d431c",
+     "reviewed_at": "2026-12-30T00:45:31Z",
+     "src": "https://gqkorea.co.kr/2026/12/24/%ec%96%bc%eb%a6%ac%eb%a8%b9%eb%8b%b5%ed%84%b0-%ec%a3%bc%eb%aa%a9-%eb%af%b8%eb%a6%ac-%ec%98%88%ec%95%bd%ed%95%b4%ec%95%bc-%ed%95%a0-%ed%9d%91%eb%b0%b1%ec%9a%94%eb%a6%ac%ec%82%ac-%ec%8b%9c%ec%a6%8c-3"
+    },
+    {
+     "badge": "AI 검토",
+     "chef": null,
+     "date": "2026-12-23",
+     "extraction_id": "ext_e769a184567e",
+     "label": "menu",
+     "label_ko": "메뉴",
+     "provenance": "ai_reviewed",
+     "quote": "한국의 제철 음식과 직접 담그는 발효 음식의 조화는 창의적이면서도 익숙함을 동반하고 있다.",
+     "restaurant": "에빗",
+     "review_id": "rev_0029d5b4a7e6",
+     "reviewed_at": "2026-12-30T00:45:31Z",
+     "src": "https://gqkorea.co.kr/2026/12/24/%ec%96%bc%eb%a6%ac%eb%a8%b9%eb%8b%b5%ed%84%b0-%ec%a3%bc%eb%aa%a9-%eb%af%b8%eb%a6%ac-%ec%98%88%ec%95%bd%ed%95%b4%ec%95%bc-%ed%95%a0-%ed%9d%91%eb%b0%b1%ec%9a%94%eb%a6%ac%ec%82%ac-%ec%8b%9c%ec%a6%8c-3"
     }
    ]
   },
@@ -14342,6 +14650,62 @@
      "review_id": "rev_67c95764d2bb",
      "reviewed_at": "2026-12-24T23:05:08Z",
      "src": "https://biz.heraldcorp.com/article/10872514"
+    },
+    {
+     "badge": "AI 검토",
+     "chef": "차도영",
+     "date": "2025-11-25",
+     "extraction_id": "ext_2d66fdc69c22",
+     "label": "employment_claim",
+     "label_ko": "근무",
+     "provenance": "ai_reviewed",
+     "quote": "‘라연’의 차도영 셰프는",
+     "restaurant": "라연",
+     "review_id": "rev_4ad9b55de483",
+     "reviewed_at": "2026-12-30T00:46:13Z",
+     "src": "https://youthdaily.co.kr/news/article.html?no=203881"
+    },
+    {
+     "badge": "AI 검토",
+     "chef": null,
+     "date": "2025-11-25",
+     "extraction_id": "ext_8a2a1861efda",
+     "label": "menu",
+     "label_ko": "메뉴",
+     "provenance": "ai_reviewed",
+     "quote": "서울신라호텔 ‘라연’은 ‘라 리스트 10주년 어워즈’ 칵테일 리셉션에서 ‘한국의 맛과 정신’을 주제로 한 독창적인 메뉴를 선보이며 큰 호평을 받았다고 전했다.",
+     "restaurant": "라연",
+     "review_id": "rev_d7e60d46fda1",
+     "reviewed_at": "2026-12-30T00:46:13Z",
+     "src": "https://youthdaily.co.kr/news/article.html?no=203881"
+    },
+    {
+     "badge": "AI 검토",
+     "chef": "차도영",
+     "date": "2025-11-25",
+     "extraction_id": "ext_4204030eb76f",
+     "label": "menu",
+     "label_ko": "메뉴",
+     "provenance": "ai_reviewed",
+     "quote": "‘라연’의 차도영 셰프는 세계적으로 한식이 큰 관심을 받고있다는 점에서 한식의 균형감과 자연에서 온 아름다움을 표현한 카나페 9종을 선보였다.",
+     "restaurant": "라연",
+     "review_id": "rev_2e0fa8ca13e4",
+     "reviewed_at": "2026-12-30T00:46:13Z",
+     "src": "https://youthdaily.co.kr/news/article.html?no=203881"
+    },
+    {
+     "badge": "AI 검토",
+     "chef": null,
+     "date": "2025-11-25",
+     "extraction_id": "ext_6e22df21bff9",
+     "label": "menu",
+     "label_ko": "메뉴",
+     "provenance": "ai_reviewed",
+     "quote": "칵테일 리셉션 현장에서는 라연의 시그니처 메뉴인 ▲떡갈비를 비롯해 전 세계 미식 트렌드에 맞춰 자연에서 온 식재료 본연의 맛을 살린 ▲탕평채와 ▲산나물 김밥, 한국의 맛을 디저트로 표현한 ▲호두 곶감말이 ▲약과 ▲도라지정과 등을 선보이며 호평을 받았다.",
+     "restaurant": "라연",
+     "review_id": "rev_3454c486d298",
+     "reviewed_at": "2026-12-30T00:46:13Z",
+     "src": "https://youthdaily.co.kr/news/article.html?no=203881"
     }
    ]
   },
@@ -14471,6 +14835,146 @@
      "review_id": "rev_cc15ccedb5b0",
      "reviewed_at": "2026-12-08T04:06:50Z",
      "src": "https://womennews.co.kr/news/curationView.html?idxno=274784"
+    },
+    {
+     "badge": "AI 검토",
+     "chef": "권영운",
+     "date": null,
+     "extraction_id": "ext_9943118894bc",
+     "label": "employment_claim",
+     "label_ko": "근무",
+     "provenance": "ai_reviewed",
+     "quote": "미토우는 제철 식재료를 이용해 자신들만의 방식으로 일본 전통 요리를 표현하는 권영운, 김보미 셰프의 재능이 돋보이는 공간이다.",
+     "restaurant": "미토우",
+     "review_id": "rev_541e95fba4b4",
+     "reviewed_at": "2026-12-30T00:46:23Z",
+     "src": "https://guide.michelin.com/kr/ko/seoul-capital-area/kr-seoul/restaurant/mitou"
+    },
+    {
+     "badge": "AI 검토",
+     "chef": "김보미",
+     "date": null,
+     "extraction_id": "ext_2cee9aa93542",
+     "label": "employment_claim",
+     "label_ko": "근무",
+     "provenance": "ai_reviewed",
+     "quote": "미토우는 제철 식재료를 이용해 자신들만의 방식으로 일본 전통 요리를 표현하는 권영운, 김보미 셰프의 재능이 돋보이는 공간이다.",
+     "restaurant": "미토우",
+     "review_id": "rev_88319d33bbd9",
+     "reviewed_at": "2026-12-30T00:46:23Z",
+     "src": "https://guide.michelin.com/kr/ko/seoul-capital-area/kr-seoul/restaurant/mitou"
+    },
+    {
+     "badge": "AI 검토",
+     "chef": "김보미",
+     "date": "2021-03-04",
+     "extraction_id": "ext_e5a298509a81",
+     "label": "employment_claim",
+     "label_ko": "근무",
+     "provenance": "ai_reviewed",
+     "quote": "김보미 공동 오너 셰프, 미토우",
+     "restaurant": "미토우",
+     "review_id": "rev_a70985221a37",
+     "reviewed_at": "2026-12-30T00:46:48Z",
+     "src": "https://guide.michelin.com/kr/ko/article/people/female-chefs-michelin-starred-restaurants-asia-china-japan-korea-taiwan-hongkong-thailand-kr"
+    },
+    {
+     "badge": "AI 검토",
+     "chef": "권영운",
+     "date": "2021-03-04",
+     "extraction_id": "ext_bfbc83a06201",
+     "label": "employment_claim",
+     "label_ko": "근무",
+     "provenance": "ai_reviewed",
+     "quote": "김보미 공동 오너 셰프, 미토우 One MICHELIN Star, MICHELIN Guide Seoul 2021 권영운 셰프와 함께 공동 오너 셰프인 김보미 셰프는 한국만의 일본 요리를 진솔하게 만들어내기 위해 끊임없이 정진하며, 자신의 철학을 고객들과 공유하고 있습니다.",
+     "restaurant": "미토우",
+     "review_id": "rev_8b71ff578b62",
+     "reviewed_at": "2026-12-30T00:46:48Z",
+     "src": "https://guide.michelin.com/kr/ko/article/people/female-chefs-michelin-starred-restaurants-asia-china-japan-korea-taiwan-hongkong-thailand-kr"
+    },
+    {
+     "badge": "AI 검토",
+     "chef": null,
+     "date": "2021-03-04",
+     "extraction_id": "ext_f08ca19ac0e9",
+     "label": "opening",
+     "label_ko": "오픈",
+     "provenance": "ai_reviewed",
+     "quote": "이번 미쉐린 가이드 서울 2021 셀렉션에 새로운 스타 레스토랑으로 선정된 미토우. 이곳은 제철 요리와 고객에 대한 뛰어난 환대와 서비스로 갈채를 받고 있으며, 2018년 1월 문을 연 이후 서울에서 가장 사랑받는 일식 전문점으로 빠르게 자리를 잡았습니다.",
+     "restaurant": "미토우",
+     "review_id": "rev_228c077e89ec",
+     "reviewed_at": "2026-12-30T00:46:48Z",
+     "src": "https://guide.michelin.com/kr/ko/article/people/female-chefs-michelin-starred-restaurants-asia-china-japan-korea-taiwan-hongkong-thailand-kr"
+    },
+    {
+     "badge": "AI 검토",
+     "chef": null,
+     "date": "2021-03-04",
+     "extraction_id": "ext_44efebc26cd2",
+     "label": "menu",
+     "label_ko": "메뉴",
+     "provenance": "ai_reviewed",
+     "quote": "미토우의 대표 요리는 국물 요리 오완과 솥밥입니다.",
+     "restaurant": "미토우",
+     "review_id": "rev_5c6b0b43800f",
+     "reviewed_at": "2026-12-30T00:46:38Z",
+     "src": "https://guide.michelin.com/kr/ko/article/people/female-chefs-michelin-starred-restaurants-asia-china-japan-korea-taiwan-hongkong-thailand-kr"
+    },
+    {
+     "badge": "AI 검토",
+     "chef": null,
+     "date": "2021-01-13",
+     "extraction_id": "ext_15fc9b99780d",
+     "label": "opening",
+     "label_ko": "오픈",
+     "provenance": "ai_reviewed",
+     "quote": "미토우 는 지난 2018년 1월 오픈한 뒤, 순식간에 미식가들의 입소문을 타고 서울에서 가장 예약이 어려운 일식 레스토랑 중 하나로 자리 잡았습니다.",
+     "restaurant": "미토우",
+     "review_id": "rev_6fb1c214f663",
+     "reviewed_at": "2026-12-30T00:46:59Z",
+     "src": "https://guide.michelin.com/kr/ko/article/people/mitou-japanese_cuisine_in_seoul"
+    },
+    {
+     "badge": "AI 검토",
+     "chef": "권영운",
+     "date": "2021-01-13",
+     "extraction_id": "ext_cd8110cd2775",
+     "label": "menu",
+     "label_ko": "메뉴",
+     "provenance": "ai_reviewed",
+     "quote": "권영운 셰프: 저희의 색을 잘 보여주는 요리로는 일본의 전통음식을 미토우의 방식으로 모던하게 풀어낸 ‘모나카’ 메뉴를 꼽고 싶습니다. 보통 모나카는 디저트로 즐기지만 저희는 전채요리를 만들었습니다.",
+     "restaurant": "미토우",
+     "review_id": "rev_22cdb529a507",
+     "reviewed_at": "2026-12-30T00:46:59Z",
+     "src": "https://guide.michelin.com/kr/ko/article/people/mitou-japanese_cuisine_in_seoul"
+    },
+    {
+     "badge": "AI 검토",
+     "chef": "김보미",
+     "date": "2021-01-13",
+     "extraction_id": "ext_7530edd73502",
+     "label": "menu",
+     "label_ko": "메뉴",
+     "provenance": "ai_reviewed",
+     "quote": "김보미 셰프: 미토우의 대표 음식에 일본식 국물요리인 오완(お椀)과 솥밥도 빼놓을 수 없습니다.",
+     "restaurant": "미토우",
+     "review_id": "rev_afa1fd6eb9f3",
+     "reviewed_at": "2026-12-30T00:46:59Z",
+     "src": "https://guide.michelin.com/kr/ko/article/people/mitou-japanese_cuisine_in_seoul"
+    },
+    {
+     "badge": "AI 검토",
+     "chef": "김보미",
+     "date": "2021-01-13",
+     "extraction_id": "ext_36e56eec8005",
+     "label": "collab",
+     "label_ko": "협업",
+     "provenance": "ai_reviewed",
+     "quote": "그래서 물을 분석할 수 있는 전문가와 함께 연구하며 다양한 브랜드의 생수를 시도했고, 지금은 생수와 수돗물을 섞어 요리에 사용합니다.",
+     "restaurant": "미토우",
+     "review_id": "rev_820a0b4d1c6f",
+     "reviewed_at": "2026-12-30T00:46:59Z",
+     "src": "https://guide.michelin.com/kr/ko/article/people/mitou-japanese_cuisine_in_seoul"
     }
    ]
   },
@@ -17134,6 +17638,48 @@
      "review_id": "rev_d408ed952db8",
      "reviewed_at": "2026-12-24T23:05:06Z",
      "src": "https://hankyung.com/article/202603064610K"
+    },
+    {
+     "badge": "AI 검토",
+     "chef": "손종원",
+     "date": "2026-10-23",
+     "extraction_id": "ext_33304d956951",
+     "label": "employment_claim",
+     "label_ko": "근무",
+     "provenance": "ai_reviewed",
+     "quote": "2018년 조선호텔앤리조트가 문을 연 레스케이프 호텔의 레스토랑 라망 시크레 총괄 셰프로 합류하며 신세계그룹과 인연을 맺었다.",
+     "restaurant": "라망 시크레",
+     "review_id": "rev_6052fba88418",
+     "reviewed_at": "2026-12-30T00:44:47Z",
+     "src": "https://mk.co.kr/news/business/12184155"
+    },
+    {
+     "badge": "AI 검토",
+     "chef": "손종원",
+     "date": "2026-10-23",
+     "extraction_id": "ext_b708622171e1",
+     "label": "career",
+     "label_ko": "경력",
+     "provenance": "ai_reviewed",
+     "quote": "손 셰프가 이끄는 라망 시크레는 2021년, 이타닉가든은 2023년 각각 미쉐린 1스타를 획득했다.",
+     "restaurant": "라망 시크레",
+     "review_id": "rev_66c405cdcb0f",
+     "reviewed_at": "2026-12-30T00:44:47Z",
+     "src": "https://mk.co.kr/news/business/12184155"
+    },
+    {
+     "badge": "AI 검토",
+     "chef": "손종원",
+     "date": "2026-03-06",
+     "extraction_id": "ext_57e817197271",
+     "label": "employment_claim",
+     "label_ko": "근무",
+     "provenance": "ai_reviewed",
+     "quote": "손종원 셰프의 ‘라망시크레’와 ‘이타닉 가든’은 지난해에 이어 각각 1스타를 받았다.",
+     "restaurant": "라망시크레",
+     "review_id": "rev_5ecad360fc5f",
+     "reviewed_at": "2026-12-30T00:45:44Z",
+     "src": "https://health.chosun.com/site/data/html_dir/2026/03/06/2026030601803.html"
     }
    ]
   },
@@ -20852,6 +21398,62 @@
      "review_id": "rev_b43365a2d4d7",
      "reviewed_at": "2026-12-22T01:05:43Z",
      "src": "https://cdnews.co.kr/news/articleView.html?idxno=201434"
+    },
+    {
+     "badge": "AI 검토",
+     "chef": "손종원",
+     "date": "2026-10-23",
+     "extraction_id": "ext_052b30be78a3",
+     "label": "employment_claim",
+     "label_ko": "근무",
+     "provenance": "ai_reviewed",
+     "quote": "손종원 조선호텔앤리조트 이타닉가든 헤드 셰프를 전문임원으로 승진시켰다고 밝혔다.",
+     "restaurant": "이타닉가든",
+     "review_id": "rev_fa46ae106b6e",
+     "reviewed_at": "2026-12-30T00:44:47Z",
+     "src": "https://mk.co.kr/news/business/12184155"
+    },
+    {
+     "badge": "AI 검토",
+     "chef": "손종원",
+     "date": "2026-10-23",
+     "extraction_id": "ext_94b2e88149fb",
+     "label": "employment_claim",
+     "label_ko": "근무",
+     "provenance": "ai_reviewed",
+     "quote": "2022년부터는 서울 강남 조선팰리스의 한식 다이닝 이타닉가든 총괄 셰프도 맡고 있다.",
+     "restaurant": "이타닉가든",
+     "review_id": "rev_7b9923f49feb",
+     "reviewed_at": "2026-12-30T00:44:47Z",
+     "src": "https://mk.co.kr/news/business/12184155"
+    },
+    {
+     "badge": "AI 검토",
+     "chef": "손종원",
+     "date": "2026-10-23",
+     "extraction_id": "ext_48fe6bf3fc64",
+     "label": "career",
+     "label_ko": "경력",
+     "provenance": "ai_reviewed",
+     "quote": "손 셰프가 이끄는 라망 시크레는 2021년, 이타닉가든은 2023년 각각 미쉐린 1스타를 획득했다.",
+     "restaurant": "이타닉가든",
+     "review_id": "rev_ee6548e6f697",
+     "reviewed_at": "2026-12-30T00:44:47Z",
+     "src": "https://mk.co.kr/news/business/12184155"
+    },
+    {
+     "badge": "AI 검토",
+     "chef": "손종원",
+     "date": "2026-03-06",
+     "extraction_id": "ext_b80965174cee",
+     "label": "employment_claim",
+     "label_ko": "근무",
+     "provenance": "ai_reviewed",
+     "quote": "손종원 셰프의 ‘라망시크레’와 ‘이타닉 가든’은 지난해에 이어 각각 1스타를 받았다.",
+     "restaurant": "이타닉 가든",
+     "review_id": "rev_1e921247973c",
+     "reviewed_at": "2026-12-30T00:45:44Z",
+     "src": "https://health.chosun.com/site/data/html_dir/2026/03/06/2026030601803.html"
     }
    ]
   },
@@ -23074,6 +23676,118 @@
      "review_id": "rev_9f6c26507971",
      "reviewed_at": "2026-12-12T04:05:16Z",
      "src": "https://nanumy.co.kr/news/articleView.html?idxno=4006975"
+    },
+    {
+     "badge": "AI 검토",
+     "chef": "조은희",
+     "date": "2026-03-30",
+     "extraction_id": "ext_cca9cc059e4b",
+     "label": "employment_claim",
+     "label_ko": "근무",
+     "provenance": "ai_reviewed",
+     "quote": "조은희(사진), 박성배 셰프가 운영하는 온지음은 14위를 차지했다.",
+     "restaurant": "온지음",
+     "review_id": "rev_7f92317b6f86",
+     "reviewed_at": "2026-12-30T00:46:03Z",
+     "src": "https://foodbank.co.kr/news/articleView.html?idxno=67763"
+    },
+    {
+     "badge": "AI 검토",
+     "chef": "박성배",
+     "date": "2026-03-30",
+     "extraction_id": "ext_5687eb05b11c",
+     "label": "employment_claim",
+     "label_ko": "근무",
+     "provenance": "ai_reviewed",
+     "quote": "조은희(사진), 박성배 셰프가 운영하는 온지음은 14위를 차지했다.",
+     "restaurant": "온지음",
+     "review_id": "rev_81b76a51f2af",
+     "reviewed_at": "2026-12-30T00:46:03Z",
+     "src": "https://foodbank.co.kr/news/articleView.html?idxno=67763"
+    },
+    {
+     "badge": "AI 검토",
+     "chef": "조은희",
+     "date": "2021-03-04",
+     "extraction_id": "ext_3840dc477156",
+     "label": "employment_claim",
+     "label_ko": "근무",
+     "provenance": "ai_reviewed",
+     "quote": "조은희 헤드 셰프, 온지음",
+     "restaurant": "온지음",
+     "review_id": "rev_d073b7f05341",
+     "reviewed_at": "2026-12-30T00:46:38Z",
+     "src": "https://guide.michelin.com/kr/ko/article/people/female-chefs-michelin-starred-restaurants-asia-china-japan-korea-taiwan-hongkong-thailand-kr"
+    },
+    {
+     "badge": "AI 검토",
+     "chef": "박성배",
+     "date": "2021-03-04",
+     "extraction_id": "ext_3d34a58e4af7",
+     "label": "employment_claim",
+     "label_ko": "근무",
+     "provenance": "ai_reviewed",
+     "quote": "'온지음'이 운영하는 식문화 연구소이자 레스토랑이기도 한 이곳에서는 조선 왕조 궁중 음식 이수자 조은희 방장과 박성배 연구원, 그리고 이들이 이끄는 젊은 팀원들이 온고지신의 마음으로 한식의 전통을 이어가고 있습니다.",
+     "restaurant": "온지음",
+     "review_id": "rev_c060ce1825f2",
+     "reviewed_at": "2026-12-30T00:46:38Z",
+     "src": "https://guide.michelin.com/kr/ko/article/people/female-chefs-michelin-starred-restaurants-asia-china-japan-korea-taiwan-hongkong-thailand-kr"
+    },
+    {
+     "badge": "AI 검토",
+     "chef": "조은희",
+     "date": "2020-09-23",
+     "extraction_id": "ext_19bce5f903da",
+     "label": "employment_claim",
+     "label_ko": "근무",
+     "provenance": "ai_reviewed",
+     "quote": "온지음의 주방을 지휘하는 방장 조은희 셰프.",
+     "restaurant": "온지음",
+     "review_id": "rev_62bd581d4e17",
+     "reviewed_at": "2026-12-30T00:47:15Z",
+     "src": "https://guide.michelin.com/kr/ko/article/people/genesis-what-drives-me-onjium-cho-eun-hee"
+    },
+    {
+     "badge": "AI 검토",
+     "chef": "박성배",
+     "date": "2020-09-23",
+     "extraction_id": "ext_33a2a05312e6",
+     "label": "collab",
+     "label_ko": "협업",
+     "provenance": "ai_reviewed",
+     "quote": "박성배 셰프는 든든한 지원군이죠. 두 사람이 다른 분야에 있다가 온지음에서 만났어요. 저는 교육계에 오래 있었다면 박셰프님은 현장에 오래 계셨어요. 두 사람의 손발이 참 잘 맞아요. 저는 정서적인 디테일을 챙기고 박셰프님은 현대적이고 진취적인 역할을 합니다.",
+     "restaurant": "온지음",
+     "review_id": "rev_319f38198084",
+     "reviewed_at": "2026-12-30T00:47:15Z",
+     "src": "https://guide.michelin.com/kr/ko/article/people/genesis-what-drives-me-onjium-cho-eun-hee"
+    },
+    {
+     "badge": "AI 검토",
+     "chef": "조은희",
+     "date": "2020-09-23",
+     "extraction_id": "ext_40faeb89ee2a",
+     "label": "menu",
+     "label_ko": "메뉴",
+     "provenance": "ai_reviewed",
+     "quote": "그래서 저희는 직접 장을 담고 발효 숙성시킵니다. 서울이라는 공간이 한계가 있어서 남양주 조안리에 좋은 장소를 마련하여 발효시키고 있어요.",
+     "restaurant": "온지음",
+     "review_id": "rev_35ef18c0e659",
+     "reviewed_at": "2026-12-30T00:47:15Z",
+     "src": "https://guide.michelin.com/kr/ko/article/people/genesis-what-drives-me-onjium-cho-eun-hee"
+    },
+    {
+     "badge": "AI 검토",
+     "chef": "조은희",
+     "date": "2020-09-23",
+     "extraction_id": "ext_e3843df2a816",
+     "label": "menu",
+     "label_ko": "메뉴",
+     "provenance": "ai_reviewed",
+     "quote": "그래서 저는 코스를 짜지만 그 중 한두 가지는 꼭 공유하는 음식을 넣곤 합니다.",
+     "restaurant": "온지음",
+     "review_id": "rev_cd5b5fee5aed",
+     "reviewed_at": "2026-12-30T00:47:15Z",
+     "src": "https://guide.michelin.com/kr/ko/article/people/genesis-what-drives-me-onjium-cho-eun-hee"
     }
    ]
   },
@@ -25154,6 +25868,48 @@
      "review_id": "rev_e9c3e842da68",
      "reviewed_at": "2026-12-08T22:20:49Z",
      "src": "https://hotelrestaurant.co.kr/news/articleList.html?sc_area=K&sc_word=%EB%AF%B8%EC%89%90%EB%A6%B0%EC%8A%A4%ED%83%80%EC%85%B0%ED%94%84&view_type=sm"
+    },
+    {
+     "badge": "AI 검토",
+     "chef": "이충후",
+     "date": "2021-03-04",
+     "extraction_id": "ext_89262ecb651d",
+     "label": "employment_claim",
+     "label_ko": "근무",
+     "provenance": "ai_reviewed",
+     "quote": "이충후 셰프는 이제 1스타 레스토랑 제로 컴플렉스와 반얀트리 클럽 앤 스파 서울의 페스타 바이 충후를 함께 이끌며, 주방을 넘어 확장된 한국 셰프의 역할을 보여주고 있습니다.",
+     "restaurant": "페스타 바이 충후",
+     "review_id": "rev_010cc3ad776d",
+     "reviewed_at": "2026-12-30T00:46:38Z",
+     "src": "https://guide.michelin.com/kr/ko/article/people/female-chefs-michelin-starred-restaurants-asia-china-japan-korea-taiwan-hongkong-thailand-kr"
+    },
+    {
+     "badge": "AI 검토",
+     "chef": "이충후",
+     "date": "2026-07-08",
+     "extraction_id": "ext_cea5e9998db1",
+     "label": "employment_claim",
+     "label_ko": "근무",
+     "provenance": "ai_reviewed",
+     "quote": "그는 제로 컴플렉스를 계속 이끌면서, 미쉐린 선정 호텔인 반얀트리 클럽 앤 스파 서울 의 페스타 바이 충후 총괄 셰프로 새로운 도전에 나섰습니다.",
+     "restaurant": "페스타 바이 충후",
+     "review_id": "rev_882176ed16ca",
+     "reviewed_at": "2026-12-30T00:47:30Z",
+     "src": "https://guide.michelin.com/kr/ko/article/people/chef-lee-choong-hu-banyan-tree-seoul-festa-by-choonghu"
+    },
+    {
+     "badge": "AI 검토",
+     "chef": "이충후",
+     "date": "2026-07-08",
+     "extraction_id": "ext_601a6edc5820",
+     "label": "menu",
+     "label_ko": "메뉴",
+     "provenance": "ai_reviewed",
+     "quote": "대표적인 예가 '남산 코르동 블루'입니다. 이 요리는 남산을 대표하는 음식 가운데 하나인 돈가스에서 영감을 받아 프랑스의 고전 요리인 코르동 블루를 새롭게 풀어낸 메뉴입니다.",
+     "restaurant": "페스타 바이 충후",
+     "review_id": "rev_48b664561373",
+     "reviewed_at": "2026-12-30T00:47:30Z",
+     "src": "https://guide.michelin.com/kr/ko/article/people/chef-lee-choong-hu-banyan-tree-seoul-festa-by-choonghu"
     }
    ],
    "city": "서울",
@@ -25506,6 +26262,34 @@
      "review_id": "rev_9f7ed51e4983",
      "reviewed_at": "2026-12-26T04:21:05Z",
      "src": "https://mt.co.kr/stock/2026/10/27/2026102714509644626"
+    },
+    {
+     "badge": "AI 검토",
+     "chef": "김창욱",
+     "date": "2026-03-06",
+     "extraction_id": "ext_d1b46498e3ee",
+     "label": "employment_claim",
+     "label_ko": "근무",
+     "provenance": "ai_reviewed",
+     "quote": "한국 미식의 미래를 책임질 차세대 셰프에게 수여하는 영 셰프 어워드는 ‘르 도헤’를 이끄는 김창욱 셰프에게 돌아갔다.",
+     "restaurant": "르 도헤",
+     "review_id": "rev_9339adb9aee9",
+     "reviewed_at": "2026-12-30T00:45:44Z",
+     "src": "https://health.chosun.com/site/data/html_dir/2026/03/06/2026030601803.html"
+    },
+    {
+     "badge": "AI 검토",
+     "chef": "김창욱",
+     "date": "2026-03-06",
+     "extraction_id": "ext_774d9a621520",
+     "label": "career",
+     "label_ko": "경력",
+     "provenance": "ai_reviewed",
+     "quote": "'영 셰프상'은 르도헤의 김창욱 셰프에게 돌아갔다.",
+     "restaurant": "르도헤",
+     "review_id": "rev_b227a154a9f8",
+     "reviewed_at": "2026-12-30T00:45:54Z",
+     "src": "https://fnnews.com/news/202603060022344838"
     }
    ],
    "name_en": "Reudohe",
@@ -27157,6 +27941,34 @@
      "review_id": "rev_9701e84a5555",
      "reviewed_at": "2026-12-22T01:05:43Z",
      "src": "https://cdnews.co.kr/news/articleView.html?idxno=201434"
+    },
+    {
+     "badge": "AI 검토",
+     "chef": "김희은",
+     "date": "2026-03-06",
+     "extraction_id": "ext_cc307c9efe73",
+     "label": "employment_claim",
+     "label_ko": "근무",
+     "provenance": "ai_reviewed",
+     "quote": "김희은·윤대현 셰프의 ‘소울’도 1스타를 유지했다.",
+     "restaurant": "소울",
+     "review_id": "rev_b6aea0b27e9d",
+     "reviewed_at": "2026-12-30T00:45:44Z",
+     "src": "https://health.chosun.com/site/data/html_dir/2026/03/06/2026030601803.html"
+    },
+    {
+     "badge": "AI 검토",
+     "chef": "윤대현",
+     "date": "2026-03-06",
+     "extraction_id": "ext_b0f7060e6e36",
+     "label": "employment_claim",
+     "label_ko": "근무",
+     "provenance": "ai_reviewed",
+     "quote": "김희은·윤대현 셰프의 ‘소울’도 1스타를 유지했다.",
+     "restaurant": "소울",
+     "review_id": "rev_0dacf5dd5917",
+     "reviewed_at": "2026-12-30T00:45:44Z",
+     "src": "https://health.chosun.com/site/data/html_dir/2026/03/06/2026030601803.html"
     }
    ],
    "name_en": "Soul",
@@ -28913,6 +29725,20 @@
      "review_id": "rev_68b2a01eca6c",
      "reviewed_at": "2026-12-22T01:05:36Z",
      "src": "https://livebiz.today/news/articleView.html?idxno=205879"
+    },
+    {
+     "badge": "AI 검토",
+     "chef": "손종원",
+     "date": "2026-10-23",
+     "extraction_id": "ext_54a4663b72d1",
+     "label": "career",
+     "label_ko": "경력",
+     "provenance": "ai_reviewed",
+     "quote": "그는 미국의 미쉐린 3스타 레스토랑 코아(COI)와 퀸스(Quince) 등에서 경력을 쌓았다.",
+     "restaurant": "코아",
+     "review_id": "rev_e67d6a29eba3",
+     "reviewed_at": "2026-12-30T00:44:47Z",
+     "src": "https://mk.co.kr/news/business/12184155"
     }
    ],
    "chef_en": null,
@@ -30585,6 +31411,34 @@
      "review_id": "rev_6dc7bfc5dfed",
      "reviewed_at": "2026-12-08T04:06:50Z",
      "src": "https://womennews.co.kr/news/curationView.html?idxno=274784"
+    },
+    {
+     "badge": "AI 검토",
+     "chef": "원진희",
+     "date": "2026-12-23",
+     "extraction_id": "ext_309a43765dad",
+     "label": "employment_claim",
+     "label_ko": "근무",
+     "provenance": "ai_reviewed",
+     "quote": "가겐 원진희, 최현아 부부 셰프가 이끄는 미쉐린 1스타 일본 전통 코스 요리인 가이세키 전문점이다.",
+     "restaurant": "가겐",
+     "review_id": "rev_f9503c6d75f7",
+     "reviewed_at": "2026-12-30T00:45:31Z",
+     "src": "https://gqkorea.co.kr/2026/12/24/%ec%96%bc%eb%a6%ac%eb%a8%b9%eb%8b%b5%ed%84%b0-%ec%a3%bc%eb%aa%a9-%eb%af%b8%eb%a6%ac-%ec%98%88%ec%95%bd%ed%95%b4%ec%95%bc-%ed%95%a0-%ed%9d%91%eb%b0%b1%ec%9a%94%eb%a6%ac%ec%82%ac-%ec%8b%9c%ec%a6%8c-3"
+    },
+    {
+     "badge": "AI 검토",
+     "chef": "최현아",
+     "date": "2026-12-23",
+     "extraction_id": "ext_c1cd1e25e46a",
+     "label": "employment_claim",
+     "label_ko": "근무",
+     "provenance": "ai_reviewed",
+     "quote": "가겐 원진희, 최현아 부부 셰프가 이끄는 미쉐린 1스타 일본 전통 코스 요리인 가이세키 전문점이다.",
+     "restaurant": "가겐",
+     "review_id": "rev_aece4268ef10",
+     "reviewed_at": "2026-12-30T00:45:31Z",
+     "src": "https://gqkorea.co.kr/2026/12/24/%ec%96%bc%eb%a6%ac%eb%a8%b9%eb%8b%b5%ed%84%b0-%ec%a3%bc%eb%aa%a9-%eb%af%b8%eb%a6%ac-%ec%98%88%ec%95%bd%ed%95%b4%ec%95%bc-%ed%95%a0-%ed%9d%91%eb%b0%b1%ec%9a%94%eb%a6%ac%ec%82%ac-%ec%8b%9c%ec%a6%8c-3"
     }
    ],
    "name_en": "Gagen",
@@ -37570,6 +38424,90 @@
      "review_id": "rev_9b644a7224ed",
      "reviewed_at": "2026-12-24T23:05:09Z",
      "src": "https://biz.heraldcorp.com/article/10734931"
+    },
+    {
+     "badge": "AI 검토",
+     "chef": "안성재",
+     "date": "2026-04-24",
+     "extraction_id": "ext_d4600c24f898",
+     "label": "employment_claim",
+     "label_ko": "근무",
+     "provenance": "ai_reviewed",
+     "quote": "안성재 셰프가 운영하는 파인다이닝 레스토랑 ‘모수 서울’을 찾은 한 손님이 ‘와인 바꿔치기’ 피해를 당했다고 밝혀 모수 측이 공식 사과한 가운데, 피해 당사자가 재차 입장을 밝혔다.",
+     "restaurant": "모수 서울",
+     "review_id": "rev_71faa16f7030",
+     "reviewed_at": "2026-12-29T06:05:09Z",
+     "src": "https://bing.com/news/search?format=rss&q=%EB%AA%A8%EC%88%98+%EC%84%9C%EC%9A%B8+%ED%8F%90%EC%97%85+%EC%9D%B4%EC%A0%84+%EC%85%B0%ED%94%84+%EB%B3%80%EA%B2%BD+2026-12-24&setlang=ko"
+    },
+    {
+     "badge": "AI 검토",
+     "chef": "안성재",
+     "date": "2026-04-24",
+     "extraction_id": "ext_1eb080dde497",
+     "label": "employment_claim",
+     "label_ko": "근무",
+     "provenance": "ai_reviewed",
+     "quote": "(엑스포츠뉴스 이유림 기자) 셰프 안성재가 운영하는 레스토랑 '모수 서울'이 '와인 바꿔치기' 논란에 대해 사과한 가운데, 해당 의혹을 제기한 고객 A씨가 추가 입장을 밝혔다.",
+     "restaurant": "모수 서울",
+     "review_id": "rev_c37603c8f8f6",
+     "reviewed_at": "2026-12-29T06:05:09Z",
+     "src": "https://bing.com/news/search?format=rss&q=%EB%AA%A8%EC%88%98+%EC%84%9C%EC%9A%B8+%ED%8F%90%EC%97%85+%EC%9D%B4%EC%A0%84+%EC%85%B0%ED%94%84+%EB%B3%80%EA%B2%BD+2026-12-24&setlang=ko"
+    },
+    {
+     "badge": "AI 검토",
+     "chef": "안성재",
+     "date": "2026-06-27",
+     "extraction_id": "ext_5cd1880b2512",
+     "label": "employment_claim",
+     "label_ko": "근무",
+     "provenance": "ai_reviewed",
+     "quote": "셰프 안성재가 이끄는 파인다이닝 레스토랑 모수서울이 미쉐린 시험대에 다시 오른 사실이 알려졌다.",
+     "restaurant": "모수서울",
+     "review_id": "rev_a4c1104bed89",
+     "reviewed_at": "2026-12-29T06:05:09Z",
+     "src": "https://bing.com/news/search?format=rss&q=%EB%AA%A8%EC%88%98+%EC%84%9C%EC%9A%B8+%ED%8F%90%EC%97%85+%EC%9D%B4%EC%A0%84+%EC%85%B0%ED%94%84+%EB%B3%80%EA%B2%BD+2026-12-24&setlang=ko"
+    },
+    {
+     "badge": "AI 검토",
+     "chef": "안성재",
+     "date": "2026-12-26",
+     "extraction_id": "ext_9f2275f2dd26",
+     "label": "employment_claim",
+     "label_ko": "근무",
+     "provenance": "ai_reviewed",
+     "quote": "앞서 안성재가 이끄는 레스토랑 ‘모수 서울’은 지난 4월 고객에게 제공하기로 한 2000년산 와인 대신 2005년산 와인을 내놓으면서 논란에 휩싸였다.",
+     "restaurant": "모수 서울",
+     "review_id": "rev_c3dbb42f7e6e",
+     "reviewed_at": "2026-12-30T00:45:07Z",
+     "src": "https://news.jkn.co.kr/post/1198629"
+    },
+    {
+     "badge": "AI 검토",
+     "chef": "안성재",
+     "date": null,
+     "extraction_id": "ext_56e52ccfb4e4",
+     "label": "employment_claim",
+     "label_ko": "근무",
+     "provenance": "ai_reviewed",
+     "quote": "자신이 운영하는 레스토랑 ‘모수 서울’의 와인 바꿔치기 논란으로 구설에 올랐던 안성재 셰프가 7개월 만에 유튜브 활동을 재개하며 피해 고객에게 재차 사과했다.",
+     "restaurant": "모수 서울",
+     "review_id": "rev_0275c16cb8ae",
+     "reviewed_at": "2026-12-30T00:45:17Z",
+     "src": "https://kyeonggi.com/article/20261226580110"
+    },
+    {
+     "badge": "AI 검토",
+     "chef": null,
+     "date": null,
+     "extraction_id": "ext_4ce9d6f3700e",
+     "label": "menu",
+     "label_ko": "메뉴",
+     "provenance": "ai_reviewed",
+     "quote": "앞서 4월 모수 서울을 방문한 고객 A씨는 메뉴에 안내된 2000년산 와인 대신 2005년산 와인을 제공받았다고 주장했다.",
+     "restaurant": "모수 서울",
+     "review_id": "rev_985e8d2025db",
+     "reviewed_at": "2026-12-30T00:45:17Z",
+     "src": "https://kyeonggi.com/article/20261226580110"
     }
    ],
    "name_en": "Mosu Seoul",
@@ -37810,6 +38748,20 @@
      "review_id": "rev_9145f4898001",
      "reviewed_at": "2026-12-08T22:20:45Z",
      "src": "https://hotelrestaurant.co.kr/news/articleList.html?sc_area=K&sc_word=%EC%9D%B4%EC%B6%A9%ED%9B%84%EC%85%B0%ED%94%84&view_type=sm"
+    },
+    {
+     "badge": "AI 검토",
+     "chef": "강민구",
+     "date": "2026-07-08",
+     "extraction_id": "ext_a59f040126ae",
+     "label": "employment_claim",
+     "label_ko": "근무",
+     "provenance": "ai_reviewed",
+     "quote": "이 셰프는 2019년부터 2024년까지 5년간 페스타 바이 민구를 이끌었던 밍글스 강민구 셰프의 뒤를 이어야 한다는 또 다른 과제를 마주했습니다.",
+     "restaurant": "페스타 바이 민구",
+     "review_id": "rev_fec1f9e71fdb",
+     "reviewed_at": "2026-12-30T00:47:30Z",
+     "src": "https://guide.michelin.com/kr/ko/article/people/chef-lee-choong-hu-banyan-tree-seoul-festa-by-choonghu"
     }
    ],
    "name_en": "Peseuta Bai Mingu",
@@ -43944,6 +44896,90 @@
    "name_en_src": "Revised Romanization (automatic)",
    "name_en_official": false,
    "name_en_type": "romanized",
+   "chef_en": null,
+   "chef_en_src": null,
+   "chef_en_official": null,
+   "chef_en_type": null
+  },
+  {
+   "id": "kg-b3e40c3f1182",
+   "name": "파브리키친",
+   "type": "established",
+   "ai_reviewed": [
+    {
+     "badge": "AI 검토",
+     "chef": "파브리",
+     "date": "2026-11-30",
+     "extraction_id": "ext_1d51068a4559",
+     "label": "employment_claim",
+     "label_ko": "근무",
+     "provenance": "ai_reviewed",
+     "quote": "‘파브리키친’ 오너 셰프인 파브리",
+     "restaurant": "파브리키친",
+     "review_id": "rev_c13597fcdcdc",
+     "reviewed_at": "2026-12-05T21:05:25Z",
+     "src": "https://ggilbo.com/news/articleView.html?idxno=1196453"
+    }
+   ],
+   "name_en": "Pabeurikichin",
+   "name_en_src": "Revised Romanization (automatic)",
+   "name_en_official": false,
+   "name_en_type": "romanized",
+   "chef_en": null,
+   "chef_en_src": null,
+   "chef_en_official": null,
+   "chef_en_type": null
+  },
+  {
+   "id": "kg-8c4c81158dfd",
+   "name": "비채나",
+   "type": "established",
+   "ai_reviewed": [
+    {
+     "badge": "AI 검토",
+     "chef": "전광식",
+     "date": "2018-10-31",
+     "extraction_id": "ext_8f9ad80c92d7",
+     "label": "employment_claim",
+     "label_ko": "근무",
+     "provenance": "ai_reviewed",
+     "quote": "비채나는 올해 2월 전광식 셰프를 새로운 총괄셰프로 맞았다.",
+     "restaurant": "비채나",
+     "review_id": "rev_6bf539624b39",
+     "reviewed_at": "2026-12-05T21:09:18Z",
+     "src": "https://famtimes.co.kr/news/articleView.html?idxno=70892"
+    }
+   ],
+   "name_en": "Bichaena",
+   "name_en_src": "Revised Romanization (automatic)",
+   "name_en_official": false,
+   "name_en_type": "romanized",
+   "chef_en": null,
+   "chef_en_src": null,
+   "chef_en_official": null,
+   "chef_en_type": null
+  },
+  {
+   "id": "kg-5ac4ea64183a",
+   "name": "Paste",
+   "name_en": "Paste",
+   "type": "established",
+   "ai_reviewed": [
+    {
+     "badge": "AI 검토",
+     "chef": "Bee Satongun",
+     "date": "2021-03-04",
+     "extraction_id": "ext_366ba6979b0c",
+     "label": "opening",
+     "label_ko": "오픈",
+     "provenance": "ai_reviewed",
+     "quote": "Bee Satongun 셰프는 28살에 요리사로 일을 시작하며, 호주에 있는 남편의 태국 음식점을 도왔습니다. 그리고 나서 이 부부는 더 큰 뜻을 품고 태국으로 돌아가 2013년에 Paste를 오픈했습니다.",
+     "restaurant": "Paste",
+     "review_id": "rev_f7949f3bd7e9",
+     "reviewed_at": "2026-12-30T00:46:38Z",
+     "src": "https://guide.michelin.com/kr/ko/article/people/female-chefs-michelin-starred-restaurants-asia-china-japan-korea-taiwan-hongkong-thailand-kr"
+    }
+   ],
    "chef_en": null,
    "chef_en_src": null,
    "chef_en_official": null,
@@ -51289,20 +52325,6 @@
   },
   {
    "badge": "AI 검토",
-   "chef": "파브리",
-   "date": "2026-11-30",
-   "extraction_id": "ext_1d51068a4559",
-   "label": "employment_claim",
-   "label_ko": "근무",
-   "provenance": "ai_reviewed",
-   "quote": "‘파브리키친’ 오너 셰프인 파브리",
-   "restaurant": "파브리키친",
-   "review_id": "rev_c13597fcdcdc",
-   "reviewed_at": "2026-12-05T21:05:25Z",
-   "src": "https://ggilbo.com/news/articleView.html?idxno=1196453"
-  },
-  {
-   "badge": "AI 검토",
    "chef": "심수정",
    "date": "2026-11-30",
    "extraction_id": "ext_3245d6509033",
@@ -55122,20 +56144,6 @@
    "review_id": "rev_2bd5ba188ff3",
    "reviewed_at": "2026-12-05T21:09:13Z",
    "src": "https://famtimes.co.kr/news/articleView.html?idxno=701345"
-  },
-  {
-   "badge": "AI 검토",
-   "chef": "전광식",
-   "date": "2018-10-31",
-   "extraction_id": "ext_8f9ad80c92d7",
-   "label": "employment_claim",
-   "label_ko": "근무",
-   "provenance": "ai_reviewed",
-   "quote": "비채나는 올해 2월 전광식 셰프를 새로운 총괄셰프로 맞았다.",
-   "restaurant": "비채나",
-   "review_id": "rev_6bf539624b39",
-   "reviewed_at": "2026-12-05T21:09:18Z",
-   "src": "https://famtimes.co.kr/news/articleView.html?idxno=70892"
   },
   {
    "badge": "AI 검토",
@@ -146206,6 +147214,286 @@
    "review_id": "rev_11f0141033a9",
    "reviewed_at": "2026-12-26T04:21:06Z",
    "src": "https://radioseoul1650.com/archives/166534"
+  },
+  {
+   "badge": "AI 검토",
+   "chef": "손종원",
+   "date": "2026-10-23",
+   "extraction_id": "ext_bfffabef9051",
+   "label": "career",
+   "label_ko": "경력",
+   "provenance": "ai_reviewed",
+   "quote": "손종원 셰프가 신세계그룹 전문임원으로 승진했다.",
+   "restaurant": "신세계그룹",
+   "review_id": "rev_3057e2795eb9",
+   "reviewed_at": "2026-12-30T00:44:47Z",
+   "src": "https://mk.co.kr/news/business/12184155"
+  },
+  {
+   "badge": "AI 검토",
+   "chef": "안성재",
+   "date": "2026-12-26",
+   "extraction_id": "ext_03b16a6021ed",
+   "label": "career",
+   "label_ko": "경력",
+   "provenance": "ai_reviewed",
+   "quote": "한돈자조금, 안성재 셰프 홍보대사 위촉",
+   "restaurant": "한돈자조금",
+   "review_id": "rev_3c98da5c24bb",
+   "reviewed_at": "2026-12-30T00:45:07Z",
+   "src": "https://news.jkn.co.kr/post/1198629"
+  },
+  {
+   "badge": "AI 검토",
+   "chef": "원진희",
+   "date": "2026-12-23",
+   "extraction_id": "ext_5b780a88b2b3",
+   "label": "career",
+   "label_ko": "경력",
+   "provenance": "ai_reviewed",
+   "quote": "원진희, 최현아 부부 셰프가 이끄는 미쉐린 1스타 일본 전통 코스 요리인 가이세키 전문점이다. 가겐 은 미식을 좋아하는 사람이라면 한 번은 들어본 곳이지만, 아직 대중적으로 잘 알려지진 않았다. 각각 쿠로기와 미쉐린 3스타 칸다에서 경력을 쌓은 베테랑들이다.",
+   "restaurant": "쿠로기",
+   "review_id": "rev_a5674d94aa8b",
+   "reviewed_at": "2026-12-30T00:45:31Z",
+   "src": "https://gqkorea.co.kr/2026/12/24/%ec%96%bc%eb%a6%ac%eb%a8%b9%eb%8b%b5%ed%84%b0-%ec%a3%bc%eb%aa%a9-%eb%af%b8%eb%a6%ac-%ec%98%88%ec%95%bd%ed%95%b4%ec%95%bc-%ed%95%a0-%ed%9d%91%eb%b0%b1%ec%9a%94%eb%a6%ac%ec%82%ac-%ec%8b%9c%ec%a6%8c-3"
+  },
+  {
+   "badge": "AI 검토",
+   "chef": "최현아",
+   "date": "2026-12-23",
+   "extraction_id": "ext_2bf082f6a58b",
+   "label": "career",
+   "label_ko": "경력",
+   "provenance": "ai_reviewed",
+   "quote": "원진희, 최현아 부부 셰프가 이끄는 미쉐린 1스타 일본 전통 코스 요리인 가이세키 전문점이다. 가겐 은 미식을 좋아하는 사람이라면 한 번은 들어본 곳이지만, 아직 대중적으로 잘 알려지진 않았다. 각각 쿠로기와 미쉐린 3스타 칸다에서 경력을 쌓은 베테랑들이다.",
+   "restaurant": "칸다",
+   "review_id": "rev_42cfd60070b5",
+   "reviewed_at": "2026-12-30T00:45:31Z",
+   "src": "https://gqkorea.co.kr/2026/12/24/%ec%96%bc%eb%a6%ac%eb%a8%b9%eb%8b%b5%ed%84%b0-%ec%a3%bc%eb%aa%a9-%eb%af%b8%eb%a6%ac-%ec%98%88%ec%95%bd%ed%95%b4%ec%95%bc-%ed%95%a0-%ed%9d%91%eb%b0%b1%ec%9a%94%eb%a6%ac%ec%82%ac-%ec%8b%9c%ec%a6%8c-3"
+  },
+  {
+   "badge": "AI 검토",
+   "chef": null,
+   "date": "2026-12-23",
+   "extraction_id": "ext_e36ce00b8ea8",
+   "label": "menu",
+   "label_ko": "메뉴",
+   "provenance": "ai_reviewed",
+   "quote": "홍보각 의 대표 메뉴는 불도장과 모자새우, 짜춘권이다.",
+   "restaurant": "홍보각",
+   "review_id": "rev_5c44061c322c",
+   "reviewed_at": "2026-12-30T00:45:31Z",
+   "src": "https://gqkorea.co.kr/2026/12/24/%ec%96%bc%eb%a6%ac%eb%a8%b9%eb%8b%b5%ed%84%b0-%ec%a3%bc%eb%aa%a9-%eb%af%b8%eb%a6%ac-%ec%98%88%ec%95%bd%ed%95%b4%ec%95%bc-%ed%95%a0-%ed%9d%91%eb%b0%b1%ec%9a%94%eb%a6%ac%ec%82%ac-%ec%8b%9c%ec%a6%8c-3"
+  },
+  {
+   "badge": "AI 검토",
+   "chef": "윤남노",
+   "date": "2026-12-23",
+   "extraction_id": "ext_862948a72209",
+   "label": "opening",
+   "label_ko": "오픈",
+   "provenance": "ai_reviewed",
+   "quote": "비스트로 노뜨르 현시점 가장 바쁜 셰프를 꼽으라면 아마도 ‘ 윤남노 셰프 ’일 것이다. 마스터셰프코리아 부트캠프 탈락을 시작으로 시즌 1 ‘요리하는 돌아이’로 돌아온 윤남노 셰프가 흑수저 ‘요리하는 돌아이들’ 팀으로 재도전한다. 노뜨르 는 최근 압구정 로데오에 문을 연 그의 첫 개인 레스토랑으로, 와인에 어울리는 다양한 요리를 내는 곳이다.",
+   "restaurant": "비스트로 노뜨르",
+   "review_id": "rev_aca9ba90cbb7",
+   "reviewed_at": "2026-12-30T00:45:31Z",
+   "src": "https://gqkorea.co.kr/2026/12/24/%ec%96%bc%eb%a6%ac%eb%a8%b9%eb%8b%b5%ed%84%b0-%ec%a3%bc%eb%aa%a9-%eb%af%b8%eb%a6%ac-%ec%98%88%ec%95%bd%ed%95%b4%ec%95%bc-%ed%95%a0-%ed%9d%91%eb%b0%b1%ec%9a%94%eb%a6%ac%ec%82%ac-%ec%8b%9c%ec%a6%8c-3"
+  },
+  {
+   "badge": "AI 검토",
+   "chef": "이정인",
+   "date": "2026-03-06",
+   "extraction_id": "ext_e6aac44f2fba",
+   "label": "career",
+   "label_ko": "경력",
+   "provenance": "ai_reviewed",
+   "quote": "특별상인 '소믈리에상'은 기와강의 이정인 소믈리에가 수상했다.",
+   "restaurant": "기와강",
+   "review_id": "rev_3e40f983bfbf",
+   "reviewed_at": "2026-12-30T00:45:54Z",
+   "src": "https://fnnews.com/news/202603060022344838"
+  },
+  {
+   "badge": "AI 검토",
+   "chef": "김일우",
+   "date": "2026-03-06",
+   "extraction_id": "ext_eb656ecef0fb",
+   "label": "career",
+   "label_ko": "경력",
+   "provenance": "ai_reviewed",
+   "quote": "'서비스상'은 구찌 오스테리아 다 마시모 보투라의 김일우 매니저가 받았고",
+   "restaurant": "구찌 오스테리아 다 마시모 보투라",
+   "review_id": "rev_54efe42aacb6",
+   "reviewed_at": "2026-12-30T00:45:54Z",
+   "src": "https://fnnews.com/news/202603060022344838"
+  },
+  {
+   "badge": "AI 검토",
+   "chef": "이안",
+   "date": "2026-03-06",
+   "extraction_id": "ext_bc119e066ce8",
+   "label": "career",
+   "label_ko": "경력",
+   "provenance": "ai_reviewed",
+   "quote": "올해 신설된 '오프닝 오브 더 이어'는 레스토랑 이안을 운영하는 이안 셰프가 수상했다.",
+   "restaurant": "레스토랑 이안",
+   "review_id": "rev_a0dc8103150e",
+   "reviewed_at": "2026-12-30T00:45:54Z",
+   "src": "https://fnnews.com/news/202603060022344838"
+  },
+  {
+   "badge": "AI 검토",
+   "chef": "조희숙",
+   "date": "2021-03-04",
+   "extraction_id": "ext_129f67ab9f19",
+   "label": "mentorship_claim",
+   "label_ko": "사사",
+   "provenance": "ai_reviewed",
+   "quote": "부드럽고 온화한 카리스마를 내세우며 조희숙 셰프는 미쉐린 2 스타 레스토랑 밍글스의 강민구 셰프와 1 스타 레스토랑 주옥의 신창호 셰프 등 성공적인 젊은 셰프 세대의 스승으로 불리고 있습니다.",
+   "restaurant": null,
+   "review_id": "rev_4491be651fcd",
+   "reviewed_at": "2026-12-30T00:46:38Z",
+   "src": "https://guide.michelin.com/kr/ko/article/people/female-chefs-michelin-starred-restaurants-asia-china-japan-korea-taiwan-hongkong-thailand-kr"
+  },
+  {
+   "badge": "AI 검토",
+   "chef": "이충후",
+   "date": "2021-03-04",
+   "extraction_id": "ext_d159da10fc9b",
+   "label": "employment_claim",
+   "label_ko": "근무",
+   "provenance": "ai_reviewed",
+   "quote": "이충후 셰프는 이제 1스타 레스토랑 제로 컴플렉스와 반얀트리 클럽 앤 스파 서울의 페스타 바이 충후를 함께 이끌며, 주방을 넘어 확장된 한국 셰프의 역할을 보여주고 있습니다.",
+   "restaurant": "제로 컴플렉스",
+   "review_id": "rev_082ae0ddd870",
+   "reviewed_at": "2026-12-30T00:46:48Z",
+   "src": "https://guide.michelin.com/kr/ko/article/people/female-chefs-michelin-starred-restaurants-asia-china-japan-korea-taiwan-hongkong-thailand-kr"
+  },
+  {
+   "badge": "AI 검토",
+   "chef": "Duangporn “Bo” Songvisava",
+   "date": "2021-03-04",
+   "extraction_id": "ext_c34d26d97148",
+   "label": "opening",
+   "label_ko": "오픈",
+   "provenance": "ai_reviewed",
+   "quote": "호주에서 요리 유학을 마친 Duangporn “Bo” Songvisava 셰프는 그녀의 고향인 방콕으로 돌아가 영국 출신 셰프인 데이비드 톰슨 밑에서 일했습니다. 거기서 현재 남편이 된 Dylan Jones 만나게 되었고, 그들은 이후 태국의 왕실 요리를 선보이는 Bo.lan을 함께 오픈하게 되었습니다.",
+   "restaurant": "Bo.lan",
+   "review_id": "rev_190d49c2f848",
+   "reviewed_at": "2026-12-30T00:46:48Z",
+   "src": "https://guide.michelin.com/kr/ko/article/people/female-chefs-michelin-starred-restaurants-asia-china-japan-korea-taiwan-hongkong-thailand-kr"
+  },
+  {
+   "badge": "AI 검토",
+   "chef": "Pim Techamuanvivit",
+   "date": "2021-03-04",
+   "extraction_id": "ext_dfdadc8f4602",
+   "label": "employment_claim",
+   "label_ko": "근무",
+   "provenance": "ai_reviewed",
+   "quote": "Pim Techamuanvivit 총괄 셰프, Nahm 미쉐린 1스타, 미쉐린 가이드 태국 2021",
+   "restaurant": "Nahm",
+   "review_id": "rev_b818af3e7441",
+   "reviewed_at": "2026-12-30T00:46:48Z",
+   "src": "https://guide.michelin.com/kr/ko/article/people/female-chefs-michelin-starred-restaurants-asia-china-japan-korea-taiwan-hongkong-thailand-kr"
+  },
+  {
+   "badge": "AI 검토",
+   "chef": "Sujira “Aom” Pongmorn",
+   "date": "2021-03-04",
+   "extraction_id": "ext_ac9d422cfce2",
+   "label": "employment_claim",
+   "label_ko": "근무",
+   "provenance": "ai_reviewed",
+   "quote": "Sujira “Aom” Pongmorn 셰프는 Saawaan의 오너 셰프입니다.",
+   "restaurant": "Saawaan",
+   "review_id": "rev_829295d7f005",
+   "reviewed_at": "2026-12-30T00:46:48Z",
+   "src": "https://guide.michelin.com/kr/ko/article/people/female-chefs-michelin-starred-restaurants-asia-china-japan-korea-taiwan-hongkong-thailand-kr"
+  },
+  {
+   "badge": "AI 검토",
+   "chef": "Arisara “Paper” Chongphanitkul",
+   "date": "2021-03-04",
+   "extraction_id": "ext_dd560f63b634",
+   "label": "employment_claim",
+   "label_ko": "근무",
+   "provenance": "ai_reviewed",
+   "quote": "Chef Arisara “Paper” Chongphanitkul 페이스트리 셰프, Saawaan 미쉐린 1스타, 미쉐린 가이드 태국 2021",
+   "restaurant": "Saawaan",
+   "review_id": "rev_fc960a0dc604",
+   "reviewed_at": "2026-12-30T00:46:48Z",
+   "src": "https://guide.michelin.com/kr/ko/article/people/female-chefs-michelin-starred-restaurants-asia-china-japan-korea-taiwan-hongkong-thailand-kr"
+  },
+  {
+   "badge": "AI 검토",
+   "chef": "이충후",
+   "date": "2026-07-08",
+   "extraction_id": "ext_b90a64593fa3",
+   "label": "employment_claim",
+   "label_ko": "근무",
+   "provenance": "ai_reviewed",
+   "quote": "이충후 셰프는 이제 1스타 레스토랑 제로 컴플렉스와 반얀트리 클럽 앤 스파 서울의 페스타 바이 충후를 함께 이끌며, 주방을 넘어 확장된 한국 셰프의 역할을 보여주고 있습니다.",
+   "restaurant": "제로 컴플렉스",
+   "review_id": "rev_299659337063",
+   "reviewed_at": "2026-12-30T00:47:30Z",
+   "src": "https://guide.michelin.com/kr/ko/article/people/chef-lee-choong-hu-banyan-tree-seoul-festa-by-choonghu"
+  },
+  {
+   "badge": "AI 검토",
+   "chef": "이충후",
+   "date": "2026-07-08",
+   "extraction_id": "ext_131958a22758",
+   "label": "career",
+   "label_ko": "경력",
+   "provenance": "ai_reviewed",
+   "quote": "당시 만 29세였던 그는 제로 컴플렉스 가 1스타를 획득하며 대한민국 최연소 미쉐린 스타 셰프 로 기록됐습니다.",
+   "restaurant": "제로 컴플렉스",
+   "review_id": "rev_b2dc9cdf9165",
+   "reviewed_at": "2026-12-30T00:47:30Z",
+   "src": "https://guide.michelin.com/kr/ko/article/people/chef-lee-choong-hu-banyan-tree-seoul-festa-by-choonghu"
+  },
+  {
+   "badge": "AI 검토",
+   "chef": "이충후",
+   "date": "2026-07-08",
+   "extraction_id": "ext_21c8a2e33919",
+   "label": "opening",
+   "label_ko": "오픈",
+   "provenance": "ai_reviewed",
+   "quote": "프랑스에서 일할 때 제가 마시던 와인이 그거였고, 제로 컴플렉스를 열면서 자연스럽게 그 와인들을 들여오게 된 것뿐이에요.",
+   "restaurant": "제로 컴플렉스",
+   "review_id": "rev_9eaf999c1095",
+   "reviewed_at": "2026-12-30T00:47:30Z",
+   "src": "https://guide.michelin.com/kr/ko/article/people/chef-lee-choong-hu-banyan-tree-seoul-festa-by-choonghu"
+  },
+  {
+   "badge": "AI 검토",
+   "chef": "신창호",
+   "date": "2026-02-19",
+   "extraction_id": "ext_13faa238116a",
+   "label": "employment_claim",
+   "label_ko": "근무",
+   "provenance": "ai_reviewed",
+   "quote": "서울에서 미슐랭 2스타를 받았던 레스토랑 '주옥'의 오너 셰프 신창호는 2024년 어렵게 이룬 성공을 뒤로하고 뉴욕으로 향했다.",
+   "restaurant": "주옥",
+   "review_id": "rev_0d919b1bc4ab",
+   "reviewed_at": "2026-12-30T00:47:48Z",
+   "src": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008447255"
+  },
+  {
+   "badge": "AI 검토",
+   "chef": "신창호",
+   "date": "2026-02-19",
+   "extraction_id": "ext_507c90068e0a",
+   "label": "relocation",
+   "label_ko": "이전",
+   "provenance": "ai_reviewed",
+   "quote": "한편 서울에서 미슐랭 2스타를 받았던 레스토랑 '주옥'의 오너 셰프 신창호는 2024년 어렵게 이룬 성공을 뒤로하고 뉴욕으로 향했다.",
+   "restaurant": null,
+   "review_id": "rev_ab2e9321d261",
+   "reviewed_at": "2026-12-30T00:47:48Z",
+   "src": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008447255"
   }
  ],
  "career_projection": {
@@ -146758,6 +148046,12 @@
         "kind": "affiliation",
         "src": "https://kmib.co.kr/article/20260306500280",
         "quote": "손 셰프가 운영하는 ‘이타닉 가든’ ‘라망 시크레’도 1스타를 유지했다.",
+        "badge": "AI 검토"
+       },
+       {
+        "kind": "affiliation",
+        "src": "https://mk.co.kr/news/business/12184155",
+        "quote": "손 셰프가 이끄는 라망 시크레는 2021년, 이타닉가든은 2023년 각각 미쉐린 1스타를 획득했다.",
         "badge": "AI 검토"
        },
        {
@@ -148129,6 +149423,32 @@
     ]
    },
    {
+    "id": "kg-5ac4ea64183a",
+    "origins": [],
+    "career_affiliations": [
+     {
+      "chef_id": "chf_3d3eaeb90118",
+      "chef_name": "Bee Satongun",
+      "chef_name_en": "Bee Satongun",
+      "role": null,
+      "period": null,
+      "relation": "opening",
+      "lineage_status": "unverified",
+      "career_checking": [
+       "chef"
+      ],
+      "evidence": [
+       {
+        "kind": "affiliation",
+        "src": "https://guide.michelin.com/kr/ko/article/people/female-chefs-michelin-starred-restaurants-asia-china-japan-korea-taiwan-hongkong-thailand-kr",
+        "quote": "Bee Satongun 셰프는 28살에 요리사로 일을 시작하며, 호주에 있는 남편의 태국 음식점을 도왔습니다. 그리고 나서 이 부부는 더 큰 뜻을 품고 태국으로 돌아가 2013년에 Paste를 오픈했습니다.",
+        "badge": "AI 검토"
+       }
+      ]
+     }
+    ]
+   },
+   {
     "id": "kg-5d959142b638",
     "origins": [],
     "career_affiliations": [
@@ -148878,6 +150198,33 @@
     ]
    },
    {
+    "id": "kg-8c4c81158dfd",
+    "origins": [],
+    "career_affiliations": [
+     {
+      "chef_id": "chf_545e82f268d5",
+      "chef_name": "전광식",
+      "chef_name_en": null,
+      "role": "총괄 셰프",
+      "period": null,
+      "relation": "current",
+      "lineage_status": "unverified",
+      "career_checking": [
+       "chef",
+       "role"
+      ],
+      "evidence": [
+       {
+        "kind": "affiliation",
+        "src": "https://famtimes.co.kr/news/articleView.html?idxno=70892",
+        "quote": "비채나는 올해 2월 전광식 셰프를 새로운 총괄셰프로 맞았다.",
+        "badge": "AI 검토"
+       }
+      ]
+     }
+    ]
+   },
+   {
     "id": "kg-8dfd546797d7",
     "origins": [],
     "career_affiliations": [
@@ -149386,6 +150733,32 @@
         "kind": "affiliation",
         "src": "https://mk.co.kr/news/culture/10830129",
         "quote": "최정윤 샘표 우리맛 연구중심 헤드 셰프",
+        "badge": "AI 검토"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "kg-b3e40c3f1182",
+    "origins": [],
+    "career_affiliations": [
+     {
+      "chef_id": "chf_1ef5a9d9ca50",
+      "chef_name": "파브리",
+      "chef_name_en": null,
+      "role": null,
+      "period": null,
+      "relation": "current",
+      "lineage_status": "unverified",
+      "career_checking": [
+       "chef"
+      ],
+      "evidence": [
+       {
+        "kind": "affiliation",
+        "src": "https://ggilbo.com/news/articleView.html?idxno=1196453",
+        "quote": "‘파브리키친’ 오너 셰프인 파브리",
         "badge": "AI 검토"
        }
       ]
@@ -151162,6 +152535,12 @@
        },
        {
         "kind": "affiliation",
+        "src": "https://mk.co.kr/news/business/12184155",
+        "quote": "손 셰프가 이끄는 라망 시크레는 2021년, 이타닉가든은 2023년 각각 미쉐린 1스타를 획득했다.",
+        "badge": "AI 검토"
+       },
+       {
+        "kind": "affiliation",
         "src": "https://newsis.com/view/NISX20260307_0003538758",
         "quote": "각각 미쉐린 1스타인 조선 팰리스 서울 강남 ‘이타닉 가든’과 레스케이프 서울 명동 ‘라망 시크레’를 이끄는 손종원 셰프.",
         "badge": "AI 검토"
@@ -151480,6 +152859,12 @@
         "kind": "affiliation",
         "src": "https://straightnews.co.kr/news/articleView.html?idxno=284828",
         "quote": "차도영 라연 셰프",
+        "badge": "AI 검토"
+       },
+       {
+        "kind": "affiliation",
+        "src": "https://youthdaily.co.kr/news/article.html?no=203881",
+        "quote": "‘라연’의 차도영 셰프는",
         "badge": "AI 검토"
        },
        {
@@ -151879,6 +153264,18 @@
        },
        {
         "kind": "affiliation",
+        "src": "https://guide.michelin.com/kr/ko/article/people/chef-lee-choong-hu-banyan-tree-seoul-festa-by-choonghu",
+        "quote": "밍글스 강민구 셰프의 뒤를 이어야 한다는 또 다른 과제를 마주했습니다.",
+        "badge": "AI 검토"
+       },
+       {
+        "kind": "affiliation",
+        "src": "https://guide.michelin.com/kr/ko/article/people/female-chefs-michelin-starred-restaurants-asia-china-japan-korea-taiwan-hongkong-thailand-kr",
+        "quote": "미쉐린 2 스타 레스토랑 밍글스의 강민구 셰프",
+        "badge": "AI 검토"
+       },
+       {
+        "kind": "affiliation",
         "src": "https://hankookilbo.com/news/article/A2026030518440002987",
         "quote": "별 3개를 받은 밍글스의 강민구 셰프가 기념촬영을 하고 있다"
        },
@@ -152199,6 +153596,12 @@
        },
        {
         "kind": "affiliation",
+        "src": "http://news.tf.co.kr/read/photomovie/2149506.htm",
+        "quote": "국내 유일 미쉐린 3스타 레스토랑인 '모수'의 안성재 오너 셰프",
+        "badge": "AI 검토"
+       },
+       {
+        "kind": "affiliation",
         "src": "https://celebinfluencernews.com/news/articleView.html?idxno=1644",
         "quote": "안성재 셰프가 이끄는 서울의 모수(Mosu)는 세계 78위를 기록했다.",
         "badge": "AI 검토"
@@ -152237,6 +153640,12 @@
         "kind": "affiliation",
         "src": "https://hankookilbo.com/news/article/A2026030518440002987",
         "quote": "안성재 셰프의 '모수'는 올해 2스타를 받으며"
+       },
+       {
+        "kind": "affiliation",
+        "src": "https://health.chosun.com/site/data/html_dir/2026/03/06/2026030601803.html",
+        "quote": "안성재 셰프가 이끄는 레스토랑 ‘모수’는 미쉐린 2스타에 이름을 올렸다.",
+        "badge": "AI 검토"
        },
        {
         "kind": "affiliation",
@@ -152633,6 +154042,12 @@
         "kind": "affiliation",
         "src": "https://esquirekorea.co.kr/article/1891361",
         "quote": "에어비앤비 온지음 다이닝 체험을 진행하는 박성배 온지음 헤드 셰프/ 출처 : 에어비앤비",
+        "badge": "AI 검토"
+       },
+       {
+        "kind": "affiliation",
+        "src": "https://foodbank.co.kr/news/articleView.html?idxno=67763",
+        "quote": "조은희(사진), 박성배 셰프가 운영하는 온지음은 14위를 차지했다.",
         "badge": "AI 검토"
        },
        {
@@ -153714,6 +155129,12 @@
        },
        {
         "kind": "affiliation",
+        "src": "https://youthdaily.co.kr/news/article.html?no=203881",
+        "quote": "‘라연’의 차도영 셰프는",
+        "badge": "AI 검토"
+       },
+       {
+        "kind": "affiliation",
         "src": "https://ziksir.com/news/articleView.html?idxno=154442",
         "quote": "미쉐린 2스타 한식당 ‘라연’의 차도영 셰프",
         "badge": "AI 검토"
@@ -153939,6 +155360,18 @@
         "kind": "affiliation",
         "src": "https://fnnews.com/news/202605261601333440",
         "quote": "2년 연속 미쉐린 3스타를 획득한 레스토랑 '밍글스'의 강민구 오너 셰프",
+        "badge": "AI 검토"
+       },
+       {
+        "kind": "affiliation",
+        "src": "https://guide.michelin.com/kr/ko/article/people/chef-lee-choong-hu-banyan-tree-seoul-festa-by-choonghu",
+        "quote": "밍글스 강민구 셰프의 뒤를 이어야 한다는 또 다른 과제를 마주했습니다.",
+        "badge": "AI 검토"
+       },
+       {
+        "kind": "affiliation",
+        "src": "https://guide.michelin.com/kr/ko/article/people/female-chefs-michelin-starred-restaurants-asia-china-japan-korea-taiwan-hongkong-thailand-kr",
+        "quote": "미쉐린 2 스타 레스토랑 밍글스의 강민구 셰프",
         "badge": "AI 검토"
        },
        {
@@ -154250,6 +155683,12 @@
        },
        {
         "kind": "affiliation",
+        "src": "http://news.tf.co.kr/read/photomovie/2149506.htm",
+        "quote": "국내 유일 미쉐린 3스타 레스토랑인 '모수'의 안성재 오너 셰프",
+        "badge": "AI 검토"
+       },
+       {
+        "kind": "affiliation",
         "src": "https://celebinfluencernews.com/news/articleView.html?idxno=1644",
         "quote": "안성재 셰프가 이끄는 서울의 모수(Mosu)는 세계 78위를 기록했다.",
         "badge": "AI 검토"
@@ -154288,6 +155727,12 @@
         "kind": "affiliation",
         "src": "https://hankookilbo.com/news/article/A2026030518440002987",
         "quote": "안성재 셰프의 '모수'는 올해 2스타를 받으며"
+       },
+       {
+        "kind": "affiliation",
+        "src": "https://health.chosun.com/site/data/html_dir/2026/03/06/2026030601803.html",
+        "quote": "안성재 셰프가 이끄는 레스토랑 ‘모수’는 미쉐린 2스타에 이름을 올렸다.",
+        "badge": "AI 검토"
        },
        {
         "kind": "affiliation",
@@ -154642,6 +156087,12 @@
         "kind": "affiliation",
         "src": "https://esquirekorea.co.kr/article/1891361",
         "quote": "에어비앤비 온지음 다이닝 체험을 진행하는 박성배 온지음 헤드 셰프/ 출처 : 에어비앤비",
+        "badge": "AI 검토"
+       },
+       {
+        "kind": "affiliation",
+        "src": "https://foodbank.co.kr/news/articleView.html?idxno=67763",
+        "quote": "조은희(사진), 박성배 셰프가 운영하는 온지음은 14위를 차지했다.",
         "badge": "AI 검토"
        },
        {
@@ -155812,6 +157263,34 @@
     "fields": {
      "id": "kg-7c0751be195e",
      "name": "제이엘 디저트바",
+     "type": "established"
+    }
+   },
+   "kg-b3e40c3f1182": {
+    "kind": "restaurants",
+    "branch": "br_42ddc0915c91",
+    "fields": {
+     "id": "kg-b3e40c3f1182",
+     "name": "파브리키친",
+     "type": "established"
+    }
+   },
+   "kg-8c4c81158dfd": {
+    "kind": "restaurants",
+    "branch": "br_a16d94a7fa68",
+    "fields": {
+     "id": "kg-8c4c81158dfd",
+     "name": "비채나",
+     "type": "established"
+    }
+   },
+   "kg-5ac4ea64183a": {
+    "kind": "restaurants",
+    "branch": "br_c6fc801efbab",
+    "fields": {
+     "id": "kg-5ac4ea64183a",
+     "name": "Paste",
+     "name_en": "Paste",
      "type": "established"
     }
    }
@@ -173488,6 +174967,404 @@
     "branch_id": "brn_c795ecc0ee03",
     "chef_id": "chf_d8f7bd43f5a4",
     "holder": "gaon"
+   },
+   "rev_c13597fcdcdc": {
+    "role_id": null,
+    "role_text": null,
+    "valid_from": null,
+    "valid_to": null,
+    "mentor_id": null,
+    "previous_branch_id": null,
+    "chef_text": "파브리",
+    "venue_text": "파브리키친",
+    "relation": "current",
+    "quote": "‘파브리키친’ 오너 셰프인 파브리",
+    "city": null,
+    "country_code": null,
+    "bilingual_venue": null,
+    "bilingual_name": null,
+    "binding_receipt": {
+     "rule": "reviewed_affiliation",
+     "subject_id": "ext_1d51068a4559",
+     "evidence_id": "fch_c425abecf01f",
+     "evidence_hash": "3f4d5f9cb4b4b721c9df76be39a08d4af5e6c99e96313b6497019dc30239164f",
+     "occurrence": [
+      171,
+      189
+     ],
+     "chef_text": "파브리"
+    },
+    "canonical_url": "https://ggilbo.com/news/articleView.html?idxno=1196453",
+    "publisher_group": "ggilbo.com",
+    "origin_group": "ggilbo.com",
+    "independent_eligible": 0,
+    "source_tier": "press",
+    "published_at": "2026-11-30",
+    "content_hash": "56c8a71a3a097c5ce12d4aed137a0201a80f9bead1cb2af9eab1ae768a61fcbf",
+    "body_fingerprint": "AjWSHAXAAkt92PhnA7cDvr/TBDpj0O2ABIJG9pgNBRGmWbrgBe0J3OpYBtIgMKQBBtpmCUyPBt39MWV1Bvyoo9QhByV3R7fwBzrQ/hiwCQMl7h4fCYFkMtxzCq1IIeBbCrVvN7M0DDDCW1sKDWnJivIiDcSZCtKqDmqszSgZDrkE6WZzDsB1HecQEJwrlnuKEXwHjo9UE/fssz6JFIMJVHWpFVzlW/jZFh7oqGA7Fi7Vc/sQFp+ypNErFuiRSbCQGItNXtX3GPhW/7O4GWPeH33rHbEncfnBHfiLPx+jHwt6Vy6TIO2oemViIhvS3lbIIpyj8NVtIsJ6RcveI1YUmcDgJGW644ZgJYePcH8tJl8Ei92aKRUAPgCBKT7y+8qmKnE1B9hBKnKhO0l1K5OALp9FLTvfHHpSLk1diWYWLtzE1JUOL7SBz7ayL929pTqpM7ObanKqNSAa+TJ+NVHLgK15NoUxQU9mOamCXhkkOb0YiloJOsCtv3+1OwKEjbv2Oy7IeqHpPADmb9u2PJPX/cGcPN+kCie7PRZCzn8yPqsS99YaPqsikBxbPzgj2Uv1P4stV4UaP/6eitffQZfP7t0HQoC4SczZQ6u7+TLoRk7WMjr2R1PAUBotSXSYgSQfSx9YzRH3SzVDnGNVTEC5bGcATwJ499MKT8th1S/MUc2iilsJUm1m+3QEUoelkcbSVCladgDxVDA3AcE2VS1H3G+DWWE5h9E9WXbFDYZIW0AvJ1nFXFLAsL91XPbjRbgiXd36we8xX1a7n2w4X2mqoFvGYZ/26jozYo2cjaRMY0Pph0VvZIdnbQnbZQ3BCotnZU7gHGMeZl4MbJ/lZynxCOKdahMIdze1allOeX4masN9x2NCazWC4EGJa9a/fsVsa/5kx/iLczwQIn6Dc7U5ZURldBUE0Hn0dC3gquEediJav6p3d8j3Vs2feOlxxcb8fBmaF/wyf0U4OgkogLF/8XPbgvquUap5g3A0/B1Dhp9zBrm8iCKIZTGkiesMrGRYiyplKLtejOKXq6dSjS9+jqzZjX52oUUkjYYkao1ijnNbOl+djs1qobgDjyqMtg0Zj89kE/mEkFJeofq+lWCATPLOldsgb6NMlthti2Jol+lnDAkmmBFkMk3imKVamBxYmQHDTtFNmouiFq1+m1dyPZUknQBDjemqnsj94DTFn14xOs6Moc+QxnRoohhiQEd4o1k3qfRRpGtciAbfpMSJOaPfpZEDmgzlp3W3l7w9qHfcxeejqOJKXYT+qiSJWMcGqmro0FL0q1gqoKUhrU2HgZqTrnJkx5f9r85WB5S/sER3eLRTsLHT/MsEslTWxVuKtp8u3jFytz6ojomuuRKSOftKut5tBcyZvWoymdA6vazk04hGvu38fem7v5egvARHwM3o8lUQwPJVBLyZwTZgDDk2wgxYxwPHwx8AyU9Qw46IrswqxQZ+svm7yEhIGMADyLXMP1eVycnQNy/nygXH1Oggy595CQawzIeY6D+czQGmTpe7zR/gFUnfzuP3UwAP0x5CxSpf1QPF+i/41Zotl9kc1Zv1rOEU1gJnWN0F17imwByD2q1Gjlw925K3uO7Y3I667W6T3KQtmH0c3gP8x10136q52lk34GGqrcDJ4Mq8/mRL5CVwgmim5I91p/v85Yu8w5bD5yZE8MVV591c01316KqzzI3q6S2MmgQC6r+oL+Sj6wIVOaYD6/dehBRy7i7NhZc18DemzwaO8JG4Imme8KWj/ujx8MMVkngQ8/V2pLXQ9N04tGrm9sv7QapG95g2dL/895pcA26B+OTC5cvZ/J54sR+r/nztacGz",
+    "quote_key": "614c793da9f9d40b8fee5be5b3ab7d6b56e5d2c045d682b8c3c9c87cbf911138",
+    "snapshot_checked": true,
+    "src": "https://ggilbo.com/news/articleView.html?idxno=1196453",
+    "assertion_id": "rev_c13597fcdcdc",
+    "ai_reviewed": true,
+    "branch_id": "br_42ddc0915c91",
+    "chef_id": "chf_1ef5a9d9ca50",
+    "holder": "kg-b3e40c3f1182"
+   },
+   "rev_6bf539624b39": {
+    "role_id": "executive_chef",
+    "role_text": "총괄셰프",
+    "valid_from": null,
+    "valid_to": null,
+    "mentor_id": null,
+    "previous_branch_id": null,
+    "chef_text": "전광식",
+    "venue_text": "비채나",
+    "relation": "current",
+    "quote": "비채나는 올해 2월 전광식 셰프를 새로운 총괄셰프로 맞았다.",
+    "city": null,
+    "country_code": null,
+    "bilingual_venue": null,
+    "bilingual_name": null,
+    "binding_receipt": {
+     "rule": "reviewed_affiliation",
+     "subject_id": "ext_8f9ad80c92d7",
+     "evidence_id": "fch_d52d6f4b5d8b",
+     "evidence_hash": "2e2bd750bb12d7f0ed6bea0042a20c4c43845f320d9631d0331382f1fa56d672",
+     "occurrence": [
+      136,
+      169
+     ],
+     "chef_text": "전광식"
+    },
+    "canonical_url": "https://famtimes.co.kr/news/articleView.html?idxno=70892",
+    "publisher_group": "famtimes.co.kr",
+    "origin_group": "famtimes.co.kr",
+    "independent_eligible": 0,
+    "source_tier": "press",
+    "published_at": "2018-10-31",
+    "content_hash": "e6d463a69ff0d18ba077aeaebf8f0c2ec7c5f95c6d584f1474463cb24e9c0741",
+    "body_fingerprint": "AehiEBy2BQw+WnxsBTqZFIzHBXGjHrQ0BXNxMJq8BhR+1MXXBibOa5XYBxi5beONBypUfsCjB6TRE40iCBeSrSzlCCd6WRnMCMYie31PCZyum3YVCjT+guWGCkuxL55wCyy/xxdkC7H2VbWwC/sh+vRnDNXV5ZFLDPnd77uoDl90QdPLD5Cf9VW3EE3GgReYEbEhN5rXEd2bojdPE0bXcXzTE64zXfTGFBjusJUfFcuIb6TUFlw4LUnYFzjDlvG9GCPmX6vPGWTFSulDGWih9OKXGYR2Y9lJGsL5JV3gG5rRYK3GHD/MuihPHEmSLeOjHHWLpexAHQkKJ124HszUqEoNHt0FbCE7IBimcC1lITrIn6bWIdia/f23IsCVlsWdIyOrV9vuJggE2+mdJ7LsD8UtKNFkLqOQKX97X+6KKj0I8TcqKnX/2/bHKy5fQAFqLzYH9HHZMAAkY5fGMVs3vmoeMcqGA180Mt2mbyKOM7nFL8/lNIaVn+mqNVYRB51XNb9WqchvNhzoGrGYN6oyRIgnN+O+4SiUOMPZJtwBOfB4shiZOn0XKt+EO4ySPeE2PETFZfVkPf1UxWUEP0OI7nH9QH1fnnp6QQpS1iZQQTv63QO0QVJnDC/ZQYlDW3CzQYv4LZ7ZRKI+1XNfRetFVFVaRfVFmjGDR7enzy2xR8defPnYSFlhxO1ISRAAY0thSqq+hLxJSv0hgyc4SyGQ5KO7S6PTFZr6TByAw0vBTVoqpjprTWm7WAC1Tw6O85OfTxvja59zUPLrvATgUzq3S8WVVo/osUALVtuOZGdjVzzNg/LqV0nAndZgWDHwkCVqWMtan51gWN+eLDArW6c963mZXIRajyTUX0S5eeljX7KquvjcYCRsBLGqYPVjRuD+YQIaKtszYZC7MzORYbfxQWh2Yj61ayMqY68Ezd5nY9O6g+j0ZuXBeGhQaZePnxe+aoftxycCbiwcS8qlcXGhApOscafOgo9achO4+t1ZcuRwfoNTcvI/ihXIcxoTQ/QqdYHJV6Mfd3PHmMqPd/Lu6KwZeAwmdjVOeBLUhI9weWCtQtFzebEfTdIcfEOHjuOMfdkFhosUf4GBGo8cgOTs0WTggZIo20I4ggxJR8eRgqhWaFsmgq79ZxeEgs4fEbTTg5pbjWEghU1T6Rw8hwcYW1NaiAl2p0BDiNVhtzjJigWR7hgWimQqtP41jGmXOHGpjTxBYLhBjVAwkoXBjYIGyri6jgDHpHcujltszUA3jtK2OFjDkDZOC4ujkR+oh0/pkWKoZ/rJkXby6QISkc/H3WqPknwGPkuekwiRChFfk1/Y4hUClCyEecfNlHAFsr6slpeDPSLvl+qgXT90mBkFejAfmIakrN+tmxkiqJr7m5Kr7ktRm6iqRC1PnGu4k3COnagcCHQJoIsvylRPoYJjlQnfovLKcBSUozItfLHkozl+mIlgpFIcIletpLEhDP2Wpfvx5XOvppCMy6ffppxIi3oEprIw1u92pvAR4uExp0NyIRW4p4O4Sa8ep/vu4n/9qApSxc3dqLPNXlm3qNfVFKkbqQD3IuFeqis3F9qIq10jU8lqrKlyGEHTrpxK32++rqGh9UBErzCbPYiKsCCBp6WosGnupj2PsHSUPfUrsU3rw8hUseVDUEeNsgyuaUzZsuGpa6SgsuR4xRFuszaavkvHtGOmmtt1tKBU2P7jtW2jDCfHthOzMR5Ttqd7Cemxtypiy3Ugty8gvILSt6xGBaaAuGj7pd4nvqLW8TBxv3iMPvI/wQIF8lQYwVJ7aGk5w3k2U0+qw+m7BzBXxJDCM525xaULr2bMxdzmhCFoxehxspdDxpgomtwnxqMvgesNyC1MG3NMyDo+aHvlyEoTW+koy85nhZkIzOrylNQdze0y48qfzsU1TaDp0J/FmHP00UUCs9260cY6sGxD0p/N8H9506VCsvlt1VbUtMOA1XHWgDA01XplH1LE1ahkyQhf1gVhBdiC1pEJooyL1sHMZomZ12qGGAJp2NJmc6qv2drMNghI2hu+dDSH2wL3vDaf2/0etn/v3CLZLN7P3Lb56rfo3gRcXKyV3/HwLXHg4kqCYmd25fUJD+Zr5/EpwxTS6JQjMGVK6QO177Pr6SrU/mm86Tj9kzTx6Uv4ek1c6xLjd0B27Dpm26YH7XgoFz1b7kelxNxZ7sN208/s7srZko8s8HP2pnOo8UnelhGU82fHDQiG9QjAXmeK9a71IZRu9fGh7mDG9wQimMfo+F5GuB03+K1zuMdE+LOmL0Jn+hZ1MN/U+so/uyiD+1/nsYAI/AewtRlo/UsAimhV/cCzVkkl/sjVGvXD/2SQ7N7E",
+    "quote_key": "8fdd3168a08f250811944b321c12f4868562832ca6143f6942cbe5beab4cd146",
+    "snapshot_checked": true,
+    "src": "https://famtimes.co.kr/news/articleView.html?idxno=70892",
+    "assertion_id": "rev_6bf539624b39",
+    "ai_reviewed": true,
+    "branch_id": "br_a16d94a7fa68",
+    "chef_id": "chf_545e82f268d5",
+    "holder": "kg-8c4c81158dfd"
+   },
+   "rev_ffeca2423d4a": {
+    "role_id": null,
+    "role_text": null,
+    "valid_from": null,
+    "valid_to": null,
+    "mentor_id": null,
+    "previous_branch_id": null,
+    "chef_text": "강민구",
+    "venue_text": "밍글스",
+    "relation": "current",
+    "quote": "미쉐린 2 스타 레스토랑 밍글스의 강민구 셰프",
+    "city": null,
+    "country_code": null,
+    "bilingual_venue": null,
+    "bilingual_name": null,
+    "canonical_url": "https://guide.michelin.com/kr/ko/article/people/female-chefs-michelin-starred-restaurants-asia-china-japan-korea-taiwan-hongkong-thailand-kr",
+    "publisher_group": "guide.michelin.com",
+    "origin_group": "guide.michelin.com",
+    "independent_eligible": 0,
+    "source_tier": "press",
+    "published_at": "2021-03-04",
+    "content_hash": "d7d02826741aa4b2bf4289fe81325e2f663ee63e6f480161e2165081dab018f3",
+    "body_fingerprint": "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",
+    "quote_key": "84d3c20ee09e0b378b8ef11886edbaf22ab2dec723587593e9af45fce2af2873",
+    "snapshot_checked": true,
+    "src": "https://guide.michelin.com/kr/ko/article/people/female-chefs-michelin-starred-restaurants-asia-china-japan-korea-taiwan-hongkong-thailand-kr",
+    "assertion_id": "rev_ffeca2423d4a",
+    "ai_reviewed": true,
+    "branch_id": "brn_af02d59253ef",
+    "chef_id": "chf_55abec499d07",
+    "holder": "mingles_r"
+   },
+   "rev_ae34a334cdd3": {
+    "role_id": null,
+    "role_text": null,
+    "valid_from": null,
+    "valid_to": null,
+    "mentor_id": null,
+    "previous_branch_id": null,
+    "chef_text": "강민구",
+    "venue_text": "밍글스",
+    "relation": "current",
+    "quote": "밍글스 강민구 셰프의 뒤를 이어야 한다는 또 다른 과제를 마주했습니다.",
+    "city": null,
+    "country_code": null,
+    "bilingual_venue": null,
+    "bilingual_name": null,
+    "canonical_url": "https://guide.michelin.com/kr/ko/article/people/chef-lee-choong-hu-banyan-tree-seoul-festa-by-choonghu",
+    "publisher_group": "guide.michelin.com",
+    "origin_group": "guide.michelin.com",
+    "independent_eligible": 0,
+    "source_tier": "press",
+    "published_at": "2026-07-08",
+    "content_hash": "07be990e4fa56a8f6f5b061b3d35852e9013db205033a76e227ce3fae24534e0",
+    "body_fingerprint": "AT8Bubj/AgZlI/ykAk0ONujYApIAVrXhAuGtD+zdA7vyVSlbA70FIsSxBJxKDZ/xBJymgYW0BLLMgVGvBUCRJygNBUcVjz1lBVZbsT8OBYJXREthBYmn22OZBaLISHC8Ba4sV7yEBa+YmfsHBowigCwEBxk9zX7wB0XTJWBCB1QqAfDkB21a/pxHB5YdvOXTB84EU9l5CBVFAaWiCObTmEgeCPSDC5iVCVnUewmjCV0i5hi9Cl4BaTdlCuxRORFXC9NPbTudC/p4NoNHDITcBEOLDOE7r9z6DVJpZ/cFDWRolCY2Db7hiODgDemrdPCcDftWymvBDgGLBGxeDhplZEPQDjxYg3BVDmqUl70NDtYBAedUDt+fNf2HD2d1zsOuD4sESjDfEI8A1Wo6ELrzLE0lEY83c+/mEgo0+OKHEsk5Pp95EvjaY5lEE/pKoXNKFFZuse8QFGJ2h2AdFG2UPfpOFXpt6d5tFYwZGItrFcX1xLOHFgjrOHfAFkSHJ2h+FlyCrqBCFoP/qjFrFvIjHJGHF4JygnHeF5U7d6QPGJHVWpD/GKsEk8DsGU1qcq3cGq8SsLZFGzKNMEJOG5YKrziTHBt/b/GMHUJf0tZHHc/Ffcw1Hkp5QRZbHslYTH9fHvKxtFXKH6u1B4NXH7UOZZZrH+bbo5ZRIBCtIHAjIE3BD9XlIFXCX1VGIXfvclOyIYtMP3rAIaPIn95FIcpjT3NEIeQwAzgwIeS6sjUrIjEHtNHMIjUiKrveItnFyNGFIw7KKXRnIyXQwUUzI1C/zSRuI1Ji0sJUJDTVoUNtJZyp3F70JmWKUKUKJn/7DLpjJvVQzTrhKQZSWjl7KWBM46nvKoJdwbA6Kp3NosCqK1LV3taiK89+X+jQK+LSLFXAK/V7GFC7LIsApPHRLJ549IGeLKi/IW6uLSFR6f9zLZIfWueLLe4xeFx6LfHqRPnwLuYrWAF4LwwlpFCvL1W4ri6kL7YOPEx/L/9AHi8QMAgH4yupML3OoYptMTeDKQQVMYVDx/jsMdbXT5oIMm6vrJEmMsCYtzpJMtoOolTxMyyeuJuTMzuBu/sKM6UR31QOM8u56ureNDWCbQd+NGEKITOeNLQQ7KZCNL9BbdLENSUikfXDNSqnp5R1NX2qBYu1NYEhGOr6NYymqMmCNoPClhi5NtNHnbBcNvKQNp3uNvz+Uo8pNw7/K7wqNzSpBGDnN7uOXXQLN70B9yGsN9mOwP/wN/Ch38HgOAgMzBp6OEqrtQO/OHHv5BkeONldiR+KOT3OKC62OgsIe3PHOmyOs4LmO8mJAH91PERg25nPPHPtT5NOPO0r52zJPXFV08n1PYDD9tEmPlCjI8zoPmyBvFaXPs8hFi6DPul7EgW9Pzad4esqP0jGqhA7P7943rX3P97SSRq3QIk03QySQMfSpDstQfnCaOmjQgBvz0TgQhnWHYw7QiyEBfIUQkqzVO6TQmF02YwNQoO4V/pjQoYdHxL5Qs/wqghhQtIyeIavQ31H2sgJQ7Cdr/0jRGOIXm1pRLXkeGQzRMVOq2ENRTLGbNnvRk1tkVdWRlqhhAnjRs+LKI+kRtXpOmxARuvROCc5Rx921xxIR08T28nAR3bFOXLlR5ETOP1IR7R2eu/zSA8vSSEBSCiPI5sWSC2WI0wWSIoJmIFDSNtEea7iSOO5P6Q6SUwmm2HOSZ9V6llFSkQrQ8sySk/b279mSn3wafBSSsK0/pBwSths029cTKUbf9aATQICZ584TdY/rzHETeEA3u+hTf0xVIfGTnbwPOMTTvl/V+o/TyznIiyIT9Nu4okjUGLq+P2lUJ6E5YXmUQ/peV5vUZm7Snk1UbZL2YgtUtB5t+aiUzIPH7yfU1CfMHhAU2Wqq9a9U44CBZfIU7tUWJ5xU+6GEpZ1VAiEvnDfVDkcORxKVI5cNBHnVPv89KWMVQyUmdSjVVnyOfq6VWs3vatYVX/lZ5c7VdFqKpilVdbbZSVcVhlxNJkSVmztB+VgVrtBtksbVtT/5abTVvNF3ZWTVzWfkklVVzzNg/LqV7XhKiJxWOE5hUMIWQgZFD61WTUa0IPTWTXaKg4NWT1DBKYpWT/LuXm7WbCwGN1LWlYGbMAHWlp1ooqmWwzaWZZpWxyFIDRpWz136yIxW83n0+qRW+JiCxgPXJgMYgP1XK4TFBqsXO6xIuI4XS1hXPo3XYSutfamXaPHYsdOXbREpgThXb+3V/ohXfXz7Y/KXhqnmuUFXqRlL2oBXunm3LGgXv9+IfgmX0LQOsmVYDCqRMfyYGBiz5EXYMz79MmsYOAZ4uN1YePYVvP4Ygec2wAcYinOMu7/YjR9uzbAYlgRH7sIYmymEp5xYubJCFNiZGH6SG36ZIIiKn2NZI7MzWjFZJHUflaiZKjA5h9xZPylFj7nZQ/XGStyZSBavX+dZblxhVYOZwygSCY5Z4vwGa1yZ9aiLvwGaDcqtNz5aGBi/Il7aLSItU78aRfmRBWmakWgIARKalnCLA6Oan3fyd6wathqT5Taa0biuYPTa5gUQNcRa6QHol+Pa6a03xw0a98sdRqpbQCtHxpkbREtu6LSbfCKJhoxbq0tENupbsr9rrOObtqC0eX8by3lom+zb8U6jW5HcAa7jD6QcKqJDwOmcLrOpLeHcjznK9F2cnoA2gCScsph5UNmcuCaC0SLc/af8p/xdBF9YUMNdBN5dbFHdFaW6ATKdNQpNA6JdQqZQMqIdVGWZM+LdZC9v25XdchjTW0IdeWs3amFdfMQjekcdhhnl32adnAwUCxgdomYsPdedpRHXgrbduvm27Rwdv7FzuYId3vLUtMvd6nPNLmEeAGTjRdoeDSLX7AdeMmrNv5YeRoYQyCpecrhfIfPee/sce1ZegeUbQZ1egwkehq9eicqwJZnemlv6G6qevdXbTJde2pIMaP0e/5OdU65e/+loQLPfK6cX+8MfL+blXoNfSWoN1gPfXEnxBeKfYWkMxy6fe9gEmiOfk6Jfne6fswODzmFf3UF8IqOf4zfILd0f7fyQq6NgKX3vlANgLALQ1KjgLp6XW/IgMjUqvaegRz3IT2GgneS7JQAgtnpYraYguB3vVZpg1aKBbHDg7o8wwxEg/xtrkQihDuCkUONhFcoal4ChMJA/6VAhPXsy2rFhVh+/bHYhXrCkSbShauuzkHShbLE+ZUrhgZuduYchkswodzJhrFcx/VEhxcQJIEYh9i5a0n3h+yPiW4SiNlsk8ZOiWMjL7ciil82N7yqit81EBaBivUGK5MSivYVZR6Ni5ClPjWxi7T/tmtIjAlSlFWejPH1cWmEjQQLAgLTjSbz+w1njWZ4LANVjZZ68p6VjaEeBAIWjhrny1aKjh676uIOji7UCbrXjlZjoelRjmGrO4atj2RQVFjgj50KhbASkBPgOEIhkCzjAc7hkDh+zJa3kFPhjgo2kNFvCQ78kNa2XnZfkNxCAu3PkktW0MGvko+7u9aEkqZE0trDksbyWz2NlOMebYSOlSQRJ+h6lTALW9shlTwz5Kt6laVWWCVJlczBQB+hliu56UZvli7C1l7VljgaWc4dlrjUgCLrl1kC2C4bl7bwiu0wmDr9LU1JmJV2OfwnmOUvlhpImP88o44xmSsWzPWnmUr+ILhSmWRGVdufmcwtCKrkmeJWX6lhmmR2HiZbmmzYl+ILmz8QbIQmm3rTqaRCm6HPlSnonCiIZcggnDFIf6RVnEKcnyXqnJ6BJkwvnM6NgmSRnOqrz9ZJnTOm19+PnW8IAVVnnXnIHPDTnZzck88Bngmqs9cZnkyMpu20npmsJEiLn0+mZANBoPkhUSStoTZVxmeMoUhtPt3foWRxtj+OodaLLseCondRkf5gor4M8UA8ot3AZrXyovvGlXmMo2WKRXBzo2q9AX/2o2uvgHIcpAcSBQkCpDzzBp3UpGYF8HLHpJrg0Ko3pNo9yR5dpU5drKFJpX/WyKStpb2QIXVlpd3fMqAvpnrcwWGMp3TAhiXsqGfpGjtHqHx9Mu0IqLXS4C8UqO1s2jKqqV60q6alqX3uwBvlqc8P1qieqeRxcSXHquihNJXyquwiNYQSqzMtuMJLq2C9ZlyOq5XAcXvjq8S3aChHrC+zWJxQrIlPlxXorJ5SJiGfrOL6/+D8rVSH4BBXrYIkwc5RrcvnXDdlrd3QXIP1rk1Q6sotrmEVd4C2rmeTULb0rrfLPm9lrzTxUwOvr14THZrhsPymk78XsgkWIBFfsjmo/nCQtBsuKkfPtEZUfASXtJIezVFztNpgu/4WtOADfS4jtPy9QNQ1tP5YgPeytX3HvZsCtbVuOtIJtpTPw5attqPbdVsntqTxBDM2t15ZFZqyt3zMZdc2t5TW0tnyt6X0+lSgt6eua0Llt+U1sw/ZuGBqaGjzuL783U8PucoME+S0ue/skEHguikfWXulul+PGd0vuq7WJdO3uw5j6sKlu4YrpY06vL1HgpGLvTKheJmevdD+k/tovyBr5FjXvylQKRU+v208B7yTv5f9STpUwC9djV1jwD2xC/uFwdPItIXTwhP9clcswlcCyByhwrzs8Otbwuu+s39dw2jcfAcRxLmOY5nExMthyXM1xcUz1pR7xkSVV7SQx2y74gLJx3CveuzIx5K/QPDLx5fvTDpPyHZezj1dyNMyOYcayQImgPiIyQgDL+5+ySbw5C7cyZgV87Tyyig+qb4XyjxaslZ9ynhU0P0Hyxj22SrpzH6cYLfCzKcfBlG+zYeZHu8kzdHKUIyizwWmKhuqz4cuhRuyz5yBCu/jz5/pTKwE0GNR0F3Z0H8YNIBv0MZX7nVR0M4q8+a30WIdT35W0YpreQCF0cL2xE8f0fxIRhIv0o2NndGM0spSkxoT0wBG0G/s0ysy6pky03KKJeGa07DBgBJY1FpSHUW21G7gQbVz1Uv0HvQ71X8A46Zl1ZX1o1xI1ZuaNL001aOBkQlg1f+bBzgJ1343nxCu1+JUSxUC2A+Zw2M32J5eDwzq2OckV7+y2TW9NpqZ2XQvcAPC2Zm6dhy42e/3JyG+2ncr5/Qn2oOZIEAe2uF9+YOB2us8BGmc20uB7e4o27MDh09g2780yp143IR/K4Ba3Lafme+V3Wf6JIPF3dt9u5x230V0IFSE31uHsFkr327qogQ434P1MW7H3+EDHr5t4OnP7reA4T2tFg+X4bX0Jgie4emCRbX74k5hY++e4nR2NmMm4uC1jz4V4uls4d224wwww1Mr41zdZdqE43AhLYFX47HfCAwe5aYoRpSh5hg0RasJ5uyrJCKz5xVt1AYk5zwygpEQ5z+jKK9w50iHoQIr6IkIt9FY6NBKwlad6NgdY+lj6NipTq+O6YjyVK7k60T1TZA662HToLV663/HDznZ68SZNhqW7Dwdubrh7KwvXhOa7QQHqohs7UzRuUSX7euUkmNN7t1b665+7uAr5QJU7wwTbZyS73pOo9kT74L+4+gg7/mqcrdZ8HMt8Ssu8LrqI02I8Qxg5+PD8WT4pdNJ8WXn0+vF8YXzxZ1E8dK6+XgL8hLePqIz8jESa/798mK/iaMu8qDlj/pg8rI4EsPn8z/UJjks80hxx3Y789tPeBjE9HFBqoGd9IRau8Fs9K+X5d+n9NuyuDdp9QG3npn89Wuw6l3p9k4uH24d9l15G4vb9sAdoflP9wCcpjx/9wlIQg3G91v5/Vdw98gQzm0k99IwB4Tw99SJxEb69/y7gaZE+CpYS+2N+F/U3i0W+Jarq7fG+PkG+N3M+Q2UqUnL+Q/MTfTY+WroJl/P+dH9vCQe+elIzd+0+nh9gdhh+s1f/NLj+tfVnjQu+ueHXbgb+6JHV23y+8rsBe34/BFIHeLo/LJzURZ3/M7iqMLJ/PMoMaG8/WJY6HjZ/fLe3o3V/lQ9SQRC/oPSBWux/sOLr78C/2dP8lqC",
+    "quote_key": "a0c61e4b0b83b0bc7eda2b4f985a6a8da07e629c609b85f49616f2caafd9fd04",
+    "snapshot_checked": true,
+    "src": "https://guide.michelin.com/kr/ko/article/people/chef-lee-choong-hu-banyan-tree-seoul-festa-by-choonghu",
+    "assertion_id": "rev_ae34a334cdd3",
+    "ai_reviewed": true,
+    "branch_id": "brn_af02d59253ef",
+    "chef_id": "chf_55abec499d07",
+    "holder": "mingles_r"
+   },
+   "rev_4257d4028824": {
+    "role_id": null,
+    "role_text": null,
+    "valid_from": null,
+    "valid_to": null,
+    "mentor_id": null,
+    "previous_branch_id": null,
+    "chef_text": "안성재",
+    "venue_text": "모수",
+    "relation": "current",
+    "quote": "안성재 셰프가 이끄는 레스토랑 ‘모수’는 미쉐린 2스타에 이름을 올렸다.",
+    "city": null,
+    "country_code": null,
+    "bilingual_venue": null,
+    "bilingual_name": null,
+    "canonical_url": "https://health.chosun.com/site/data/html_dir/2026/03/06/2026030601803.html",
+    "publisher_group": "health.chosun.com",
+    "origin_group": "health.chosun.com",
+    "independent_eligible": 0,
+    "source_tier": "press",
+    "published_at": "2026-03-06",
+    "content_hash": "8d9358e3fca260152f05f69ed87ad2b78466df8ed19b50cd6302db5a3c003c63",
+    "body_fingerprint": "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",
+    "quote_key": "ffeaf76e3746ec586c4d524e9f92acfe94d51c9b32517e51a59bcfd5a4d6a2aa",
+    "snapshot_checked": true,
+    "src": "https://health.chosun.com/site/data/html_dir/2026/03/06/2026030601803.html",
+    "assertion_id": "rev_4257d4028824",
+    "ai_reviewed": true,
+    "branch_id": "brn_36e8b56b6e89",
+    "chef_id": "chf_b0c837bf1956",
+    "holder": "mosu_r"
+   },
+   "rev_7bd4eb6bb1d6": {
+    "role_id": null,
+    "role_text": null,
+    "valid_from": null,
+    "valid_to": null,
+    "mentor_id": null,
+    "previous_branch_id": null,
+    "chef_text": "안성재",
+    "venue_text": "모수",
+    "relation": "current",
+    "quote": "국내 유일 미쉐린 3스타 레스토랑인 '모수'의 안성재 오너 셰프",
+    "city": null,
+    "country_code": null,
+    "bilingual_venue": null,
+    "bilingual_name": null,
+    "canonical_url": "http://news.tf.co.kr/read/photomovie/2149506.htm",
+    "publisher_group": "news.tf.co.kr",
+    "origin_group": "news.tf.co.kr",
+    "independent_eligible": 0,
+    "source_tier": "press",
+    "published_at": "2024-11-08",
+    "content_hash": "1b3595301d1da9cc2fcb691470fcfb3a2886bd02d82454fcafd04988bba6c026",
+    "body_fingerprint": "ALZpBGtAAMwAF/ESAltYt9ApBOfXQ/oCBluYpYgUCkEIrZQyC1GZ91URDVeGz2FaDi4CDtOUD5fEkeE3D9Mxv/3QEIWhZ8bbEbNbTxviEeneRXnVEfTy8bvUFcp6dGZ5FiBXapT9GCN/kYq7GqHOhdv3G8YdCuISHJqDAsWEHYL+fOhHHZBYNgjyIEN6y5r6IV0dFqAyI1YUmcDgKLZalC1rKOYpann7Kjpi2X3gLBi7LcL/LePlzqJlMJN7iJ4mMXAgFEHGMcX4AIjLMqIcke5zNGW3ogRWNSpMfItHNVHLgK15NsEZjQJeN5bdwUz6N8W67iAaOH+r8GnsOOWMYQbIOO/xPLjTOTrsFG+FOy/8i4odO0i/Q80JPUXdPljZPXSnkFelQGcJK8k8RX/dq3YaSMGWOF81SsQSkhK2TB6CKlSmTrzuy2IZUG6RCpB3Ulh7S9Y5Uyo6syDPU3J6CpgVU4Aue/T/U+kqqbvYVQtvySnqVo/osUALVx0FARcwWiSgdVlCWlFBdShhWsn91rn9XMOpQN0KXUPoB4wcXZg0i9sxY2yzRUzQY8QKZRkmZMzV0zilZgmU8czdaCB/KbD6aN3O2rk5aQ/7akz4aT+JLv5Pan7y/uFaao7R+y3zasWvIck+axyYoKYUbCVcGTdMbOE5R9aibSccjhHYdDjuVpjyd0972yRwd6SZhZWQd//rf3YrgIglRG+3gT0Y2IZJg5n6TgUZhQQWgsD0ha37k5ZyhgR7v2ljhgrDNk2ziBSzkc4ziXsfc4BWialZ0P+yinMUU6kSjcD5HnOZjukP9WookWazXRQ4klni1qDXlE/YWQmRlqdLNYabl65mdjRAl/bRw05KmCpt3Oi5mKx/+PfEmX7jr0ICmmqiA2EYnQBDjemqn3lb098wn6n8Cg5Zo/uwmmA4pEK5InyapP4Fmi83pro4DXSOqAezv78VqBcEE9X1qSOlFvtjqXlfaiBiqsIHyFS+qtw9IthPrSqTBtpWrT4epKLnsNYJ7xxNsWRNx1Fvtp7Abuo8uD9oXwB3uJaJaJDpvJ+DSSHFv0QNSa6vv+HVRLu3wNLFu/f9w7CtTmKaxNiMzBwcyjS1pDJ5y4kr16P+z7GGa3a80P808ciV0lI22Jlj1CR62mVa1I3onj791Zv1rOEU1ezLxkAl1pq6c+3T14gk/9kJ2gHNqyBo2n4g4Tkh29+VI9HX3JYfBJJP3P6/CSK94IDH4jOH4nEw7lHO4wtzsdAb46gyHkGf5BY/CF3B5J/W+tIC5kjE+nfj6Md5aaGi6OkWi0vS6p6ZwQvt6vDHntkm7FqiMY697PYsbbHN7Qb3MG1Z7rsiH1XV7w0ZY6mQ7+f2lGFV8CYOi/9P8GknJ1x888S2/c/K9c0zUf+/9hUWuTkm95X24o7S+Afiv6fe+LOs7uVQ+otkYuUM+/dQINOS/NB7CyRd/mXsiHGY/nztacGz/qmMAnZ+/240Tlqg/6rfuVOL/7bmlwZQ",
+    "quote_key": "b8718eff375bae6d75768705f455d6a8dee8f15454378132cc35ee8cf6368bc3",
+    "snapshot_checked": true,
+    "src": "http://news.tf.co.kr/read/photomovie/2149506.htm",
+    "assertion_id": "rev_7bd4eb6bb1d6",
+    "ai_reviewed": true,
+    "branch_id": "brn_36e8b56b6e89",
+    "chef_id": "chf_b0c837bf1956",
+    "holder": "mosu_r"
+   },
+   "rev_4ad9b55de483": {
+    "role_id": null,
+    "role_text": null,
+    "valid_from": null,
+    "valid_to": null,
+    "mentor_id": null,
+    "previous_branch_id": null,
+    "chef_text": "차도영",
+    "venue_text": "라연",
+    "relation": "current",
+    "quote": "‘라연’의 차도영 셰프는",
+    "city": null,
+    "country_code": null,
+    "bilingual_venue": null,
+    "bilingual_name": null,
+    "canonical_url": "https://youthdaily.co.kr/news/article.html?no=203881",
+    "publisher_group": "youthdaily.co.kr",
+    "origin_group": "youthdaily.co.kr",
+    "independent_eligible": 0,
+    "source_tier": "press",
+    "published_at": "2025-11-25",
+    "content_hash": "a3c145be2dd2fd564cd28429c0c5294616e6e74e1b444be139eaa2dfd6650d73",
+    "body_fingerprint": "AbZiw6BxBdpbLqy9B/gNOJPnDPJQzOkYDkoCgpDbFOAkJzM/FdbBc4CYFmgJJh0sF4e+I4O6F+fpp1rwGKNWqx3jGbjpXI7kGdDEDFxzGegv7RxTGlmNSlevHeGZ5ug1IaYEUK35I8zV/uDZJHceR+ijJUDATHoEJcMYvD0wKxBA1215K4DPyn1MLSaUTBeoLmQHZf66MwFu85h0M/KNFWY2NTd69/KFNklUs2ovOFzbi+gqOjFMEqTYPS4T42KmPY1ciFaGPuz3/9aTQRaw5iGeQtmNDWgDQvoBb4w2ROzD/xQrRSbu2ZJLRSmL2Jy+RyY1MOXjSXhmR+i+Sf1rtbiJSw3ne26NS9N/r3W5T5QT4JxyT6afo41qUJO4PfvVUXIHXGW8UmQIShKWUmzoUZ4KU/BXqgEhVttreOX4VzAuNJ6LV+p6L8Y8WPkkdjZGW+BDEH7BXG2vs8NjXIhosmyFXohGmpzBYIB5d5YYYoIV7WVzYq68XCz6Y1oY8SduY71KKJOGZI9cQuyfZ7EcbNwBaCs4DE7saF92S8Leap3AlVmCbUBKJQpCbivM+e0TbtlJiEVlb6olj9LPb+v0HACdcxBEhL18c8j69JogdGHgUSOsdQM2FudFdzIh3Xd6d2UVMTbteAygtIGueo30p9+We1Aq3v9be1hDmlPffFMuvOAKgPc6DuDAgj1HKbWDgp0eiV/MijZh1dmfi2DGaPxBjGUSPEUGjjbl8TrTjsOHsYF/kAleh3PRkTJvO7LXk3IZqMSMlmf3/D8RlrYjrAaDmLYsQfzcmTB7hejEmlG8llu+mndSJOmZm3pVeb/fnB2U2U58nszIOMFfn+6HcxiooADsNhX+oBtu0WaxoyWGs4N2pbelFHsvp5Jp/QXPqCf0l/BLrlCYsIe0ruiTsUAfsIIOZtOosKEnOaX6sSstPlf6sd3rBXKas1S5PEp+tCEBAzLOtTVq72ggtbOsSuZPtkxcVVVvtqTeO2vKt0pbjWmGuB2THZ7DuXsqIGqMu0yEZ7a3u3P9anN+vFPUfPGUveGZ+3GYvfDvwGDQvvpv/r9iwOLABaCUwRENxgVjwv172fblwyCIzpf0xDP4vogzxQC+xaVNyycmQ4yryzN8pSMiy2VGl6hhy9WVt61KzEiUJ5qUzHFTy3IQzRvMppLRzc3slfP0zdoGELzIzgp8LE5A0CKHdv/20POr1q9h1YsECkoG2UfEZKpP3z7qSwpR4nrQ+3OA4/rEJmJl5tYAuvEq6WuxXtFu6ZrNNBDA6ty8KfPB8K3dNPJN8Q9ucPqy85r8dXVg9M0PJSG19bOuZ9NY9iw1BiwP9s8pfyaz9v5PdZJi92wvTfDz98nmgcRW+feTNU5R/COfENQM/l2rTaPI/njRY8NM/r7deBkF",
+    "quote_key": "57ed1ad9af74ea0ea8415ce0dfc3385d6d23b56db2ea0a396aa81349b487aa6b",
+    "snapshot_checked": true,
+    "src": "https://youthdaily.co.kr/news/article.html?no=203881",
+    "assertion_id": "rev_4ad9b55de483",
+    "ai_reviewed": true,
+    "branch_id": "brn_b245f71525b9",
+    "chef_id": "chf_89067b5061c0",
+    "holder": "layeon_r"
+   },
+   "rev_66c405cdcb0f": {
+    "role_id": null,
+    "role_text": null,
+    "valid_from": null,
+    "valid_to": null,
+    "mentor_id": null,
+    "previous_branch_id": null,
+    "chef_text": "손종원",
+    "venue_text": "라망 시크레",
+    "relation": "current",
+    "quote": "손 셰프가 이끄는 라망 시크레는 2021년, 이타닉가든은 2023년 각각 미쉐린 1스타를 획득했다.",
+    "city": null,
+    "country_code": null,
+    "bilingual_venue": null,
+    "bilingual_name": null,
+    "resolved_chef_text": "손종원",
+    "binding_receipt": {
+     "rule": "short_subject",
+     "subject_id": "ext_b708622171e1",
+     "evidence_id": "fch_d4cb7b5fe9bb",
+     "evidence_hash": "9d14139a13bf1ed6b6d5bdf4a5a4048818d8ba84821eae25913c8001367d3ed6",
+     "occurrence": [
+      525,
+      580
+     ],
+     "chef_text": "손종원"
+    },
+    "canonical_url": "https://mk.co.kr/news/business/12184155",
+    "publisher_group": "mk.co.kr",
+    "origin_group": "mk.co.kr",
+    "independent_eligible": 0,
+    "source_tier": "press",
+    "published_at": "2026-10-23",
+    "content_hash": "d06eeae79037dfea46e28983e55073fa5284a27b585672a9f64979e03f342f20",
+    "body_fingerprint": "AOO5s/AJAQ28heN6A62iHhd0BDuUbYPABc/W146SBj3l5E2KCKSWqnJVC0bs+DNgDOUxuchPDuO8jKwADyBDuXKED8e9OEvBEJxgzqUcENzUCO7FEO+/6ZxUEijs2aeKE3Qep+a/FcPc3YWhF3qhtp8yF/A+BGWWGQir6L+1G6zNjVaOHDzaHt6zHdy3CED1Hf3wYZsBH8xbFtJzIqyV6WXvJTvJqb2KJU7b/ci4JVv2UBwJJXcMoPwKJewBMC/pJkZmS9FQJ3sv3dtDKJnTom6hKfHkDIsMKoURvFaSKsPty2X2KvQl3AVDLVbA90xLMGC1SxEwMSzWP6AWMvSvdYu1M/o4t2SQNHk7wlhFNbneHGT8Neur4J1mNi037q+CNobp0xyjPGB4Qcd2PIEVgytBPp8zM42VP2yb7VEZP+Sj7ibUQGJuUaTSQY0T/W9DQoxRxXzOQr7aB8PhQ7adz0fOQ95UaouxRHBoUZm3SJdIYoECSRAAY0thSv6luDuYTE9hpxK8TMvy+0kGUTQoGhJWUqBwqNL1U9EQMhBiVIE7c30QVh6hQQKAVw1sKuzxVxrfE9suV+Ui2eTfWjhqSXOYWmqLUEatWpPkCbpVW0rZfZBdW9TtJWGUXsXLVA8ZX9mOWO2AYOJ7wk/6YSKFKxs4Yo8YxJLCYtsjdCK6Y+//yxFrZPb2dFE3ZXzS5XNTZcRfa3eXZretJaZFZt7RtNzOZwMuka5faVbm/HJvacHaeGYJadkaUZv7apA0qasjbHLqrRF1b3ZJqHjUcCmoepVJcgdqs0QBdGwGXL+edsdDIplGdvos61WAeVt7ifo2enQcUWKyescnZefke4gcpiDNfF9U5ASUfOV60qcZfVcRFgZSflNcTqVuf6vInfRlgBILjLkFgED6XzaUgQ7/ZlFcg4NZmgZ5g8wAZHXQhj9bimt8hyLtdlxxhz4tUOgtijcLzlEriqoUjpnxi2euB49ni201d051jQgOFnRIjbCmN6WojedJ695vjyJB4U01j24h5oDXkHgNZrwFkQTSOtf9lEfkF4TnlTZdLIiFnJGOp6H0nKvXV+/RnunJSALHnxU9rNMMonk5mLMNo1MRbVPfo4nR1Tl0o8AJH3dPo8aNslgLpHFU3btkph6xaAAFp9632FM/qBfGd37sqZAw9s/EqlKR8hv4q6AEZXJDrFHQHwOWrHUacNsbri7x3ix5sOASkZI6sd8ccIMTtIyroU9ftysjZWULt7DA+W4Nt+O2eDX2uHd354LBuISAJ2eGucGK9IFNudDXRxtIu3xht0PIvBrw9civvM2STagmvfM0A6Vtvnk798hvvyePn69twIVKzndNwNLFu/f9wWfzw3T7wfNIl+RJw064LSG8xRxQWy3MyAKdgAuzyfGUvsecylMhZsmUy6ZXObdQz2PWqTE9z/u2A4ha0MdEfVNJ0i6Ob5Em1MiwwzFC1Tm8ACI11VZMy1jJ1jcVc+YB1pPkmyyO1qTIR0qU2CL7161L2ELcLAOK2rRna9ur21vj5+6c28nQ2Tj129k8br+K3FBzo78/3FeqXxAm3RsMcgvX40X8myr444K4CRKa49fjdLrs5rBOppSZ5zSGUuwH5240hN456sculN1B7AJ5hs7U7JUbQrC87rLQR/7d7yexpWdA75HMuiKV8RI/G2q/8h/c4Cq18vbEvjNS8/fLIpIr9CveNu159bgutg749u0PRlF89vahmyTP90raRPom97PwN+bO+NbvNiEs+bolmuYV/5a9ooOj",
+    "quote_key": "150dc82d81733d6608597e98804d133a213151386998cf3b3dc487a2fc73b2d7",
+    "snapshot_checked": true,
+    "src": "https://mk.co.kr/news/business/12184155",
+    "assertion_id": "rev_66c405cdcb0f",
+    "ai_reviewed": true,
+    "branch_id": "brn_004b2efbf5dd",
+    "chef_id": "chf_f64005d4ab91",
+    "holder": "lamant"
+   },
+   "rev_ee6548e6f697": {
+    "role_id": null,
+    "role_text": null,
+    "valid_from": null,
+    "valid_to": null,
+    "mentor_id": null,
+    "previous_branch_id": null,
+    "chef_text": "손종원",
+    "venue_text": "이타닉가든",
+    "relation": "current",
+    "quote": "손 셰프가 이끄는 라망 시크레는 2021년, 이타닉가든은 2023년 각각 미쉐린 1스타를 획득했다.",
+    "city": null,
+    "country_code": null,
+    "bilingual_venue": null,
+    "bilingual_name": null,
+    "resolved_chef_text": "손종원",
+    "binding_receipt": {
+     "rule": "short_subject",
+     "subject_id": "ext_48fe6bf3fc64",
+     "evidence_id": "fch_d4cb7b5fe9bb",
+     "evidence_hash": "9d14139a13bf1ed6b6d5bdf4a5a4048818d8ba84821eae25913c8001367d3ed6",
+     "occurrence": [
+      525,
+      580
+     ],
+     "chef_text": "손종원"
+    },
+    "canonical_url": "https://mk.co.kr/news/business/12184155",
+    "publisher_group": "mk.co.kr",
+    "origin_group": "mk.co.kr",
+    "independent_eligible": 0,
+    "source_tier": "press",
+    "published_at": "2026-10-23",
+    "content_hash": "d06eeae79037dfea46e28983e55073fa5284a27b585672a9f64979e03f342f20",
+    "body_fingerprint": "AOO5s/AJAQ28heN6A62iHhd0BDuUbYPABc/W146SBj3l5E2KCKSWqnJVC0bs+DNgDOUxuchPDuO8jKwADyBDuXKED8e9OEvBEJxgzqUcENzUCO7FEO+/6ZxUEijs2aeKE3Qep+a/FcPc3YWhF3qhtp8yF/A+BGWWGQir6L+1G6zNjVaOHDzaHt6zHdy3CED1Hf3wYZsBH8xbFtJzIqyV6WXvJTvJqb2KJU7b/ci4JVv2UBwJJXcMoPwKJewBMC/pJkZmS9FQJ3sv3dtDKJnTom6hKfHkDIsMKoURvFaSKsPty2X2KvQl3AVDLVbA90xLMGC1SxEwMSzWP6AWMvSvdYu1M/o4t2SQNHk7wlhFNbneHGT8Neur4J1mNi037q+CNobp0xyjPGB4Qcd2PIEVgytBPp8zM42VP2yb7VEZP+Sj7ibUQGJuUaTSQY0T/W9DQoxRxXzOQr7aB8PhQ7adz0fOQ95UaouxRHBoUZm3SJdIYoECSRAAY0thSv6luDuYTE9hpxK8TMvy+0kGUTQoGhJWUqBwqNL1U9EQMhBiVIE7c30QVh6hQQKAVw1sKuzxVxrfE9suV+Ui2eTfWjhqSXOYWmqLUEatWpPkCbpVW0rZfZBdW9TtJWGUXsXLVA8ZX9mOWO2AYOJ7wk/6YSKFKxs4Yo8YxJLCYtsjdCK6Y+//yxFrZPb2dFE3ZXzS5XNTZcRfa3eXZretJaZFZt7RtNzOZwMuka5faVbm/HJvacHaeGYJadkaUZv7apA0qasjbHLqrRF1b3ZJqHjUcCmoepVJcgdqs0QBdGwGXL+edsdDIplGdvos61WAeVt7ifo2enQcUWKyescnZefke4gcpiDNfF9U5ASUfOV60qcZfVcRFgZSflNcTqVuf6vInfRlgBILjLkFgED6XzaUgQ7/ZlFcg4NZmgZ5g8wAZHXQhj9bimt8hyLtdlxxhz4tUOgtijcLzlEriqoUjpnxi2euB49ni201d051jQgOFnRIjbCmN6WojedJ695vjyJB4U01j24h5oDXkHgNZrwFkQTSOtf9lEfkF4TnlTZdLIiFnJGOp6H0nKvXV+/RnunJSALHnxU9rNMMonk5mLMNo1MRbVPfo4nR1Tl0o8AJH3dPo8aNslgLpHFU3btkph6xaAAFp9632FM/qBfGd37sqZAw9s/EqlKR8hv4q6AEZXJDrFHQHwOWrHUacNsbri7x3ix5sOASkZI6sd8ccIMTtIyroU9ftysjZWULt7DA+W4Nt+O2eDX2uHd354LBuISAJ2eGucGK9IFNudDXRxtIu3xht0PIvBrw9civvM2STagmvfM0A6Vtvnk798hvvyePn69twIVKzndNwNLFu/f9wWfzw3T7wfNIl+RJw064LSG8xRxQWy3MyAKdgAuzyfGUvsecylMhZsmUy6ZXObdQz2PWqTE9z/u2A4ha0MdEfVNJ0i6Ob5Em1MiwwzFC1Tm8ACI11VZMy1jJ1jcVc+YB1pPkmyyO1qTIR0qU2CL7161L2ELcLAOK2rRna9ur21vj5+6c28nQ2Tj129k8br+K3FBzo78/3FeqXxAm3RsMcgvX40X8myr444K4CRKa49fjdLrs5rBOppSZ5zSGUuwH5240hN456sculN1B7AJ5hs7U7JUbQrC87rLQR/7d7yexpWdA75HMuiKV8RI/G2q/8h/c4Cq18vbEvjNS8/fLIpIr9CveNu159bgutg749u0PRlF89vahmyTP90raRPom97PwN+bO+NbvNiEs+bolmuYV/5a9ooOj",
+    "quote_key": "150dc82d81733d6608597e98804d133a213151386998cf3b3dc487a2fc73b2d7",
+    "snapshot_checked": true,
+    "src": "https://mk.co.kr/news/business/12184155",
+    "assertion_id": "rev_ee6548e6f697",
+    "ai_reviewed": true,
+    "branch_id": "brn_f13cec2540a2",
+    "chef_id": "chf_f64005d4ab91",
+    "holder": "eatanic"
+   },
+   "rev_81b76a51f2af": {
+    "role_id": null,
+    "role_text": null,
+    "valid_from": null,
+    "valid_to": null,
+    "mentor_id": null,
+    "previous_branch_id": null,
+    "chef_text": "박성배",
+    "venue_text": "온지음",
+    "relation": "current",
+    "quote": "조은희(사진), 박성배 셰프가 운영하는 온지음은 14위를 차지했다.",
+    "city": null,
+    "country_code": null,
+    "bilingual_venue": null,
+    "bilingual_name": null,
+    "canonical_url": "https://foodbank.co.kr/news/articleView.html?idxno=67763",
+    "publisher_group": "foodbank.co.kr",
+    "origin_group": "foodbank.co.kr",
+    "independent_eligible": 0,
+    "source_tier": "press",
+    "published_at": "2026-03-30",
+    "content_hash": "e8036ab8d4face5c17b92875b013f34391fb60e66317e5990823bea104b89879",
+    "body_fingerprint": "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",
+    "quote_key": "0cbf77569f4fc6b897c46350cc228b9eb81809ac23e17f2c0796d21d03bdb553",
+    "snapshot_checked": true,
+    "src": "https://foodbank.co.kr/news/articleView.html?idxno=67763",
+    "assertion_id": "rev_81b76a51f2af",
+    "ai_reviewed": true,
+    "branch_id": "brn_b5dd84749b7f",
+    "chef_id": "chf_a1bc13b8aaad",
+    "holder": "onjium_r"
+   },
+   "rev_f7949f3bd7e9": {
+    "role_id": null,
+    "role_text": null,
+    "valid_from": null,
+    "valid_to": null,
+    "mentor_id": null,
+    "previous_branch_id": null,
+    "chef_text": "Bee Satongun",
+    "venue_text": "Paste",
+    "relation": "opening",
+    "quote": "Bee Satongun 셰프는 28살에 요리사로 일을 시작하며, 호주에 있는 남편의 태국 음식점을 도왔습니다. 그리고 나서 이 부부는 더 큰 뜻을 품고 태국으로 돌아가 2013년에 Paste를 오픈했습니다.",
+    "city": null,
+    "country_code": null,
+    "bilingual_venue": null,
+    "bilingual_name": null,
+    "canonical_url": "https://guide.michelin.com/kr/ko/article/people/female-chefs-michelin-starred-restaurants-asia-china-japan-korea-taiwan-hongkong-thailand-kr",
+    "publisher_group": "guide.michelin.com",
+    "origin_group": "guide.michelin.com",
+    "independent_eligible": 0,
+    "source_tier": "press",
+    "published_at": "2021-03-04",
+    "content_hash": "d7d02826741aa4b2bf4289fe81325e2f663ee63e6f480161e2165081dab018f3",
+    "body_fingerprint": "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",
+    "quote_key": "3d2045d3190c9bbb5f4a8897331f4a13e759ea8eb9dccdd0c7e3f64982ed296f",
+    "snapshot_checked": true,
+    "src": "https://guide.michelin.com/kr/ko/article/people/female-chefs-michelin-starred-restaurants-asia-china-japan-korea-taiwan-hongkong-thailand-kr",
+    "assertion_id": "rev_f7949f3bd7e9",
+    "ai_reviewed": true,
+    "branch_id": "br_c6fc801efbab",
+    "chef_id": "chf_3d3eaeb90118",
+    "holder": "kg-5ac4ea64183a"
    }
   },
   "snapshot": {
@@ -173823,6 +175700,13 @@
     },
     "br_41112c4b5378": {
      "name": "Incanto",
+     "name_en": null,
+     "city": null,
+     "area": null,
+     "country_code": null
+    },
+    "br_42ddc0915c91": {
+     "name": "파브리키친",
      "name_en": null,
      "city": null,
      "area": null,
@@ -174171,6 +176055,13 @@
      "area": null,
      "country_code": null
     },
+    "br_8b4c9515ca93": {
+     "name": "Tate",
+     "name_en": null,
+     "city": null,
+     "area": null,
+     "country_code": null
+    },
     "br_8b5feb5053ff": {
      "name": "Addison",
      "name_en": null,
@@ -174320,6 +176211,13 @@
     },
     "br_a1580de14a9e": {
      "name": "네이버후드(Neighborhood)",
+     "name_en": null,
+     "city": null,
+     "area": null,
+     "country_code": null
+    },
+    "br_a16d94a7fa68": {
+     "name": "비채나",
      "name_en": null,
      "city": null,
      "area": null,
@@ -174509,6 +176407,13 @@
     },
     "br_c1e887cdaa47": {
      "name": "Kachka",
+     "name_en": null,
+     "city": null,
+     "area": null,
+     "country_code": null
+    },
+    "br_c6fc801efbab": {
+     "name": "Paste",
      "name_en": null,
      "city": null,
      "area": null,
@@ -180122,6 +182027,32 @@
      "published_at": "2017-06-22"
     },
     {
+     "assertion_id": "career_dc2300eee0af",
+     "canonical_url": "https://guide.michelin.com/kr/ko/article/people/female-chefs-michelin-starred-restaurants-asia-china-japan-korea-taiwan-hongkong-thailand-kr",
+     "src": "https://guide.michelin.com/kr/ko/article/people/female-chefs-michelin-starred-restaurants-asia-china-japan-korea-taiwan-hongkong-thailand-kr",
+     "quote": "Vicky Lau는 2012년 홍콩에 Tate를 오픈했고",
+     "relation": "opening",
+     "chef_id": "chf_a370781005cf",
+     "branch_id": "br_8b4c9515ca93",
+     "mentor_id": null,
+     "previous_branch_id": null,
+     "venue_text": "Tate",
+     "chef_text": "Vicky Lau",
+     "mentor_text": null,
+     "previous_venue_text": null,
+     "valid_from": null,
+     "valid_to": null,
+     "role_text": null,
+     "role_id": null,
+     "independent_eligible": 0,
+     "content_hash": "cc350ea7c43a38baa93d5b0ae89a59bd2dea188340eed2b0378075506ceee903",
+     "body_fingerprint": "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",
+     "quote_key": "62f5016c205064d253da5418123cb6ed98320cd9bee5614f65f3d2d3d01a2755",
+     "publisher_group": "guide.michelin.com",
+     "origin_group": "guide.michelin.com",
+     "published_at": "2021-03-04"
+    },
+    {
      "assertion_id": "career_dc565de7f6b3",
      "canonical_url": "https://sandiego.eater.com/2018/10/25/18022900/san-marcos-umami-japanese-sushi-ramen-restaurant",
      "src": "https://sandiego.eater.com/2018/10/25/18022900/san-marcos-umami-japanese-sushi-ramen-restaurant",
@@ -181370,6 +183301,15 @@
      ],
      "br_2b0125c7b0e5": [
       "kg-7c0751be195e"
+     ],
+     "br_42ddc0915c91": [
+      "kg-b3e40c3f1182"
+     ],
+     "br_a16d94a7fa68": [
+      "kg-8c4c81158dfd"
+     ],
+     "br_c6fc801efbab": [
+      "kg-5ac4ea64183a"
      ]
     },
     "kitchens": {
@@ -182362,6 +184302,18 @@
     "chf_5c5eedb3d408": {
      "display_name": "김정환",
      "display_name_en": null
+    },
+    "chf_a370781005cf": {
+     "display_name": "Vicky Lau",
+     "display_name_en": null
+    },
+    "chf_1ef5a9d9ca50": {
+     "display_name": "파브리",
+     "display_name_en": null
+    },
+    "chf_3d3eaeb90118": {
+     "display_name": "Bee Satongun",
+     "display_name_en": null
     }
    },
    "roles": {
@@ -182533,6 +184485,11 @@
      "site_id": "kg-57d3c1e26c6b"
     },
     {
+     "branch_id": "br_c6fc801efbab",
+     "kind": "restaurant",
+     "site_id": "kg-5ac4ea64183a"
+    },
+    {
      "branch_id": "br_d9602892168b",
      "kind": "restaurant",
      "site_id": "kg-5d959142b638"
@@ -182643,6 +184600,11 @@
      "site_id": "kg-89aa3612820a"
     },
     {
+     "branch_id": "br_a16d94a7fa68",
+     "kind": "restaurant",
+     "site_id": "kg-8c4c81158dfd"
+    },
+    {
      "branch_id": "br_ba6114dbd986",
      "kind": "restaurant",
      "site_id": "kg-8dfd546797d7"
@@ -182731,6 +184693,11 @@
      "branch_id": "br_2ef03561b888",
      "kind": "restaurant",
      "site_id": "kg-b30b28094aa6"
+    },
+    {
+     "branch_id": "br_42ddc0915c91",
+     "kind": "restaurant",
+     "site_id": "kg-b3e40c3f1182"
     },
     {
      "branch_id": "br_34671cdc96a8",
@@ -182951,6 +184918,7 @@
      "br_65271b66f262": "kg-55305d645fb5",
      "br_fe619f8ee278": "kg-559ae0cfeb0f",
      "br_50f28f6197a8": "kg-57d3c1e26c6b",
+     "br_c6fc801efbab": "kg-5ac4ea64183a",
      "br_d9602892168b": "kg-5d959142b638",
      "br_8d7707201ee1": "kg-5e7ad4c15361",
      "br_9dc9439c1868": "kg-62850db07021",
@@ -182973,6 +184941,7 @@
      "br_5695d17612c3": "kg-87c8ba2adfb7",
      "br_ec7c8c27b0c8": "kg-88e40da915a2",
      "br_46f98aa3358a": "kg-89aa3612820a",
+     "br_a16d94a7fa68": "kg-8c4c81158dfd",
      "br_ba6114dbd986": "kg-8dfd546797d7",
      "br_6db0f9e7739f": "kg-8ee5b5e83d9c",
      "br_9f6db74273ac": "kg-9227ee7782e5",
@@ -182991,6 +184960,7 @@
      "br_520367f77c4d": "kg-afa93508340d",
      "br_5a49fcb4f7ce": "kg-b1c1ae139e4f",
      "br_2ef03561b888": "kg-b30b28094aa6",
+     "br_42ddc0915c91": "kg-b3e40c3f1182",
      "br_34671cdc96a8": "kg-b483d7ef759f",
      "br_bfb5964b973c": "kg-b557062d29db",
      "br_39e0db14580e": "kg-b5dfdcb370e6",
@@ -183054,6 +185024,7 @@
     "br_38954e369a54",
     "br_39e0db14580e",
     "br_40523d895511",
+    "br_42ddc0915c91",
     "br_45b33e847edb",
     "br_466a78f75599",
     "br_46f98aa3358a",
@@ -183089,6 +185060,7 @@
     "br_9f4f7c6312af",
     "br_9f6db74273ac",
     "br_a1580de14a9e",
+    "br_a16d94a7fa68",
     "br_a282db11a809",
     "br_a3218507bcec",
     "br_a4a07732595b",
@@ -183105,6 +185077,7 @@
     "br_b99f6e5ac4d5",
     "br_ba6114dbd986",
     "br_bfb5964b973c",
+    "br_c6fc801efbab",
     "br_c7af5eaf01f8",
     "br_c84e03eba06c",
     "br_c916d71cbb01",
@@ -183640,6 +185613,23 @@
      "https://sf.eater.com/maps/chris-cosentinos-favorite-san-francisco-offal-dishes"
     ],
     "created": "2026-12-08"
+   },
+   "ai-link_15b8fd8f7b7d": {
+    "relation": "current",
+    "role_id": null,
+    "valid_from": null,
+    "valid_to": null,
+    "branch": "br_42ddc0915c91",
+    "chef": "chf_1ef5a9d9ca50",
+    "reviews": [
+     "rev_c13597fcdcdc"
+    ],
+    "gate": "checking",
+    "holder": "kg-b3e40c3f1182",
+    "sources": [
+     "https://ggilbo.com/news/articleView.html?idxno=1196453"
+    ],
+    "created": "2026-12-30"
    },
    "ai-link_56dd4eb1c512": {
     "relation": "current",
@@ -184349,6 +186339,23 @@
     ],
     "created": "2026-12-08"
    },
+   "ai-link_655bea683942": {
+    "relation": "current",
+    "role_id": "executive_chef",
+    "valid_from": null,
+    "valid_to": null,
+    "branch": "br_a16d94a7fa68",
+    "chef": "chf_545e82f268d5",
+    "reviews": [
+     "rev_6bf539624b39"
+    ],
+    "gate": "checking",
+    "holder": "kg-8c4c81158dfd",
+    "sources": [
+     "https://famtimes.co.kr/news/articleView.html?idxno=70892"
+    ],
+    "created": "2026-12-30"
+   },
    "ai-link_27ec7273fcf4": {
     "relation": "opening",
     "role_id": null,
@@ -184642,6 +186649,23 @@
      "https://shinailbo.co.kr/news/articleView.html?idxno=1432811"
     ],
     "created": "2026-12-06"
+   },
+   "ai-link_0ae8747d0891": {
+    "relation": "opening",
+    "role_id": null,
+    "valid_from": null,
+    "valid_to": null,
+    "branch": "br_c6fc801efbab",
+    "chef": "chf_3d3eaeb90118",
+    "reviews": [
+     "rev_f7949f3bd7e9"
+    ],
+    "gate": "checking",
+    "holder": "kg-5ac4ea64183a",
+    "sources": [
+     "https://guide.michelin.com/kr/ko/article/people/female-chefs-michelin-starred-restaurants-asia-china-japan-korea-taiwan-hongkong-thailand-kr"
+    ],
+    "created": "2026-12-30"
    },
    "ai-link_fee5dd9b45d8": {
     "relation": "current",
@@ -185273,6 +187297,7 @@
      "rev_3fcfec046fe4",
      "rev_4913e3eae2d0",
      "rev_60311cac16f8",
+     "rev_66c405cdcb0f",
      "rev_6b4030b06a09",
      "rev_6b83ec736b50",
      "rev_6e7d0e24f5d8",
@@ -185317,6 +187342,7 @@
      "https://inews24.com/view/1945874",
      "https://kmib.co.kr/article/20260306500280",
      "https://kor.theasian.asia/archives/401902",
+     "https://mk.co.kr/news/business/12184155",
      "https://newsis.com/view/NISX20260307_0003538758",
      "https://shinsegaegroupnewsroom.com/etanic-garden-and-lamant-secret-earn-michelin-one-star-consecutive-times-in-the-michelin-guide-seoul-busan-2026",
      "https://sidae.com/article/2026031815153011619",
@@ -185503,11 +187529,13 @@
      "rev_17d819210079",
      "rev_21f63700bb1c",
      "rev_38977454de2a",
+     "rev_4257d4028824",
      "rev_50b19ce49f67",
      "rev_593c43bc70fe",
      "rev_64a5ebf85680",
      "rev_6560af3980f0",
      "rev_71c1fa27fe3f",
+     "rev_7bd4eb6bb1d6",
      "rev_80e1c8799368",
      "rev_8afcb5eed3fa",
      "rev_8df5323c3ca2",
@@ -185533,6 +187561,7 @@
     "holder": "mosu_r",
     "sources": [
      "http://enewstoday.co.kr/news/articleView.html?idxno=2016162",
+     "http://news.tf.co.kr/read/photomovie/2149506.htm",
      "https://celebinfluencernews.com/news/articleView.html?idxno=1644",
      "https://etoday.co.kr/news/view/2578696",
      "https://etoday.co.kr/news/view/2578696?trc=view_joinnews",
@@ -185540,6 +187569,7 @@
      "https://etoday.co.kr/news/view/2584687",
      "https://etoday.co.kr/news/view/2616996",
      "https://hankookilbo.com/news/article/A2026030518440002987",
+     "https://health.chosun.com/site/data/html_dir/2026/03/06/2026030601803.html",
      "https://hotelrestaurant.co.kr/news/articleList.html?sc_area=K&sc_word=%EB%AA%A8%EC%88%98&view_type=sm",
      "https://hotelrestaurant.co.kr/news/articleList.html?sc_area=K&sc_word=%EC%95%88%EC%84%B1%EC%9E%AC%EC%85%B0%ED%94%84&view_type=sm",
      "https://hotelrestaurant.co.kr/news/articleList.html?sc_section_code=S1N2",
@@ -185792,6 +187822,7 @@
      "rev_9d31cdd3fd34",
      "rev_9ffd2cc3558f",
      "rev_a4c6a2c603c0",
+     "rev_ae34a334cdd3",
      "rev_b1d75a328238",
      "rev_babdce23e15a",
      "rev_c3e900a439f2",
@@ -185806,7 +187837,8 @@
      "rev_f445c452b970",
      "rev_f513dce68da5",
      "rev_f73c413a6019",
-     "rev_fb8af26a82e7"
+     "rev_fb8af26a82e7",
+     "rev_ffeca2423d4a"
     ],
     "gate": "verified",
     "holder": "mingles_r",
@@ -185837,6 +187869,8 @@
      "https://finomy.com/news/articleView.html?idxno=251687",
      "https://finomy.com/news/articleView.html?idxno=254831",
      "https://fnnews.com/news/202605261601333440",
+     "https://guide.michelin.com/kr/ko/article/people/chef-lee-choong-hu-banyan-tree-seoul-festa-by-choonghu",
+     "https://guide.michelin.com/kr/ko/article/people/female-chefs-michelin-starred-restaurants-asia-china-japan-korea-taiwan-hongkong-thailand-kr",
      "https://hankookilbo.com/news/article/A2026030518440002987",
      "https://hankyung.com/article/2026101546211",
      "https://hotelrestaurant.co.kr/news/articleList.html?sc_section_code=S1N2",
@@ -185934,6 +187968,7 @@
      "rev_3acbed98d569",
      "rev_3cfd7aa611df",
      "rev_41050d3c9564",
+     "rev_4ad9b55de483",
      "rev_4d6f2c626791",
      "rev_63c6e40517a7",
      "rev_643038c95dea",
@@ -185999,6 +188034,7 @@
      "https://specialtimes.co.kr/news/articleView.html?idxno=489377",
      "https://straightnews.co.kr/news/articleView.html?idxno=221253",
      "https://straightnews.co.kr/news/articleView.html?idxno=284828",
+     "https://youthdaily.co.kr/news/article.html?no=203881",
      "https://ziksir.com/news/articleView.html?idxno=154442"
     ],
     "upgraded": "2026-12-06"
@@ -186039,7 +188075,8 @@
      "rev_51d7a63ed95d",
      "rev_5a87ab7fbc0c",
      "rev_5edcd0e4540e",
-     "rev_793f393c7b87"
+     "rev_793f393c7b87",
+     "rev_81b76a51f2af"
     ],
     "gate": "checking",
     "holder": "onjium_r",
@@ -186048,6 +188085,7 @@
      "https://biz.heraldcorp.com/article/10930475",
      "https://celebinfluencernews.com/news/articleView.html?idxno=1644",
      "https://esquirekorea.co.kr/article/1891361",
+     "https://foodbank.co.kr/news/articleView.html?idxno=67763",
      "https://hani.co.kr/arti/international/china/1289626.html",
      "https://nyculturebeat.com/index.php?document_srl=4196541&mid=TopStory2"
     ],
@@ -186321,6 +188359,7 @@
      "rev_e01abda6eba3",
      "rev_e3d617024431",
      "rev_e9204fde450a",
+     "rev_ee6548e6f697",
      "rev_f62078c25b5e",
      "rev_f92cdaa59777",
      "rev_fa1338e546d0",
