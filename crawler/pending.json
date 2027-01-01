@@ -10,18 +10,15 @@
    "enewstoday.co.kr",
    "foodbank.co.kr",
    "nanumy.co.kr",
-   "nbntv.kr",
    "news.nate.com"
   ],
   "sources": [
    "https://www.enewstoday.co.kr/news/articleView.html?idxno=2476673",
    "https://www.foodbank.co.kr/news/articleView.html?idxno=68603",
    "https://www.nanumy.co.kr/news/articleView.html?idxno=4010357",
-   "https://www.nbntv.kr/news/articleView.html?idxno=340904",
    "https://news.nate.com/view/20261005n09125"
   ],
   "dates": [
-   "2026-10-02",
    "2026-10-02",
    "2026-10-02",
    "2026-10-02",
@@ -44,7 +41,6 @@
    "khan.co.kr",
    "mt.co.kr",
    "nanumy.co.kr",
-   "nbntv.kr",
    "news.nate.com",
    "ttlnews.com",
    "womentimes.co.kr"
@@ -56,13 +52,11 @@
    "https://www.khan.co.kr/article/202610021459001",
    "https://www.mt.co.kr/living/2026/10/02/2026100209382599397",
    "https://www.nanumy.co.kr/news/articleView.html?idxno=4010357",
-   "https://www.nbntv.kr/news/articleView.html?idxno=340904",
    "https://www.ttlnews.com/news/articleView.html?idxno=3148831",
    "https://www.womentimes.co.kr/news/articleView.html?idxno=106760",
    "https://news.nate.com/view/20261005n09125"
   ],
   "dates": [
-   "2026-10-02",
    "2026-10-02",
    "2026-10-02",
    "2026-10-02",
@@ -155,7 +149,7 @@
  {
   "id": "kg-b483d7ef759f",
   "name": "청와대",
-  "kind": "relocation",
+  "kind": "chef_move",
   "new_name": null,
   "field": null,
   "value": null,
@@ -163,13 +157,54 @@
    "msn.com"
   ],
   "sources": [
-   "https://www.msn.com/ko-kr/news/other/%EC%B2%AD%EC%99%80%EB%8C%80-b%EC%BB%B7-%EC%82%BC%EC%84%B1-%EC%95%9E%EC%84%B0%EB%8D%98-%ED%95%9C%EC%A0%84%EC%9D%B4-%EB%B0%94%EA%BE%BC-%EB%82%98%EC%A3%BC-%EF%A7%A1%EA%B0%80-%ED%95%9C%EC%9D%80-%EC%9D%B4%EC%A0%84-%ED%9E%98%EC%A3%BC%EB%8A%94-%EC%9D%B4%EC%9C%A0%EB%8A%94/ar-AA2kDeUt"
+   "https://www.msn.com/ko-kr/news/news/2026%EB%85%84-%EB%A7%88%EC%A7%80%EB%A7%89%EB%82%A0-%EC%B2%AD%EC%99%80%EB%8C%80-%EC%B5%9C%EA%B3%A0%EC%9C%84-%EC%A4%91%EA%B3%A0%EB%93%B1%EC%83%9D-%EC%82%AC%EC%B0%B0-%EC%9D%98%ED%98%B9-%EB%B6%80%EA%B0%81%EB%8F%84/ar-AA2kIdAV"
   ],
   "dates": [
-   "2026-12-30"
+   "2026-12-31"
   ],
   "note": null,
-  "first_seen": "2026-12-30"
+  "first_seen": "2027-01-01"
+ },
+ {
+  "id": "kg-b5dfdcb370e6",
+  "name": "소울",
+  "kind": "opening",
+  "new_name": null,
+  "field": null,
+  "value": null,
+  "reliable_hosts": [
+   "gokorea.kr"
+  ],
+  "sources": [
+   "https://www.gokorea.kr/news/articleView.html?idxno=890722"
+  ],
+  "dates": [
+   "2026-12-28"
+  ],
+  "note": null,
+  "first_seen": "2027-01-01"
+ },
+ {
+  "id": "kg-dc79f444c649",
+  "name": "SEOK",
+  "kind": "chef_move",
+  "new_name": null,
+  "field": null,
+  "value": null,
+  "reliable_hosts": [
+   "khan.co.kr",
+   "msn.com"
+  ],
+  "sources": [
+   "https://www.msn.com/en-xl/news/other/former-chief-of-staff-im-jong-seok-urges-reconsideration-of-chief-justice-jo-hee-de-impeachment/ar-AA2kuTMk",
+   "https://www.khan.co.kr/en/article/202612291059017"
+  ],
+  "dates": [
+   "2026-12-28",
+   "2026-12-29"
+  ],
+  "note": null,
+  "first_seen": "2027-01-01"
  },
  {
   "id": "kg-dc79f444c649",
@@ -210,25 +245,6 @@
   "first_seen": "2026-12-30"
  },
  {
-  "id": "kg-de32ca9c40c8",
-  "name": "온빛",
-  "kind": "chef_move",
-  "new_name": null,
-  "field": null,
-  "value": null,
-  "reliable_hosts": [
-   "msn.com"
-  ],
-  "sources": [
-   "https://www.msn.com/ko-kr/news/other/%EB%8C%80%EC%A0%84%EC%9C%A0%EC%84%B1%EA%B5%AC%EC%86%8C%EC%8B%9D-%EC%98%A8%EC%B2%9C-%EA%B4%80%EA%B4%91%EC%97%90-%EC%83%88%EB%A1%9C%EC%9A%B4-%EA%B0%80%EB%8A%A5%EC%84%B1%EC%9D%84-%EC%97%B0-%EC%9C%A0%EC%84%B1%EC%98%A8%EB%82%A0-%EC%84%B1%EB%A3%8C-%EC%99%B8/ar-AA2ks5vk"
-  ],
-  "dates": [
-   "2026-12-27"
-  ],
-  "note": null,
-  "first_seen": "2026-12-31"
- },
- {
   "id": "kg-e7fb12e21076",
   "name": "오스테리아 샘킴",
   "kind": "relocation",
@@ -241,7 +257,7 @@
   ],
   "sources": [
    "https://www.fnnews.com/news/202612230003148061",
-   "https://www.msn.com/ko-kr/money/%EC%9D%BC%EB%B0%98/%EC%86%8D%EB%B3%B4-%ED%95%A9%EC%A0%95%EB%8F%99-%EA%B3%A8%EB%AA%A9%EC%84%9C-%EC%8B%9D%EB%8B%B9-%EC%97%B4%EB%8D%94%EB%8B%88-%EC%83%98%ED%82%B4-9%EB%85%84-%EB%A7%8C%EC%97%90-50%EC%96%B5-%EA%B1%B4%EB%AC%BC%EC%A3%BC-%EC%A7%91%EC%BD%94%EB%85%B8%EB%AF%B8-%ED%95%AB-%EB%B6%80%EB%8F%99%EC%82%B0/ar-AA2kzl6M"
+   "https://www.msn.com/ko-kr/news/other/%ED%95%A9%EC%A0%95%EB%8F%99-%EA%B3%A8%EB%AA%A9%EC%84%9C-%EC%8B%9D%EB%8B%B9-%EC%97%B4%EB%8D%94%EB%8B%88-%EC%83%98%ED%82%B4-9%EB%85%84-%EB%A7%8C%EC%97%90-50%EC%96%B5-%EA%B1%B4%EB%AC%BC%EC%A3%BC-%EC%A7%91%EC%BD%94%EB%85%B8%EB%AF%B8-%ED%95%AB%EB%B6%80%EB%8F%99%EC%82%B0/ar-AA2kzl6M"
   ],
   "dates": [
    "2026-12-22",
