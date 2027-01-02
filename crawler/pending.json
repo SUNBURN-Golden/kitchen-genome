@@ -147,25 +147,6 @@
   "first_seen": "2026-12-25"
  },
  {
-  "id": "kg-b483d7ef759f",
-  "name": "청와대",
-  "kind": "chef_move",
-  "new_name": null,
-  "field": null,
-  "value": null,
-  "reliable_hosts": [
-   "msn.com"
-  ],
-  "sources": [
-   "https://www.msn.com/ko-kr/news/news/2026%EB%85%84-%EB%A7%88%EC%A7%80%EB%A7%89%EB%82%A0-%EC%B2%AD%EC%99%80%EB%8C%80-%EC%B5%9C%EA%B3%A0%EC%9C%84-%EC%A4%91%EA%B3%A0%EB%93%B1%EC%83%9D-%EC%82%AC%EC%B0%B0-%EC%9D%98%ED%98%B9-%EB%B6%80%EA%B0%81%EB%8F%84/ar-AA2kIdAV"
-  ],
-  "dates": [
-   "2026-12-31"
-  ],
-  "note": null,
-  "first_seen": "2027-01-01"
- },
- {
   "id": "kg-b5dfdcb370e6",
   "name": "소울",
   "kind": "opening",
@@ -192,16 +173,13 @@
   "field": null,
   "value": null,
   "reliable_hosts": [
-   "khan.co.kr",
-   "msn.com"
+   "khan.co.kr"
   ],
   "sources": [
-   "https://www.msn.com/en-xl/news/other/former-chief-of-staff-im-jong-seok-urges-reconsideration-of-chief-justice-jo-hee-de-impeachment/ar-AA2kuTMk",
-   "https://www.khan.co.kr/en/article/202612291059017"
+   "https://www.khan.co.kr/en/article/202701011659007"
   ],
   "dates": [
-   "2026-12-28",
-   "2026-12-29"
+   "2027-01-01"
   ],
   "note": null,
   "first_seen": "2027-01-01"
@@ -226,25 +204,6 @@
   "first_seen": "2026-12-31"
  },
  {
-  "id": "kg-dc7deb51f2f7",
-  "name": "하네",
-  "kind": "relocation",
-  "new_name": null,
-  "field": null,
-  "value": null,
-  "reliable_hosts": [
-   "imaeil.com"
-  ],
-  "sources": [
-   "https://www.imaeil.com/page/view/2026122021431823296"
-  ],
-  "dates": [
-   "2026-12-20"
-  ],
-  "note": null,
-  "first_seen": "2026-12-30"
- },
- {
   "id": "kg-e7fb12e21076",
   "name": "오스테리아 샘킴",
   "kind": "relocation",
@@ -257,7 +216,7 @@
   ],
   "sources": [
    "https://www.fnnews.com/news/202612230003148061",
-   "https://www.msn.com/ko-kr/news/other/%ED%95%A9%EC%A0%95%EB%8F%99-%EA%B3%A8%EB%AA%A9%EC%84%9C-%EC%8B%9D%EB%8B%B9-%EC%97%B4%EB%8D%94%EB%8B%88-%EC%83%98%ED%82%B4-9%EB%85%84-%EB%A7%8C%EC%97%90-50%EC%96%B5-%EA%B1%B4%EB%AC%BC%EC%A3%BC-%EC%A7%91%EC%BD%94%EB%85%B8%EB%AF%B8-%ED%95%AB%EB%B6%80%EB%8F%99%EC%82%B0/ar-AA2kzl6M"
+   "https://www.msn.com/ko-kr/money/%EC%9D%BC%EB%B0%98/%EC%86%8D%EB%B3%B4-%ED%95%A9%EC%A0%95%EB%8F%99-%EA%B3%A8%EB%AA%A9%EC%84%9C-%EC%8B%9D%EB%8B%B9-%EC%97%B4%EB%8D%94%EB%8B%88-%EC%83%98%ED%82%B4-9%EB%85%84-%EB%A7%8C%EC%97%90-50%EC%96%B5-%EA%B1%B4%EB%AC%BC%EC%A3%BC-%EC%A7%91%EC%BD%94%EB%85%B8%EB%AF%B8-%ED%95%AB-%EB%B6%80%EB%8F%99%EC%82%B0/ar-AA2kzl6M"
   ],
   "dates": [
    "2026-12-22",
